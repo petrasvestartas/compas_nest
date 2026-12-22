@@ -18,14 +18,16 @@ geo: nest_geo = nest_geo()
 geo.add_part(Polyline([[0, 0, 0], [1250, 0, 0], [1250, 100, 0], [0, 100, 0], [0, 0, 0]]))
 sheets: nest_sheets = nest_sheets.from_size(1200, 800)
 
-# 2. nest with smart rotations, the default: they include the angle at which such a part fits
+# 2. nest. No step of 45 degrees fits, so the solver looks for an angle that does
 result: nest_result = opennest(rotations=8).solve(geo, sheets)
-print("smart rotations: angle {:.1f} degrees".format(math.degrees(result.placed[0]["angle"])))
+print("free part: {:.1f} degrees".format(math.degrees(result.placed[0]["angle"])))
 
-# 3. without them the angle has to be one of the steps: 45 degrees is too steep, 30 degrees fits
-for rotations in (8, 12):
-    steps: nest_result = opennest(rotations=rotations, smart_rotations=False, verbose=False).solve(geo, sheets)
-    print("{} steps of {:g} degrees: {} of 1 part placed".format(rotations, 360 / rotations, len(steps.placed)))
+# 3. a part with its own limit only gets the angles you allow: steps of 90, 45, 30 or 10 degrees
+for rotations in (4, 8, 12, 36):
+    geo.parts[0]["rotations"] = rotations
+    limited: nest_result = opennest(verbose=False).solve(geo, sheets)
+    angles = ["{:.0f} degrees".format(math.degrees(p["angle"])) for p in limited.placed]
+    print("rotations={}: {}".format(rotations, angles[0] if angles else "fits at none of its steps"))
 
 # 4. show the layout in COMPAS Desktop
 scene: Scene = Scene("Diagonal")

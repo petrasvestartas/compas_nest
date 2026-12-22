@@ -22,9 +22,11 @@ the documentation shows what to change.
 * `opennest_collision` keeps parts inside sheets that are not rectangular. Before, it only looked at the bounding box.
 * `opennest_collision` uses all sheets by default (`fit_mode=0`). Before, it filled one sheet and left the other parts
   unplaced. Set `fit_mode=1` to get that back.
-* `opennest` uses exact outlines, tries several angles at every place, and adds angles that fit the shape of a part
-  (`exact_nfp`, `try_all_rotations` and `smart_rotations` are `True`). This packs tighter and takes longer: 72 instead of
-  0.6 seconds for the 48 parts of example 03 with 10 generations. Set all three to `False` for the old speed.
+* `opennest` uses exact outlines and tries several angles at every place (`exact_nfp` and `try_all_rotations` are
+  `True`). This packs tighter and takes longer: about 20 instead of 0.6 seconds for the 48 parts of example 03 with 10
+  generations. Set both to `False` for the old speed.
+* A part that fits on no sheet at any step of `rotations` gets an angle at which it fits. Before, it was left out. Parts
+  with their own limit and `rotations=1` are not affected.
 * `opennest` stops after 30 generations without improvement. Set `stagnation=0` to always run all generations.
 * An engine runs one solve at a time. A second `start` before the first solve has ended raises a `RuntimeError`.
 * Input that an engine cannot use raises a `ValueError` that names the part or sheet.
@@ -38,7 +40,8 @@ the documentation shows what to change.
   `smart_rotations`, `rotation_tilt`, `exact_voids`, `simplified_search`, `extended_search`.
 * `opennest_collision`: `sheet_spacing`, `n_threads`, `fit_mode=2` and `3`, `part_holes_mode=2`.
 * `nest_result.overlaps`: pairs of overlapping parts in a layout of the collision engine. `solve` warns about them.
-* `compas_nest.viewer`: `add_result` puts a layout into a COMPAS scene, `show` opens it in COMPAS Desktop.
+* `compas_nest.viewer`: `add_result` puts a layout into a COMPAS scene, with filled parts in one colour per kind or
+  only outlines. `show` opens it in COMPAS Desktop.
 * Type hints for all functions (`py.typed`).
 * Examples for rotation limits per part, parts in a fixed order, the new solver, and parts that only fit diagonally.
 * Pages for migration, contributing and the license. Every example has a picture from COMPAS Desktop.

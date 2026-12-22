@@ -151,7 +151,9 @@ def test_rotation_limits_survive_offset():
     [
         lambda: opennest(generations=15, rotations=8, spacing=0, sheet_spacing=0, seed=30, try_all_rotations=True, verbose=False),  # as in the report
         lambda: opennest(verbose=False),
-        lambda: opennest(rotations=12, smart_rotations=False, verbose=False),
+        lambda: opennest(smart_rotations=True, verbose=False),
+        lambda: opennest(rotations=12, verbose=False),
+        lambda: opennest(rotations=72, verbose=False),
         lambda: opennest_collision(verbose=False),
         lambda: opennest_constructive(rotations=12, time_budget_secs=5, verbose=False),
     ],
@@ -168,15 +170,33 @@ def test_part_that_only_fits_diagonally(solver):
     check(result, sheets)
 
 
-def test_part_that_only_fits_diagonally_with_its_own_limit():
+@pytest.mark.parametrize("limit", [12, 16, 36, 72])
+def test_part_that_only_fits_diagonally_with_its_own_limit(limit):
     geo = nest_geo()
-    geo.add_part(rect(1250, 100), rotations=12)
+    geo.add_part(rect(1250, 100), rotations=limit)
     sheets = nest_sheets.from_size(1200, 800)
     result = opennest(verbose=False).solve(geo, sheets)
-    assert [is_step(angle, 12) for angle in turned_by(result, 0)] == [True]
+    assert [is_step(angle, limit) for angle in turned_by(result, 0)] == [True]
     check(result, sheets)
-    geo.parts[0]["rotations"] = 4
-    assert not opennest(verbose=False).solve(geo, sheets).placed
+
+
+@pytest.mark.parametrize("limit", [1, 4, 8])
+def test_part_with_a_limit_that_never_fits_is_left_out(limit):
+    geo = nest_geo()
+    geo.add_part(rect(1250, 100), rotations=limit)
+    geo.add_part(rect(300, 200))
+    result = opennest(verbose=False).solve(geo, nest_sheets.from_size(1200, 800))
+    assert [p["part_index"] for p in result.placed] == [1]
+
+
+def test_only_the_part_that_fits_at_no_step_leaves_the_steps():
+    geo = nest_geo()
+    geo.add_part(rect(1250, 100))
+    geo.add_part(ring((0, 0), (300, 20), (120, 200)), copies=4)
+    result = opennest(generations=3, rotations=4, verbose=False).solve(geo, nest_sheets.from_size(1200, 800, count=2))
+    assert len(result.placed) == 5
+    assert not is_step(turned_by(result, 0)[0], 4)
+    assert all(is_step(angle, 4) for angle in turned_by(result, 1))
 
 
 def test_one_rotation_keeps_parts_as_drawn(parts, stock):
@@ -186,7 +206,7 @@ def test_one_rotation_keeps_parts_as_drawn(parts, stock):
 
 @pytest.mark.parametrize("rotations", [4, 12, 36])
 def test_all_angles_are_steps_without_smart_rotations(parts, stock, rotations):
-    result = opennest(generations=3, rotations=rotations, smart_rotations=False, verbose=False).solve(parts, stock)
+    result = opennest(generations=3, rotations=rotations, verbose=False).solve(parts, stock)
     assert all(is_step(math.degrees(p["angle"]), rotations) for p in result.placed)
 
 

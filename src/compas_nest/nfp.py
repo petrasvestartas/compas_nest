@@ -45,8 +45,9 @@ class opennest:
     generations
         Generations of the genetic algorithm.
     rotations
-        Number of angles per part, in steps of 360 / `rotations` degrees. With `smart_rotations`, parts can have other
-        angles as well. 1 = parts stay as drawn. To limit a single part, use `rotations` of
+        Number of angles per part, in steps of 360 / `rotations` degrees. 1 = parts stay as drawn. A part that fits on
+        no sheet at any of the steps gets an angle at which it fits, for example a long part that only fits
+        diagonally. To limit a part strictly, use `rotations` of
         [nest_geo.add_part][compas_nest.nest_geo.add_part].
     placement_type
         How parts are pulled together. 0 = smallest bounding rectangle, 1 = compact towards one side (gravity), 2 = smallest
@@ -93,9 +94,8 @@ class opennest:
     stagnation
         Stop when all parts are placed and this many generations brought no improvement. 0 = never.
     smart_rotations
-        Also try the angles that line up a part's longest edge and its smallest bounding rectangle. These are not
-        steps of 360 / `rotations`. Finds a place for long parts that only fit diagonally. Set it to False if parts
-        may only have the steps. Not used with `rotations=1` and
+        Also try angles that line up a part's longest edge and its smallest bounding rectangle. These need not be
+        steps of 360 / `rotations`. Much slower, and packs tighter in some jobs only. Not used with `rotations=1` and
         for parts with their own limit.
     rotation_tilt
         With `smart_rotations`, also try those angles plus and minus this many degrees.
@@ -134,7 +134,7 @@ class opennest:
         *,
         input_order: bool = False,
         stagnation: int = 30,
-        smart_rotations: bool = True,
+        smart_rotations: bool = False,
         rotation_tilt: float = 0.0,
         exact_voids: bool = False,
         simplified_search: bool = False,
