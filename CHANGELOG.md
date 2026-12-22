@@ -2,15 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [0.2.0] 2026-12-23
 
-This release needs COMPAS 3. For COMPAS 2, use `pip install "compas_nest<0.2"`.
+This release needs COMPAS 3. For COMPAS 2, use `pip install "compas_nest<0.2"`. The page "Migration from 0.1" of
+the documentation shows what to change.
 
 ### Changed: check these when you update
 
-* Needs `compas>=3,<4`. The viewer helper needs compas_viewer 3 and with it Python 3.12.
+* Needs `compas>=3.0,<4` and Python 3.12 or newer.
+* `compas_nest.viewer.animate` shows the solve in COMPAS Desktop instead of compas_viewer.
 * The engines are the current ones of OpenNest. The same input gives other layouts than before.
 * `spacing` of `opennest_collision` works. Before, it had no effect. If you used `offset_geo` to get a distance, use
   either that or `spacing`, not both.
@@ -19,9 +22,9 @@ This release needs COMPAS 3. For COMPAS 2, use `pip install "compas_nest<0.2"`.
 * `opennest_collision` keeps parts inside sheets that are not rectangular. Before, it only looked at the bounding box.
 * `opennest_collision` uses all sheets by default (`fit_mode=0`). Before, it filled one sheet and left the other parts
   unplaced. Set `fit_mode=1` to get that back.
-* `opennest` uses exact outlines and tries several angles at every place (`exact_nfp=True`, `try_all_rotations=True`).
-  This packs tighter and takes longer: 17 instead of 0.6 seconds for the 48 parts of example 03 with 10 generations. Set
-  both to `False` for the old speed.
+* `opennest` uses exact outlines, tries several angles at every place, and adds angles that fit the shape of a part
+  (`exact_nfp`, `try_all_rotations` and `smart_rotations` are `True`). This packs tighter and takes longer: 72 instead of
+  0.6 seconds for the 48 parts of example 03 with 10 generations. Set all three to `False` for the old speed.
 * `opennest` stops after 30 generations without improvement. Set `stagnation=0` to always run all generations.
 * An engine runs one solve at a time. A second `start` before the first solve has ended raises a `RuntimeError`.
 * Input that an engine cannot use raises a `ValueError` that names the part or sheet.
@@ -35,23 +38,26 @@ This release needs COMPAS 3. For COMPAS 2, use `pip install "compas_nest<0.2"`.
   `smart_rotations`, `rotation_tilt`, `exact_voids`, `simplified_search`, `extended_search`.
 * `opennest_collision`: `sheet_spacing`, `n_threads`, `fit_mode=2` and `3`, `part_holes_mode=2`.
 * `nest_result.overlaps`: pairs of overlapping parts in a layout of the collision engine. `solve` warns about them.
-* Wheels for Python 3.9, 3.10 and 3.11, next to the one for 3.12 and newer.
+* `compas_nest.viewer`: `add_result` puts a layout into a COMPAS scene, `show` opens it in COMPAS Desktop.
 * Type hints for all functions (`py.typed`).
-* Examples for rotation limits per part, parts in a fixed order, and the new solver.
+* Examples for rotation limits per part, parts in a fixed order, the new solver, and parts that only fit diagonally.
+* Pages for migration, contributing and the license. Every example has a picture from COMPAS Desktop.
+* `invoke` tasks and `uv.lock` for development.
 
 ### Fixed
 
+* `opennest` places parts that are longer than the sheet and only fit diagonally
+  ([OpenNest #11](https://github.com/petrasvestartas/OpenNest/issues/11)).
 * Distances are also kept for parts far from the origin and for parts drawn in metres.
 * `text_to_polylines` draws letters such as "ß" and "ä".
-* `bash/install.sh` found neither the engine sources nor the classes it checks for.
 
 ### Removed
 
-* `nest_sheets.to_arrays`, and the functions of the compiled modules `_nest_physics` and `_nfp_nest` that the solvers
-  used. They were internal.
-* `requirements-dev.txt` and `requirements-docs.txt`. Use `pip install --group dev` or `--group docs`.
+* `nest_sheets.to_arrays`, and the functions of the compiled modules `_nest_physics`, `_nfp_nest` and `_clipper`.
+  They were internal.
+* `requirements-dev.txt`, `requirements-docs.txt`, `environment.yml` and the scripts in `bash/`. Use `uv sync` and `invoke`.
 
-## 0.1.1
+## [0.1.1]
 
 ### Added
 

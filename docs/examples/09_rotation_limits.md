@@ -9,7 +9,8 @@ Three groups of parts share one sheet. Each part can have its own limit, set wit
 
 The script checks the angle of every placed part. The other two solvers respect the limits in the same way.
 
-`smart_rotations=True` would also try angles that fit the shape of a part. That applies to free parts only.
+`smart_rotations=False` keeps the free parts on the 30 degree steps. With `True`, the default, the solver would also try
+angles that fit the shape of a free part. Parts with their own limit never get other angles.
 
 ![Rotation limits per part](../images/09_rotation_limits.png)
 
