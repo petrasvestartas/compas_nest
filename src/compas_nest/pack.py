@@ -1,8 +1,6 @@
 """Lay parts out in rows, without nesting."""
 
-from __future__ import annotations
-
-from compas_nest import _nfp_nest  # type: ignore
+from compas_nest import _nfp_nest
 
 from .datastructures import nest_geo
 from .result import nest_result

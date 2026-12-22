@@ -1,9 +1,8 @@
 """Containers for the parts to nest and the sheets to nest into."""
 
-from __future__ import annotations
-
 from collections.abc import Sequence
 from typing import Any
+from typing import Self
 
 from compas.data import Data
 from compas.geometry import Geometry
@@ -57,7 +56,7 @@ class nest_geo(Data):
         }
 
     @classmethod
-    def __from_data__(cls, data: dict[str, Any]) -> "nest_geo":
+    def __from_data__(cls, data: dict[str, Any]) -> Self:
         return cls(parts=data["parts"])
 
     def add_part(
@@ -101,7 +100,7 @@ class nest_geo(Data):
         )
         return len(self.parts) - 1
 
-    def _to_arrays(self) -> dict[str, list]:
+    def _to_arrays(self) -> dict[str, Any]:
         """Flat arrays of all parts, in the coordinates they were drawn in, for the engine bindings."""
         arrays: dict[str, list] = {key: [] for key in ("part_sizes", "part_xy", "copies", "rotations", "part_hole_counts", "part_hole_sizes", "part_hole_xy")}
         for part in self.parts:
@@ -141,7 +140,7 @@ class nest_sheets(Data):
         return {"sheets": [{"outline": sheet["outline"], "holes": list(sheet.get("holes", []))} for sheet in self.sheets]}
 
     @classmethod
-    def __from_data__(cls, data: dict[str, Any]) -> "nest_sheets":
+    def __from_data__(cls, data: dict[str, Any]) -> Self:
         return cls(sheets=data["sheets"])
 
     def add_sheet(self, outline: Polyline, holes: Sequence[Polyline] | None = None) -> int:
@@ -164,7 +163,7 @@ class nest_sheets(Data):
         return len(self.sheets) - 1
 
     @classmethod
-    def from_size(cls, width: float, height: float, count: int = 1, gap: float | None = None) -> "nest_sheets":
+    def from_size(cls, width: float, height: float, count: int = 1, gap: float | None = None) -> Self:
         """Make equal rectangular sheets, side by side.
 
         Parameters
@@ -200,7 +199,7 @@ class nest_sheets(Data):
         """
         return [(min(float(p[0]) for p in sheet["outline"].points), min(float(p[1]) for p in sheet["outline"].points)) for sheet in self.sheets]
 
-    def _to_arrays(self) -> dict[str, list]:
+    def _to_arrays(self) -> dict[str, Any]:
         """Flat arrays of all sheets, each one relative to its origin, for the engine bindings."""
         arrays: dict[str, list] = {key: [] for key in ("sheet_sizes", "sheet_xy", "sheet_hole_counts", "sheet_hole_sizes", "sheet_hole_xy")}
         for sheet, origin in zip(self.sheets, self.origins()):

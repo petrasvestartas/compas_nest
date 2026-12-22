@@ -1,7 +1,5 @@
 """Watch a running solve in compas_viewer. Needs `pip install "compas_nest[viewer]"` and Python 3.12 or newer."""
 
-from __future__ import annotations
-
 import os
 from typing import TYPE_CHECKING
 from typing import Any

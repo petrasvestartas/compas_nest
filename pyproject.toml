@@ -6,62 +6,71 @@ build-backend = "scikit_build_core.build"
 name = "compas_nest"
 description = "2D irregular nesting (OpenNest) for COMPAS."
 readme = "README.md"
-requires-python = ">=3.9"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
 authors = [{ name = "Petras Vestartas", email = "petrasvestartas@gmail.com" }]
 keywords = ["nesting", "packing", "cutting stock", "fabrication", "compas"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: C++",
+    "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
-    "Topic :: Scientific/Engineering",
     "Typing :: Typed",
 ]
 dependencies = [
-    "compas>=3,<4",
-    "numpy>=1.26",
-    "typing_extensions>=4.6",
+    "compas>=3.0,<4",
 ]
 dynamic = ["version"]
 
-[project.optional-dependencies]
-# compas_viewer 3 needs Python 3.12 or newer
-viewer = ["compas_viewer>=3,<4; python_version >= '3.12'"]
-
 [project.urls]
-Homepage = "https://github.com/petrasvestartas/compas_nest"
+Homepage = "https://petrasvestartas.github.io/compas_nest/"
 Documentation = "https://petrasvestartas.github.io/compas_nest/"
 Repository = "https://github.com/petrasvestartas/compas_nest"
 Changelog = "https://github.com/petrasvestartas/compas_nest/blob/main/CHANGELOG.md"
+Issues = "https://github.com/petrasvestartas/compas_nest/issues"
+Forum = "https://forum.compas-framework.org/"
+
+# ============================================================================
+# PEP 735 dependency groups
+# ============================================================================
 
 [dependency-groups]
-test = ["pytest>=7", "shapely>=2"]
-docs = [
-    "markdown-callouts>=0.4",
-    "mkdocs>=1.6",
-    "mkdocs-autorefs>=1.4",
-    "mkdocs-material>=9.5",
-    "mkdocs-section-index>=0.3",
-    "mkdocstrings[python]>=1",
-]
-build = ["cmake>=3.15", "nanobind>=2.12", "ninja", "scikit-build-core>=0.10", "setuptools-scm>=8"]
 dev = [
+    "invoke>=2.2,<3",
+    "pyright==1.1.414",
+    "ruff>=0.14,<1",
     { include-group = "build" },
     { include-group = "docs" },
-    { include-group = "test" },
-    "pyright",
-    "ruff",
+    { include-group = "tests" },
+]
+tests = [
+    "pytest>=9,<10",
+    "shapely>=2",
+]
+docs = [
+    "mkdocs>=1.6,<2",
+    "mkdocs-autorefs>=1.4",
+    "mkdocs-material>=9.5,<10",
+    "mkdocstrings[python]>=1,<2",
+    "pymdown-extensions>=10",
+]
+build = [
+    "build>=1.2",
+    "cmake>=3.15",
+    "nanobind>=2.12",
+    "ninja>=1.11",
+    "scikit-build-core>=0.10",
+    "setuptools-scm>=8",
+    "twine>=6",
 ]
 
 # ============================================================================
@@ -71,8 +80,7 @@ dev = [
 [tool.scikit-build]
 minimum-version = "build-system.requires"
 build-dir = "build/{wheel_tag}"
-# Python 3.12 and newer share one stable-ABI wheel. Older versions, which have no usable stable ABI, get their own.
-wheel.py-api = "cp312"
+wheel.py-api = "cp312"  # one stable-ABI wheel per platform for Python 3.12 and newer
 wheel.packages = ["src/compas_nest"]
 cmake.version = ">=3.15"
 cmake.build-type = "Release"
@@ -106,39 +114,59 @@ CMAKE_POLICY_DEFAULT_CMP0135 = "NEW"
 # ============================================================================
 
 [tool.cibuildwheel]
-# cp312 is the stable-ABI wheel for Python 3.12 and newer, see wheel.py-api
-build = ["cp39-*", "cp310-*", "cp311-*", "cp312-*"]
+build = ["cp312-*"]  # the stable-ABI wheel covers newer versions too
 skip = ["*_i686", "*-musllinux_*", "*-win32"]
 build-verbosity = 1
-test-groups = ["test"]
+test-groups = ["tests"]
 test-command = "pytest {project}/tests"
 manylinux-x86_64-image = "manylinux_2_28"
-
-[tool.cibuildwheel.macos]
-archs = ["x86_64", "arm64"]
-# Note: MACOSX_DEPLOYMENT_TARGET is set via CIBW_ENVIRONMENT in build.yml (alongside the scm
-# version) so it is not clobbered by that variable.
+macos.environment.MACOSX_DEPLOYMENT_TARGET = "11.0"
 
 # ============================================================================
-# pytest / ruff
+# pytest
 # ============================================================================
 
 [tool.pytest.ini_options]
-minversion = "6.0"
+minversion = "9.0"
 testpaths = ["tests"]
-addopts = ["-ra", "--tb=short", "--import-mode=importlib"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--tb=short",
+    "--import-mode=importlib",
+]
+
+# ============================================================================
+# ruff / pyright
+# ============================================================================
 
 [tool.ruff]
 line-length = 179
-target-version = "py39"
+indent-width = 4
+target-version = "py312"
 extend-exclude = ["external"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
 
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["I001"]
+
 [tool.ruff.lint.isort]
 force-single-line = true
 known-first-party = ["compas_nest"]
 
-[tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401", "I001"]
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 179
+
+[tool.ruff.format]
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
+
+[tool.pyright]
+include = ["src/compas_nest", "tasks.py"]
+pythonVersion = "3.12"
+reportMissingModuleSource = false

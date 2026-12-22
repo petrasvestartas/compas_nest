@@ -1,12 +1,10 @@
 """The collision engine: parts may overlap at first and are pushed apart until they fit."""
 
-from __future__ import annotations
-
 import threading
 import warnings
 from typing import Any
 
-from compas_nest import _nest_physics  # type: ignore
+from compas_nest import _nest_physics
 
 from .datastructures import nest_geo
 from .datastructures import nest_sheets

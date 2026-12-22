@@ -4,11 +4,9 @@ For a distance between parts, use `spacing` and `sheet_spacing` of the solvers. 
 for example a cutting allowance.
 """
 
-from __future__ import annotations
-
 from compas.geometry import Polyline
 
-from compas_nest import _nfp_nest  # type: ignore
+from compas_nest import _nfp_nest
 
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
