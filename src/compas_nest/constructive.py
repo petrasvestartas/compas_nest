@@ -43,7 +43,8 @@ class opennest_constructive:
     Parameters
     ----------
     time_budget_secs
-        Time limit in seconds. The solve may end earlier. 0 = no limit, then the same input gives the same layout as
+        Time limit in seconds. The solve may end earlier. If the time is too short to place everything once, parts
+        stay unplaced. 0 = no limit, then the same input gives the same layout as
         long as `workers` is 1.
     rotations
         Number of angles per part, in steps of 360 / `rotations` degrees. `rotations` of

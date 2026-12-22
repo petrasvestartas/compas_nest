@@ -49,6 +49,11 @@ public:
         p.spacing = spacing;
         p.sheetSpacing = engine_sheet_spacing;
         options.structSize = static_cast<int>(sizeof options);
+        // With exact outlines the engine only uses the curve tolerance to drop points closer than 1 % of it to a
+        // straight line. That is a fixed length, too much for parts drawn in metres, so tie it to the smallest part.
+        if (p.exactNfp)
+            for (const regions::Region &part : job.parts)
+                p.curveTolerance = std::min(p.curveTolerance, 1e-3 * regions::extent(part.outer));
         // only the engine's rectangle packer reads maxSheets
         const int sheet_count = static_cast<int>(job.sheets.size());
         const int usable = p.maxSheets > 0 ? std::min(p.maxSheets, sheet_count) : sheet_count;

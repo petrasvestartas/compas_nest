@@ -7,7 +7,7 @@ name = "compas_nest"
 description = "2D irregular nesting (OpenNest) for COMPAS."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { file = "LICENSE" }
+license = { text = "MIT" }
 authors = [{ name = "Petras Vestartas", email = "petrasvestartas@gmail.com" }]
 keywords = ["nesting", "packing", "cutting stock", "fabrication", "compas"]
 classifiers = [

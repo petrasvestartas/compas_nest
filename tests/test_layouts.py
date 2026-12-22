@@ -237,10 +237,11 @@ def test_metres(solver):
     geo = nest_geo()
     for points, copies in ((L_SHAPE, 4), (TRIANGLE, 4)):
         geo.add_part(ring(*[(x / 100, y / 100) for x, y in points]), copies=copies)
+    geo.add_part(blob(2, 0.1), copies=4)
     sheets = nest_sheets.from_size(1.5, 1.0)
     result = solver(spacing=0.02).solve(geo, sheets)
-    assert len(result.placed) == 8
-    check(result, sheets, 0.02, tolerance=1e-4)
+    assert len(result.placed) == 12
+    check(result, sheets, 0.02, tolerance=3e-5)  # opennest computes in steps of 1e-5
 
 
 @pytest.mark.parametrize(
@@ -338,8 +339,8 @@ def test_constructive_angles_and_mirror(stock):
     check(result, stock, 1.0)
 
 
-@pytest.mark.parametrize("option", [{"layout_search": True}, {"strip": "x"}, {"strip": "y"}, {"align_rotations": True}, {"workers": 2}])
+@pytest.mark.parametrize("option", [{"layout_search": True, "time_budget_secs": 5}, {"strip": "x"}, {"strip": "y"}, {"align_rotations": True}, {"workers": 2}])
 def test_constructive_switches(parts, stock, option):
-    result = opennest_constructive(time_budget_secs=5, restarts=1, spacing=1.0, verbose=False, **option).solve(parts, stock)
+    result = opennest_constructive(**{"time_budget_secs": 0, "restarts": 1, "spacing": 1.0, "verbose": False, **option}).solve(parts, stock)
     assert len(result.placed) >= 15
     check(result, stock, 1.0)
