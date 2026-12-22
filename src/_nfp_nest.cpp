@@ -6,12 +6,14 @@
 // Python thread can poll progress() / fitness() / cancel().
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/pair.h>
+#include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/tuple.h>
 
 #include <algorithm>
 #include <numeric>
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -181,4 +183,19 @@ NB_MODULE(_nfp_nest, m)
         },
         "xy"_a, "distance"_a,
         "Offset one closed ring (interleaved x, y): distance > 0 grows it, < 0 shrinks it. Mitred corners.");
+
+    // text_strokes(...) -> (points per stroke, interleaved x,y)
+    m.def(
+        "text_strokes",
+        [](const std::string &text, double height, bool bold, double spacing)
+        {
+            int points = 0;
+            const int strokes = nfp_text_to_polylines(text.c_str(), height, bold ? 1 : 0, spacing, 0, nullptr, 0, nullptr, &points);
+            std::vector<int> counts(strokes);
+            std::vector<double> xy(2 * static_cast<size_t>(points));
+            nfp_text_to_polylines(text.c_str(), height, bold ? 1 : 0, spacing, strokes, counts.data(), points, xy.data(), &points);
+            return std::make_pair(std::move(counts), std::move(xy));
+        },
+        "text"_a, "height"_a, "bold"_a, "spacing"_a,
+        "Single-stroke engraving text at the origin.");
 }
