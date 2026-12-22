@@ -1,7 +1,7 @@
 # 05 · Attributes
 
-Any COMPAS geometry can be attached to a part, for example drill points or a label. It moves with the part. Here it is
-the centroid of each part.
+Any COMPAS geometry can be attached to a part. It moves with the part and does not influence the nesting. Here it is
+drill points and a letter to engrave.
 
 ![Attributes](../images/05_attributes.png)
 

@@ -7,25 +7,33 @@ Needs COMPAS Desktop (see docs/installation.md), Pillow and a display. The windo
 """
 
 import io
+import os
 import runpy
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+os.environ["QT_SCALE_FACTOR"] = "2"  # sharp pictures: two pixels per point. Must be set before Qt starts
+
 from compas_desktop import Viewer
 from PIL import Image
 from PIL import ImageChops
 from PySide6.QtCore import QBuffer
+from PySide6.QtCore import Qt
 from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QDockWidget
+from PySide6.QtWidgets import QTreeWidget
+from PySide6.QtWidgets import QWidget
 
 import compas_nest.viewer
 
 ROOT = Path(__file__).parent.parent
-SIZE = (1400, 800)
-ZOOM = 0.72  # brings the camera closer than the viewer does by itself
+SIZE = (1600, 1000)
+GIF_SIZE = (1440, 900)
+SIDEBAR = 230  # width of the scene tree
 ANIMATED = {"03": 120, "04": 300}  # recorded until the solve ends, or for this many seconds
-FRAMES = 45  # of a recording
+FRAMES = 24  # of a recording
 
 show = Viewer.show
 
@@ -38,11 +46,22 @@ def grab(viewer: Viewer) -> Image.Image:
     return Image.open(io.BytesIO(buffer.data().data())).convert("RGB")
 
 
-def zoom(viewer: Viewer) -> None:
-    """Move the camera closer to its target."""
-    camera = viewer.camera_settings
-    position = [t + ZOOM * (p - t) for p, t in zip(camera.position, camera.target)]
-    viewer.set_camera_position(position, camera.target)
+def arrange(viewer: Viewer) -> None:
+    """Give the layout the room: a narrow sidebar with only the groups open that fit it."""
+    viewer.window.resize(*SIZE)
+    docks = [dock for dock in viewer.window.findChildren(QDockWidget) if dock.isVisible()]
+    viewer.window.resizeDocks(docks, [SIDEBAR] * len(docks), Qt.Orientation.Horizontal)
+    for axes in viewer.window.findChildren(QWidget, "viewport.worldOrientation"):
+        axes.hide()  # it would cover a corner of the layout
+    collapse(viewer)
+
+
+def collapse(viewer: Viewer) -> None:
+    """Close the groups in the scene tree, except the first level."""
+    for tree in viewer.window.findChildren(QTreeWidget):
+        if tree.topLevelItemCount():
+            tree.collapseAll()
+            tree.expandToDepth(0)
 
 
 def show_and_save(viewer: Viewer) -> None:
@@ -55,8 +74,7 @@ def show_and_save(viewer: Viewer) -> None:
         picture.save(target, optimize=True)
         viewer.window.close()
 
-    viewer.window.resize(*SIZE)
-    QTimer.singleShot(500, lambda: zoom(viewer))
+    QTimer.singleShot(0, lambda: arrange(viewer))
     timer.timeout.connect(step)
     timer.start(1500)
     show(viewer)
@@ -71,7 +89,8 @@ def show_and_record(viewer: Viewer) -> None:
     def step() -> None:
         ended = not handles[0].is_running() or time.monotonic() > end
         if handles[0].snapshot().placed:
-            frame = grab(viewer).resize((SIZE[0] * 2 // 3, SIZE[1] * 2 // 3), Image.Resampling.LANCZOS)
+            collapse(viewer)  # a new layout opens them again
+            frame = grab(viewer).resize(GIF_SIZE, Image.Resampling.LANCZOS)
             if not frames or ImageChops.difference(frame, frames[-1]).getbbox():
                 frames.append(frame)
         if ended and time.monotonic() > start + 3:
@@ -79,15 +98,14 @@ def show_and_record(viewer: Viewer) -> None:
             viewer.window.close()
 
     start = time.monotonic()
-    viewer.window.resize(*SIZE)
-    QTimer.singleShot(500, lambda: zoom(viewer))
+    QTimer.singleShot(0, lambda: arrange(viewer))
     timer.timeout.connect(step)
-    timer.start(500)
+    timer.start(250)
     show(viewer)
     count = min(FRAMES, len(frames))
     chosen = [frames[round(i * (len(frames) - 1) / max(1, count - 1))] for i in range(count)]
     images = [frame.quantize(colors=64, dither=Image.Dither.NONE) for frame in chosen]
-    pause = max(150, min(800, 6000 // count))
+    pause = max(200, min(800, 8000 // count))
     images[0].save(target, save_all=True, append_images=images[1:], duration=[pause] * (count - 1) + [3000], loop=0, optimize=True)
     print("recorded", len(frames), "different frames")
 

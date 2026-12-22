@@ -12,30 +12,34 @@ from compas_nest.viewer import show
 
 OUTPUT: Path = Path(__file__).parent.parent / "data" / "output" / "01_collision_viewer.json"
 
-# 1. parts (one with a hole) and a sheet (with a hole)
+# 1. four kinds of parts (one with a hole) and a sheet with a hole
 geo: nest_geo = nest_geo()
 geo.add_part(
     Polyline([[0, 0, 0], [30, 0, 0], [30, 12, 0], [0, 12, 0], [0, 0, 0]]),
-    copies=4,
+    copies=8,
 )
 geo.add_part(
     Polyline([[0, 0, 0], [20, 0, 0], [20, 20, 0], [0, 20, 0], [0, 0, 0]]),
-    holes=[
-        Polyline([[6, 6, 0], [14, 6, 0], [14, 14, 0], [6, 14, 0], [6, 6, 0]]),
-    ],
-    copies=3,
+    holes=[Polyline([[6, 6, 0], [14, 6, 0], [14, 14, 0], [6, 14, 0], [6, 6, 0]])],
+    copies=6,
+)
+geo.add_part(
+    Polyline([[0, 0, 0], [22, 0, 0], [0, 22, 0], [0, 0, 0]]),
+    copies=10,
+)
+geo.add_part(
+    Polyline([[0, 0, 0], [26, 0, 0], [26, 8, 0], [8, 8, 0], [8, 22, 0], [0, 22, 0], [0, 0, 0]]),
+    copies=8,
 )
 
 sheets: nest_sheets = nest_sheets()
 sheets.add_sheet(
-    Polyline([[0, 0, 0], [120, 0, 0], [120, 120, 0], [0, 120, 0], [0, 0, 0]]),
-    holes=[
-        Polyline([[50, 50, 0], [65, 50, 0], [65, 65, 0], [50, 65, 0], [50, 50, 0]]),
-    ],
+    Polyline([[0, 0, 0], [160, 0, 0], [160, 100, 0], [0, 100, 0], [0, 0, 0]]),
+    holes=[Polyline([[70, 40, 0], [90, 40, 0], [90, 60, 0], [70, 60, 0], [70, 40, 0]])],
 )
 
 # 2. nest with the collision engine
-result: nest_result = opennest_collision().solve(geo, sheets)
+result: nest_result = opennest_collision(spacing=1.0).solve(geo, sheets)
 
 # 3. show the layout in COMPAS Desktop
 scene: Scene = Scene("Nest")

@@ -1,28 +1,34 @@
 from pathlib import Path
 
+from compas.colors import Color
 from compas.data import json_dump
 from compas.geometry import Frame
+from compas.geometry import Polyline
 from compas.scene import Scene
 
 from compas_nest import text_to_polylines
-from compas_nest.viewer import PART_COLOR
+from compas_nest.viewer import EDGE_COLOR
 from compas_nest.viewer import show
 
 OUTPUT: Path = Path(__file__).parent.parent / "data" / "output" / "08_text.json"
 
-# 1. a frame to place/orient the text (origin = text origin, x-axis = reading direction)
-frame: Frame = Frame([0.0, 0.0, 0.0], [1.0, 0.2, 0.0], [-0.2, 1.0, 0.0])
+# 1. text as single lines, 10 units high. The frame places it: x is the reading direction
+frame: Frame = Frame([0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
+strokes: list[Polyline] = text_to_polylines("compas nest\nABCDEFGHIJKLM\n0123456789", height=10.0, frame=frame)
 
-# 2. render text to single-stroke polylines (OpenNest XML font) on that frame, 10-unit cap height
-strokes: list = text_to_polylines("compas_nest\n0 1 2 3 4 5 6 7 8 9", height=10.0, font="regular", frame=frame)
+# 2. the bold font draws the outline of thick letters
+below: Frame = Frame([0.0, -45.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
+bold: list[Polyline] = text_to_polylines("bold font", height=10.0, font="bold", frame=below)
 
-# 3. show the text and its frame in COMPAS Desktop
+# 3. show the text in COMPAS Desktop
 scene: Scene = Scene("Text")
-scene.add(frame)
-for stroke in strokes:
-    scene.add(stroke, color=PART_COLOR, linewidth=2)
+text = scene.add_group("Text")
+for name, lines, color in (("regular", strokes, EDGE_COLOR), ("bold", bold, Color.from_hex("#0072B2"))):
+    group = scene.add_group(name, parent=text)
+    for i, stroke in enumerate(lines):
+        scene.add(stroke, parent=group, name="stroke {}".format(i + 1), color=color, linewidth=3)
 show(scene)
 
 # 4. save the polylines to JSON
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-json_dump(strokes, OUTPUT)
+json_dump(strokes + bold, OUTPUT)
