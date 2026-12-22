@@ -6,5 +6,5 @@ All sheets must be equal rectangles. Allow mirrored parts only if both sides of 
 ![Part-by-part engine](../images/11_constructive.png)
 
 ```python
---8<-- "examples/11_constructive.py"
+--8 < --"examples/11_constructive.py"
 ```

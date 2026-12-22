@@ -1,3 +1,7 @@
-# compas_nest.nfp
+# NFP engine
 
-::: compas_nest.nfp
+::: compas_nest.opennest
+
+::: compas_nest.nfp_solve
+    options:
+      inherited_members: true

@@ -1,3 +1,5 @@
-# compas_nest.datastructures
+# Data structures
 
-::: compas_nest.datastructures
+::: compas_nest.nest_geo
+
+::: compas_nest.nest_sheets

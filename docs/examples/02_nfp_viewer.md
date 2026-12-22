@@ -6,5 +6,5 @@ Small parts may go into the holes of larger ones.
 ![NFP engine](../images/02_nfp_viewer.png)
 
 ```python
---8<-- "examples/02_nfp_viewer.py"
+--8 < --"examples/02_nfp_viewer.py"
 ```

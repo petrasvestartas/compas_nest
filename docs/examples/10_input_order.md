@@ -12,5 +12,5 @@ That is intended: it saves material. If each sheet must hold only consecutive pa
 ![Parts in a fixed order](../images/10_input_order.png)
 
 ```python
---8<-- "examples/10_input_order.py"
+--8 < --"examples/10_input_order.py"
 ```

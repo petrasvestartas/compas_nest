@@ -1,3 +1,3 @@
-# compas_nest.pack
+# Pack
 
 ::: compas_nest.pack

@@ -1,3 +1,3 @@
-# compas_nest.text
+# Text
 
-::: compas_nest.text
+::: compas_nest.text_to_polylines

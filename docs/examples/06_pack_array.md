@@ -6,5 +6,5 @@ result as the solvers.
 ![Pack by count](../images/06_pack_array.png)
 
 ```python
---8<-- "examples/06_pack_array.py"
+--8 < --"examples/06_pack_array.py"
 ```
