@@ -15,7 +15,7 @@ from compas_nest.viewer import show
 
 DATA: Path = Path(__file__).parent.parent / "data"
 OUTPUT: Path = DATA / "output" / "09_rotation_limits.json"
-COLORS: dict = {"fixed": Color.from_hex("#C0392B"), "limited": Color.from_hex("#0072B2"), "free": Color.from_hex("#7F7F7F")}
+COLORS: dict = {"fixed": Color.from_hex("#F4978E"), "limited": Color.from_hex("#8ECAE6"), "free": Color.from_hex("#95D5B2")}
 ROTATIONS: int = 12  # for the parts without their own limit: steps of 30 degrees
 
 # 1. three groups of parts: "fixed" has rotations=1, "limited" has rotations=4, "free" has none and uses ROTATIONS
@@ -33,11 +33,10 @@ for part in job["parts"]:
 sheets: nest_sheets = nest_sheets()
 sheets.add_sheet(polyline(job["sheets"][0]))
 
-# 2. nest. With smart rotations, parts without a limit could also have angles between the 30 degree steps
+# 2. nest
 result: nest_result = opennest(
     generations=10,
     rotations=ROTATIONS,
-    smart_rotations=False,
     spacing=job["spacing"],
     sheet_spacing=job["edge"],
 ).solve(geo, sheets)

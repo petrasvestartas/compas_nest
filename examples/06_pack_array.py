@@ -11,22 +11,28 @@ from compas_nest.viewer import show
 
 OUTPUT: Path = Path(__file__).parent.parent / "data" / "output" / "06_pack_array.json"
 
-# 1. parts (one with a hole) with several copies each
+# 1. four kinds of parts (one with a hole), eight copies each
 geo: nest_geo = nest_geo()
 geo.add_part(
     Polyline([[0, 0, 0], [30, 0, 0], [30, 12, 0], [0, 12, 0], [0, 0, 0]]),
-    copies=6,
+    copies=8,
 )
 geo.add_part(
     Polyline([[0, 0, 0], [20, 0, 0], [20, 20, 0], [0, 20, 0], [0, 0, 0]]),
-    holes=[
-        Polyline([[6, 6, 0], [14, 6, 0], [14, 14, 0], [6, 14, 0], [6, 6, 0]]),
-    ],
-    copies=6,
+    holes=[Polyline([[6, 6, 0], [14, 6, 0], [14, 14, 0], [6, 14, 0], [6, 6, 0]])],
+    copies=8,
+)
+geo.add_part(
+    Polyline([[0, 0, 0], [22, 0, 0], [0, 22, 0], [0, 0, 0]]),
+    copies=8,
+)
+geo.add_part(
+    Polyline([[0, 0, 0], [26, 0, 0], [26, 8, 0], [8, 8, 0], [8, 22, 0], [0, 22, 0], [0, 0, 0]]),
+    copies=8,
 )
 
-# 2. pack into an array: a fixed number of elements per row (5), wrapping to the next row
-result: nest_result = pack(geo, columns=5, gap_x=1.0, gap_y=1.0)
+# 2. pack into an array: a fixed number of elements per row (6), wrapping to the next row
+result: nest_result = pack(geo, columns=6, gap_x=3.0, gap_y=3.0)
 
 # 3. show the layout in COMPAS Desktop
 scene: Scene = Scene("Nest")

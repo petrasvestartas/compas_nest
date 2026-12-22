@@ -31,7 +31,7 @@ width, height = job["sheets"][0][2]
 sheets: nest_sheets = nest_sheets.from_size(width, height, count=4)
 
 # 2. nest twice: the engine chooses the order, then the order of the list
-settings: dict = {"generations": 20, "spacing": job["spacing"], "sheet_spacing": job["edge"]}
+settings: dict = {"generations": 20, "smart_rotations": True, "spacing": job["spacing"], "sheet_spacing": job["edge"]}
 free: nest_result = opennest(**settings).solve(geo, sheets)
 ordered: nest_result = opennest(input_order=True, **settings).solve(geo, sheets)
 

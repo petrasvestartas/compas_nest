@@ -18,8 +18,8 @@ for outline in json_load(str(DATA / "elements_strips.json")):
 
 sheets: nest_sheets = nest_sheets.from_size(510, 635, count=2)
 
-# 2. solve on a background thread. Without smart rotations the first layout comes sooner
-solver: opennest = opennest(generations=1000, rotations=8, spacing=SPACING, smart_rotations=False, seed=7, verbose=False)
+# 2. solve on a background thread. One angle per attempt makes the steps short, so there is more to watch
+solver: opennest = opennest(generations=1000, rotations=8, spacing=SPACING, seed=7, try_all_rotations=False, stagnation=200, verbose=False)
 handle: nfp_solve = solver.start(geo, sheets)
 
 # 3. draw the best layout so far until the window is closed, then save it
