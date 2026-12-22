@@ -16,7 +16,7 @@ from .result import nest_result
 
 __all__ = ["constructive_solve", "opennest_constructive"]
 
-STRIP = {None: 0, "x": 2048, "y": 4096}
+STRIP: dict[str | None, int] = {None: 0, "x": 2048, "y": 4096}
 LAYOUT_SEARCH = 8192
 ALIGN_ROTATIONS = 16384
 SIMPLE_CONTACTS = 32768  # searches with simplified outlines, checks with the exact ones: about 3 times faster

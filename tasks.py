@@ -1,3 +1,5 @@
+import os
+import site
 import sys
 import tempfile
 from pathlib import Path
@@ -30,6 +32,7 @@ def format_code(ctx: Context) -> None:
 def typecheck(ctx: Context) -> None:
     """Run Pyright on the installed package."""
     ctx.run(f'pyright --pythonpath "{sys.executable}"')
+    ctx.run("pyright --verifytypes compas_nest --ignoreexternal", env={"PYTHONPATH": os.pathsep.join(site.getsitepackages())})
 
 
 @task
@@ -41,8 +44,8 @@ def test(ctx: Context) -> None:
 @task
 def docs(ctx: Context) -> None:
     """Build the documentation strictly into a temporary directory."""
-    with tempfile.TemporaryDirectory(prefix="compas-nest-docs-") as site:
-        ctx.run(f'mkdocs build --strict --site-dir "{site}"')
+    with tempfile.TemporaryDirectory(prefix="compas-nest-docs-") as directory:
+        ctx.run(f'mkdocs build --strict --site-dir "{directory}"')
 
 
 @task

@@ -154,7 +154,7 @@ class nest_result(Data):
             )
         return [groups[i] for i in sorted(groups)]
 
-    def to_json(self, filepath: str | os.PathLike, geo: nest_geo | None = None) -> str:  # type: ignore[override]
+    def to_json(self, filepath: str | os.PathLike[str], geo: nest_geo | None = None) -> str:  # type: ignore[override]
         """Write the placed geometry and the transformations to a COMPAS JSON file.
 
         To save the result itself, use `compas.json_dump`.
@@ -176,7 +176,7 @@ class nest_result(Data):
         json_dump({"n_sheets": self.n_sheets, "sheets": self.placed_polylines(geo=geo)}, path)
         return path
 
-    def to_obj(self, filepath: str | os.PathLike, geo: nest_geo | None = None) -> str:  # type: ignore[override]
+    def to_obj(self, filepath: str | os.PathLike[str], geo: nest_geo | None = None) -> str:  # type: ignore[override]
         """Write the placed outlines and holes to an OBJ file as closed polylines.
 
         Parameters
@@ -211,7 +211,7 @@ class nest_result(Data):
     @classmethod
     def _from_engine(
         cls,
-        layout: tuple,
+        layout: tuple[Any, ...],
         geo: nest_geo,
         sheet_origins: list[tuple[float, float]],
         fitness: float | None = None,
@@ -230,7 +230,7 @@ class nest_result(Data):
         return "nest_result(placed={}/{}, n_sheets={}, fitness={})".format(len(self.placed), len(self.placements), self.n_sheets, self.fitness)
 
 
-def _prepare(filepath: str | os.PathLike) -> str:
+def _prepare(filepath: str | os.PathLike[str]) -> str:
     path = os.fspath(filepath)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     return path
