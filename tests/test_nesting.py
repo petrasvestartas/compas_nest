@@ -1,8 +1,7 @@
+import pytest
 from compas.data import json_dumps
 from compas.data import json_loads
 from compas.geometry import Polyline
-
-import pytest
 
 from compas_nest import nest_geo
 from compas_nest import nest_sheets
@@ -108,9 +107,7 @@ def test_offset_geo_and_sheets(geo, sheets):
 
 def test_offset_clearance_end_to_end(geo, sheets):
     d = 2.0
-    result = opennest_collision(iterations=400, num_rotations=16, seed=1, verbose=False).solve(
-        offset_geo(geo, d), offset_sheets(sheets, d)
-    )
+    result = opennest_collision(iterations=400, num_rotations=16, seed=1, verbose=False).solve(offset_geo(geo, d), offset_sheets(sheets, d))
     # render the ORIGINAL parts at the solved poses; they must stay inside the original sheet
     for group in result.placed_polylines(geo=geo):
         for part in group["parts"]:
