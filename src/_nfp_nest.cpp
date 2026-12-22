@@ -52,13 +52,19 @@ public:
         // only the engine's rectangle packer reads maxSheets
         const int sheet_count = static_cast<int>(job.sheets.size());
         const int usable = p.maxSheets > 0 ? std::min(p.maxSheets, sheet_count) : sheet_count;
+        // With tryAllRotations the engine leaves the 360 / rotations steps for parts without their own limit. Only the
+        // smart rotations are meant to do that, so without them every part gets the general limit as its own.
+        std::vector<int> rotations = job.rotations;
+        if (!p.smartRotations)
+            for (int &limit : rotations)
+                if (limit <= 0) limit = p.rotations;
         const int n = job.instance_count();
         std::vector<double> tx(n), ty(n), angle(n);
         std::vector<int> sheet(n, -1), part(n, -1);
         int used = 0;
         double fitness = 0.0;
         const int code = nfp_nest_ex(static_cast<int>(job.parts.size()), ptr(parts.counts), ptr(parts.xy), ptr(job.copies),
-                                     ptr(job.rotations), ptr(parts.hole_counts), ptr(parts.hole_sizes), ptr(parts.hole_xy),
+                                     ptr(rotations), ptr(parts.hole_counts), ptr(parts.hole_sizes), ptr(parts.hole_xy),
                                      usable, ptr(sheets.counts), ptr(sheets.xy),
                                      ptr(sheets.hole_counts), ptr(sheets.hole_sizes), ptr(sheets.hole_xy), &p, &options,
                                      tx.data(), ty.data(), angle.data(), sheet.data(), part.data(), &used, &fitness);
