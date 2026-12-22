@@ -243,11 +243,14 @@ def test_metres(solver):
     check(result, sheets, 0.02, tolerance=1e-4)
 
 
-@pytest.mark.parametrize("solver", [
-    lambda: opennest(generations=100000, stagnation=0, time_budget_secs=2, verbose=False),
-    lambda: opennest_collision(time_budget_secs=2, verbose=False),
-    lambda: opennest_constructive(time_budget_secs=2, restarts=100000, verbose=False),
-])
+@pytest.mark.parametrize(
+    "solver",
+    [
+        lambda: opennest(generations=100000, stagnation=0, time_budget_secs=2, verbose=False),
+        lambda: opennest_collision(time_budget_secs=2, verbose=False),
+        lambda: opennest_constructive(time_budget_secs=2, restarts=100000, verbose=False),
+    ],
+)
 def test_time_limit(solver, parts, stock):
     began = time.time()
     result = solver().solve(parts, stock)
@@ -255,11 +258,14 @@ def test_time_limit(solver, parts, stock):
     check(result, stock)
 
 
-@pytest.mark.parametrize("solver", [
-    lambda: opennest(generations=1000000, stagnation=0, verbose=False),
-    lambda: opennest_collision(iterations=10000000, n_starts=100, verbose=False),
-    lambda: opennest_constructive(time_budget_secs=600, restarts=1000000, verbose=False),
-])
+@pytest.mark.parametrize(
+    "solver",
+    [
+        lambda: opennest(generations=1000000, stagnation=0, verbose=False),
+        lambda: opennest_collision(iterations=10000000, n_starts=100, verbose=False),
+        lambda: opennest_constructive(time_budget_secs=600, restarts=1000000, verbose=False),
+    ],
+)
 @pytest.mark.parametrize("delay", [0, 1])
 def test_cancel(solver, parts, stock, delay):
     handle = solver().start(parts, stock)

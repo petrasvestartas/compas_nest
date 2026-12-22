@@ -16,7 +16,6 @@ from typing import Optional
 from compas.geometry import Polyline
 
 from compas_nest import _clipper  # type: ignore
-
 from compas_nest.datastructures import nest_geo
 from compas_nest.datastructures import nest_sheets
 
