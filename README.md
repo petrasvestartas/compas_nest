@@ -25,14 +25,12 @@ limit per part.
 pip install compas_nest
 ```
 
-Needs COMPAS 3 and Python 3.9 or newer. There are wheels for Windows (x64), macOS (Intel and Apple silicon) and
-Linux (x86_64). To draw results, also install the viewer, which needs Python 3.12 or newer:
+Needs COMPAS 3 and Python 3.12 or newer. There are wheels for Windows (x64), macOS (Intel and Apple silicon) and
+Linux (x86_64). Results can be shown in [COMPAS Desktop](https://github.com/compas-dev/compas_desktop), see the
+[installation page](https://petrasvestartas.github.io/compas_nest/installation/#the-viewer).
 
-```bash
-pip install "compas_nest[viewer]"
-```
-
-Still on COMPAS 2? Use `pip install "compas_nest<0.2"`.
+Coming from version 0.1? See the [migration notes](https://petrasvestartas.github.io/compas_nest/migration/). For
+COMPAS 2, use `pip install "compas_nest<0.2"`.
 
 ## Quick start
 
@@ -61,8 +59,8 @@ result.to_json("quickstart.json")  # placed outlines, holes and transformations
 ```
 
 More in the [examples](https://petrasvestartas.github.io/compas_nest/examples/) and the
-[API reference](https://petrasvestartas.github.io/compas_nest/api/). To build from source, see the
-[installation page](https://petrasvestartas.github.io/compas_nest/installation/).
+[API reference](https://petrasvestartas.github.io/compas_nest/api/). To build from source, see
+[Contributing](https://petrasvestartas.github.io/compas_nest/contributing/).
 
 ## License and credits
 

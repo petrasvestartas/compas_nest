@@ -4,6 +4,9 @@
 [`animate`][compas_nest.viewer.animate] asks the handle for the best layout so far and draws it. Parts without a place
 yet are drawn below the sheets. Closing the window ends the solve and saves the best layout.
 
+The engine shows a new layout only when it is better than the last one, so with 48 parts there are pauses. The
+recording leaves them out.
+
 ![Watch the NFP engine](../images/03_nfp_animated.gif)
 
 ```python

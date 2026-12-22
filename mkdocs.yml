@@ -2,8 +2,10 @@ site_name: compas_nest
 site_description: 2D nesting for COMPAS
 site_url: https://petrasvestartas.github.io/compas_nest/
 exclude_docs: make_images.py
+repo_name: petrasvestartas/compas_nest
 repo_url: https://github.com/petrasvestartas/compas_nest
 site_author: Petras Vestartas
+copyright: Copyright &copy; 2026 Petras Vestartas
 
 theme:
   name: material
@@ -35,14 +37,21 @@ theme:
     code: Roboto Mono
   features:
     - content.code.copy
-    - navigation.sections
+    - navigation.footer
     - navigation.indexes
+    - navigation.sections
+    - navigation.tabs
     - navigation.top
+    - search.highlight
+    - search.suggest
     - toc.follow
 
 nav:
   - Home: index.md
-  - Installation: installation.md
+  - Getting Started:
+      - Installation: installation.md
+      - Migration from 0.1: migration.md
+      - Contributing: contributing.md
   - Examples:
       - examples/index.md
       - 01 Collision engine: examples/01_collision_viewer.md
@@ -56,7 +65,8 @@ nav:
       - 09 Rotation limits per part: examples/09_rotation_limits.md
       - 10 Parts in a fixed order: examples/10_input_order.md
       - 11 Part-by-part engine: examples/11_constructive.md
-  - API reference:
+      - 12 Parts that only fit diagonally: examples/12_diagonal.md
+  - API Reference:
       - api/index.md
       - Data structures: api/compas_nest.datastructures.md
       - NFP engine: api/compas_nest.nfp.md
@@ -69,8 +79,10 @@ nav:
       - Text: api/compas_nest.text.md
       - Viewer: api/compas_nest.viewer.md
       - Dictionaries: api/compas_nest.types.md
-  - Credits: credits.md
-  - Changelog: changelog.md
+  - Project:
+      - Changelog: changelog.md
+      - Credits: credits.md
+      - License: license.md
 
 plugins:
   - search
@@ -81,9 +93,13 @@ plugins:
           options:
             docstring_style: numpy
             show_root_heading: true
-            show_source: true
+            show_source: false
+            modernize_annotations: true
+            signature_crossrefs: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
             members_order: source
-            docstring_section_style: list
+            docstring_section_style: table
             show_root_full_path: false
             show_signature_annotations: true
             separate_signature: true

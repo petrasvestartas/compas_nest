@@ -11,5 +11,5 @@ Everything below can be imported from `compas_nest`, except the viewer.
 - [Offset](compas_nest.offset.md): `offset_geo`, `offset_sheets`, `offset_polyline`
 - [Pack](compas_nest.pack.md): `pack`, parts in rows without nesting
 - [Text](compas_nest.text.md): `text_to_polylines`, engraving font
-- [Viewer](compas_nest.viewer.md): `compas_nest.viewer.animate`, needs compas_viewer
+- [Viewer](compas_nest.viewer.md): `add_result`, `show` and `animate` in `compas_nest.viewer`, for COMPAS Desktop
 - [Dictionaries](compas_nest.types.md): the keys of parts, sheets and placements

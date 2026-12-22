@@ -14,7 +14,7 @@ into the holes of larger ones, and sheets can have any outline. The solvers are 
 | | [`opennest`][compas_nest.opennest] | [`opennest_collision`][compas_nest.opennest_collision] | [`opennest_constructive`][compas_nest.opennest_constructive] |
 |---|---|---|---|
 | How it works | No-fit polygons and a genetic algorithm | Lets parts overlap, then pushes them apart | Places part after part, tries many orders |
-| Angles | Steps, for example 8 per turn | Any angle | Steps, or a list of angles |
+| Angles | Steps, for example 8 per turn, and angles that fit the shape | Any angle | Steps, or a list of angles |
 | Sheets | Any outline, holes | Any outline, holes | Equal upright rectangles, with equal holes |
 | Overlaps | None | Rare; `result.overlaps` counts them | None |
 | Keeps the order of the parts | `input_order=True` | No | No |
@@ -24,19 +24,21 @@ into the holes of larger ones, and sheets can have any outline. The solvers are 
 
 Start with `opennest`. If all parts have to go on one tight sheet, try `opennest_collision` as well.
 
-## Three things every solver does
+## What all solvers have in common
 
 - **Distances.** `spacing` is the smallest distance between two parts, `sheet_spacing` the smallest distance to the
   edge and the holes of a sheet. Without `sheet_spacing`, the edge gets the same distance as the parts.
 - **Rotation limits.** `geo.add_part(outline, rotations=1)` keeps a part as drawn, `rotations=2` allows half turns,
   `rotations=4` quarter turns. Parts without a limit follow the settings of the solver. See
   [example 09](examples/09_rotation_limits.md).
+- **Units.** Lengths are in the unit of your outlines, whatever it is: millimetres, metres or inches. The outlines are
+  not changed, only moved and turned. Angles in results are in radians.
 - **Attributes.** Points, lines or text attached to a part move with it. See [example 05](examples/05_attributes.md).
 
 ## Pages
 
-- [Installation](installation.md): from PyPI or from source
-- [Examples](examples/index.md): ten scripts with their pictures
+- [Installation](installation.md): the package and the viewer
+- [Migration from 0.1](migration.md): what to change in existing scripts
+- [Examples](examples/index.md): twelve scripts, each with a picture of its result in COMPAS Desktop
 - [API reference](api/index.md): all classes and functions
-- [Changelog](changelog.md): what changed, and how to update from 0.1
-- [Credits](credits.md): the work the engines build on
+- [Contributing](contributing.md): build, test and release

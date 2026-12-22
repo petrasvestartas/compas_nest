@@ -2,6 +2,7 @@
 
 import importlib
 import importlib.metadata
+import importlib.util
 import inspect
 import re
 from pathlib import Path
@@ -36,7 +37,6 @@ def blocks():
 def test_code_in_the_documentation(code, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     if "compas_nest.viewer" in code:
-        pytest.importorskip("compas_desktop")
         monkeypatch.setattr("compas_nest.viewer.show", lambda *args, **kwargs: None)
         monkeypatch.setattr("compas_nest.viewer.animate", lambda *args, **kwargs: None)
     exec(compile(code, "documentation", "exec"), {"__name__": "__main__"})
@@ -110,3 +110,28 @@ def test_copy_is_independent(result):
     copy.placements[0]["tx"] = -1
     assert result.geo.parts[0]["outline"].points[0].x == 0
     assert result.placements[0]["tx"] != -1
+
+
+def test_scene_groups(result):
+    # needs no viewer
+    from compas.scene import Scene
+
+    from compas_nest.viewer import add_result
+
+    scene = Scene("Test")
+    nest = add_result(scene, result, nest_sheets.from_size(100, 50, count=3))
+    assert [child.name for child in nest.children] == ["Sheets", "Parts on sheet 1"]
+    assert [child.name for child in nest.children[0].children] == ["Sheet 1"]  # only those in use
+    assert [child.name for child in nest.children[1].children] == ["Part 1"] * 3
+    assert [child.name for child in nest.children[1].children[0].children] == ["outline", "hole 1", "attribute", "attribute"]
+
+
+def test_viewer_is_optional(result):
+    if importlib.util.find_spec("compas_desktop"):
+        pytest.skip("COMPAS Desktop is installed")
+    from compas.scene import Scene
+
+    from compas_nest.viewer import show
+
+    with pytest.raises(ImportError, match="COMPAS Desktop"):
+        show(Scene("Test"))
