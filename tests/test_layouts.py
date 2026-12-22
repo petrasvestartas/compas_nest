@@ -151,6 +151,12 @@ def test_one_rotation_keeps_parts_as_drawn(parts, stock):
     assert {p["angle"] for p in result.placed} == {0.0}
 
 
+@pytest.mark.parametrize("rotations", [4, 12, 36])
+def test_all_angles_are_steps_without_smart_rotations(parts, stock, rotations):
+    result = opennest(generations=3, rotations=rotations, smart_rotations=False, verbose=False).solve(parts, stock)
+    assert all(is_step(math.degrees(p["angle"]), rotations) for p in result.placed)
+
+
 def test_input_order():
     # On each strip only one large part fits. In input order the small ones come first and take the first sheet.
     geo = nest_geo()
