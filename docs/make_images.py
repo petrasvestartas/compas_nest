@@ -56,7 +56,6 @@ def crop(path):
 def show(self):
     self.config.renderer.show_grid = False
     if callback is None:
-        self.renderer.view = "top" if "08" not in target.name else self.renderer.view
         self.save_image(target, *SIZE, zoom_extents=True)
         crop(target)
         return

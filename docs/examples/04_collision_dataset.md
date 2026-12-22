@@ -7,5 +7,5 @@ poses so the real clearance gaps are visible.
 ![clearance](../images/04_collision_dataset.gif)
 
 ```python
---8<-- "examples/04_collision_dataset.py"
+--8 < --"examples/04_collision_dataset.py"
 ```

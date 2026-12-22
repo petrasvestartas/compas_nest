@@ -41,5 +41,5 @@ Original **OpenNest** Grasshopper plugin, the C++ nesting engines, and the enhan
 
 ---
 
-`compas_nest` is released under the **MIT License** (see [LICENSE](LICENSE)). Each dependency keeps its own
+`compas_nest` is released under the **MIT License** (see [LICENSE](https://github.com/petrasvestartas/compas_nest/blob/main/LICENSE)). Each dependency keeps its own
 license; if you redistribute, include the upstream licenses for the bundled components (Clipper2, Boost.Polygon).

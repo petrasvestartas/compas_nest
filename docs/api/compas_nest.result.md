@@ -1,3 +1,3 @@
-# compas_nest.result
+# Result
 
-::: compas_nest.result
+::: compas_nest.nest_result

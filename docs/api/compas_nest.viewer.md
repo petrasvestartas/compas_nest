@@ -1,3 +1,7 @@
-# compas_nest.viewer
+# Viewer
 
 ::: compas_nest.viewer
+    options:
+      show_root_heading: false
+      show_root_toc_entry: false
+      members: [animate]
