@@ -22,6 +22,8 @@ from .types import PlacedPart
 if TYPE_CHECKING:
     from compas_desktop import Viewer  # type: ignore
 
+__all__ = ["PART_COLOR", "SHEET_COLOR", "add_result", "animate", "show"]
+
 SHEET_COLOR = Color.from_hex("#222222")
 PART_COLOR = Color.from_hex("#0072B2")
 

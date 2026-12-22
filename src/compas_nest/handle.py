@@ -11,6 +11,8 @@ from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .result import nest_result
 
+__all__ = ["edge_spacing", "live_handle", "run_to_end", "solve_handle"]
+
 
 class solve_handle:
     """A solve running on a background thread.

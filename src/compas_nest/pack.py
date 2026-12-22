@@ -6,6 +6,8 @@ from .datastructures import nest_geo
 from .result import nest_result
 from .types import Placement
 
+__all__ = ["pack"]
+
 
 def pack(geo: nest_geo, columns: int = 10, gap_x: float = 10.0, gap_y: float = 10.0, max_width: float | None = None) -> nest_result:
     """Lay parts out in rows from left to right, without nesting and without turning them.

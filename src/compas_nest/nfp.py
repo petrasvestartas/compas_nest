@@ -12,6 +12,8 @@ from .handle import live_handle
 from .handle import run_to_end
 from .result import nest_result
 
+__all__ = ["nfp_solve", "opennest"]
+
 
 class nfp_solve(live_handle):
     """A running solve of the NFP engine, from [opennest.start][compas_nest.opennest.start]."""

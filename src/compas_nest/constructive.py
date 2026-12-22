@@ -14,6 +14,8 @@ from .handle import run_to_end
 from .handle import solve_handle
 from .result import nest_result
 
+__all__ = ["constructive_solve", "opennest_constructive"]
+
 STRIP = {None: 0, "x": 2048, "y": 4096}
 LAYOUT_SEARCH = 8192
 ALIGN_ROTATIONS = 16384

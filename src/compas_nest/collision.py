@@ -13,6 +13,8 @@ from .handle import live_handle
 from .handle import run_to_end
 from .result import nest_result
 
+__all__ = ["collision_solve", "opennest_collision"]
+
 
 class collision_solve(live_handle):
     """A running solve of the collision engine, from [opennest_collision.start][compas_nest.opennest_collision.start]."""

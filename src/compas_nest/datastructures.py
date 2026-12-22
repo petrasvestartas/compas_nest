@@ -11,6 +11,8 @@ from compas.geometry import Polyline
 from .types import Part
 from .types import Sheet
 
+__all__ = ["nest_geo", "nest_sheets"]
+
 
 def _ring_xy(polyline: Polyline, ox: float = 0.0, oy: float = 0.0) -> tuple[int, list[float]]:
     """Number of points and flat coordinates of a ring relative to (ox, oy), without the closing point."""
