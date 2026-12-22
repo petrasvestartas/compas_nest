@@ -117,14 +117,48 @@ def test_scene_groups(result):
     # needs no viewer
     from compas.scene import Scene
 
+    from compas_nest.viewer import PART_COLORS
     from compas_nest.viewer import add_result
 
     scene = Scene("Test")
     nest = add_result(scene, result, nest_sheets.from_size(100, 50, count=3))
     assert [child.name for child in nest.children] == ["Sheets", "Parts on sheet 1"]
     assert [child.name for child in nest.children[0].children] == ["Sheet 1"]  # only those in use
-    assert [child.name for child in nest.children[1].children] == ["Part 1"] * 3
-    assert [child.name for child in nest.children[1].children[0].children] == ["outline", "hole 1", "attribute", "attribute"]
+    parts = nest.children[1].children
+    assert [part.name for part in parts] == ["Part 1"] * 3
+    assert [child.name for child in parts[0].children] == ["Part 1 attribute"] * 2
+    assert parts[0].color == PART_COLORS[0]
+    assert len(parts[0].item.boundaries) == 2  # outline and hole: one face
+
+
+def test_scene_outlines_only(result):
+    from compas.geometry import Polyline
+    from compas.scene import Scene
+
+    from compas_nest.viewer import EDGE_COLOR
+    from compas_nest.viewer import add_result
+
+    nest = add_result(Scene("Test"), result, nest_sheets.from_size(100, 50), fill=False)
+    objects = [node for node in nest.descendants if getattr(node, "item", None) is not None]
+    assert any(isinstance(node.item, Polyline) for node in objects)
+    assert all(node.color == EDGE_COLOR for node in objects if isinstance(node.item, Polyline))
+
+
+def test_scene_with_holes_that_touch():
+    from compas.geometry import Polyline
+    from compas.scene import Scene
+
+    from compas_nest import opennest
+    from compas_nest.viewer import add_result
+
+    def rect(x, y, w, h):
+        return Polyline([[x, y, 0], [x + w, y, 0], [x + w, y + h, 0], [x, y + h, 0], [x, y, 0]])
+
+    geo = nest_geo()
+    geo.add_part(rect(0, 0, 40, 20), holes=[rect(5, 5, 10, 10), rect(15, 5, 10, 10)])
+    result = opennest(verbose=False).solve(geo, nest_sheets.from_size(100, 50))
+    part = add_result(Scene("Test"), result).children[0].children[0]
+    assert [child.name for child in part.children] == ["hole 1", "hole 2"]
 
 
 def test_viewer_is_optional(result):
