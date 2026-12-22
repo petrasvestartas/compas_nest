@@ -7,7 +7,7 @@
 #   bash bash/install.sh
 #
 # Options (environment variables):
-#   PYTHON_VERSION   Python to use for the venv (default: 3.12)
+#   PYTHON_VERSION   Python to use for the venv (default: 3.12, which compas_viewer needs)
 #
 set -euo pipefail
 
@@ -43,7 +43,7 @@ if [ -f .gitmodules ]; then
     echo ">> Initialising git submodules (external/nest) ..."
     git submodule update --init --recursive
 fi
-if [ ! -f external/nest/nest_physics_cpp/nest_physics_capi.cpp ]; then
+if [ ! -f external/nest/src/nest_physics_cpp/nest_physics_capi.cpp ]; then
     echo "ERROR: C++ engine sources missing at external/nest. Submodule init failed?"
     exit 1
 fi
@@ -60,16 +60,7 @@ fi
 
 # --- install dependencies (build + runtime + viewer + tests) ----------------
 echo ">> Installing dependencies into .venv ..."
-uv pip install --python "$VENV_PY" \
-    "nanobind>=2.12" \
-    "scikit-build-core[pyproject]>=0.10" \
-    "cmake>=3.15" \
-    ninja \
-    "numpy>=1.24" \
-    "compas>=2.15,<3" \
-    compas_viewer \
-    pytest \
-    ruff
+uv pip install --python "$VENV_PY" --group dev "compas_viewer>=3,<4"
 
 # --- build + install compas_nest (editable) ---------------------------------
 echo ">> Building compas_nest (editable) ..."
@@ -92,7 +83,7 @@ uv pip install --python "$VENV_PY" --no-build-isolation -ve .
 
 # --- verify -----------------------------------------------------------------
 echo ">> Verifying import ..."
-"$VENV_PY" -c "import compas_nest; from compas_nest import OpenNestCollision, OpenNest2; print('compas_nest', compas_nest.__version__, 'OK')"
+"$VENV_PY" -c "import compas_nest; from compas_nest import opennest, opennest_collision, opennest_constructive; print('compas_nest', compas_nest.__version__, 'OK')"
 
 echo ""
 echo "Done. Activate the environment with:"

@@ -4,7 +4,7 @@
 #   conda activate compas_nest
 #   pip install --no-build-isolation -ve .
 #
-# Note: a C++17/20 compiler is required to build the extension modules
+# Note: a C++20 compiler is required to build the extension modules
 # (MSVC on Windows, clang on macOS, gcc/clang on Linux). On conda you can add
 # `vs2022_win-64` (Windows) or `clang clangxx` (macOS/Linux) to the list below.
 name: compas_nest
@@ -18,12 +18,13 @@ dependencies:
   - pip:
       # build backend
       - nanobind>=2.12
-      - scikit-build-core[pyproject]>=0.10
+      - scikit-build-core>=0.10
+      - setuptools-scm>=8
       # runtime
-      - numpy>=1.24
-      - compas>=2.15,<3
+      - compas>=3,<4
       # visualization
-      - compas_viewer
+      - compas_viewer>=3,<4
       # testing / tooling
-      - pytest>=7.0.0
+      - pytest>=7
+      - shapely>=2
       - ruff
