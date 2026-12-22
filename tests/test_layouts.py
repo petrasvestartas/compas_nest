@@ -1,0 +1,333 @@
+"""Layouts of all three engines, measured with Shapely on the outlines as drawn."""
+
+import math
+import random
+import threading
+import time
+
+import pytest
+from compas.geometry import Polyline
+from shapely.geometry import Polygon
+
+from compas_nest import nest_geo
+from compas_nest import nest_sheets
+from compas_nest import offset_geo
+from compas_nest import opennest
+from compas_nest import opennest_collision
+from compas_nest import opennest_constructive
+
+
+def ring(*points, at=(0, 0)):
+    points = [[x + at[0], y + at[1], 0] for x, y in points]
+    return Polyline(points + points[:1])
+
+
+def rect(w, h, x=0, y=0):
+    return ring((0, 0), (w, 0), (w, h), (0, h), at=(x, y))
+
+
+def polygon(outline, holes=()):
+    return Polygon([p[:2] for p in outline], [[p[:2] for p in hole] for hole in holes])
+
+
+L_SHAPE = ((0, 0), (40, 0), (40, 12), (12, 12), (12, 30), (0, 30))
+TRIANGLE = ((0, 0), (30, 4), (8, 26))
+
+
+def blob(seed, size, points=60):
+    rnd = random.Random(seed)
+    a, b = rnd.uniform(0.1, 0.3), rnd.uniform(0, 6)
+    angles = [2 * math.pi * i / points for i in range(points)]
+    return ring(*[(size * (1 + a * math.sin(3 * t + b)) * math.cos(t), size * (1 + a * math.sin(3 * t + b)) * math.sin(t)) for t in angles])
+
+
+@pytest.fixture
+def parts():
+    geo = nest_geo()
+    geo.add_part(ring(*L_SHAPE), copies=4)
+    geo.add_part(ring(*TRIANGLE, at=(300, -50)), copies=4)
+    geo.add_part(rect(36, 36), holes=[rect(22, 22, 7, 7)], copies=2)
+    geo.add_part(rect(9, 6), copies=4)
+    geo.add_part(blob(1, 10), copies=2)
+    return geo
+
+
+@pytest.fixture
+def stock():
+    sheets = nest_sheets()
+    for x in (500, 700):
+        sheets.add_sheet(rect(150, 110, x, 20), holes=[rect(20, 14, x + 60, 60)])
+    return sheets
+
+
+def solvers(**options):
+    return [
+        pytest.param(lambda **more: opennest(**{"generations": 3, "verbose": False, **options, **more}), id="nfp"),
+        pytest.param(lambda **more: opennest_collision(**{"iterations": 600, "num_rotations": 64, "verbose": False, **options, **more}), id="collision"),
+        pytest.param(lambda **more: opennest_constructive(**{"time_budget_secs": 0, "restarts": 1, "verbose": False, **options, **more}), id="constructive"),
+    ]
+
+
+def check(result, sheets, spacing=0.0, edge=None, tolerance=1e-3):
+    """No overlaps, distances kept, everything on its sheet."""
+    edge = spacing if edge is None else edge
+    for group in result.placed_polylines():
+        sheet = sheets.sheets[group["sheet_id"]]
+        free = polygon(sheet["outline"], sheet["holes"])
+        shapes = [polygon(part["outline"], part["holes"]) for part in group["parts"]]
+        for i, shape in enumerate(shapes):
+            assert shape.difference(free).area <= tolerance * shape.length, "part outside the sheet"
+            if edge:
+                assert free.boundary.distance(shape) >= edge - tolerance, "too close to the edge"
+            for other in shapes[:i]:
+                assert shape.intersection(other).area <= tolerance * min(shape.length, other.length), "parts overlap"
+                if spacing:
+                    assert shape.distance(other) >= spacing - tolerance, "parts too close"
+
+
+def turned_by(result, part_index):
+    return [math.degrees(p["angle"]) % 360 for p in result.placed if p["part_index"] == part_index]
+
+
+def is_step(angle, n):
+    step = 360 / n
+    return min(angle % step, step - angle % step) < 1e-3
+
+
+@pytest.mark.parametrize("solver", solvers())
+@pytest.mark.parametrize("spacing, edge", [(0, None), (2, None), (2, 5), (4, 0), (4, 1), (0, 3)])
+def test_spacing(solver, parts, stock, spacing, edge):
+    result = solver(spacing=spacing, sheet_spacing=edge).solve(parts, stock)
+    assert len(result.placed) == len(result.placements) == 16
+    assert not result.overlaps
+    check(result, stock, spacing, edge)
+
+
+@pytest.mark.parametrize("solver", solvers()[:2])
+@pytest.mark.parametrize("spacing, edge", [(0, None), (3, None), (4, 1)])
+def test_irregular_sheet(solver, parts, spacing, edge):
+    sheets = nest_sheets()
+    sheets.add_sheet(ring((0, 0), (220, 0), (180, 70), (90, 80), (90, 190), (20, 170), at=(-40, 1000)), holes=[blob(3, 12).translated([40, 1050, 0])])
+    result = solver(spacing=spacing, sheet_spacing=edge).solve(parts, sheets)
+    assert len(result.placed) >= 14
+    check(result, sheets, spacing, edge)
+
+
+@pytest.mark.parametrize("solver", solvers(spacing=2.0, sheet_spacing=6.0))
+def test_rectangles(solver):
+    geo = nest_geo()
+    geo.add_part(rect(30, 20), copies=6)
+    geo.add_part(rect(12, 9), copies=6)
+    sheets = nest_sheets()
+    sheets.add_sheet(rect(120, 90), holes=[rect(10, 10, 50, 40)])
+    result = solver().solve(geo, sheets)
+    assert len(result.placed) == 12
+    check(result, sheets, 2.0, 6.0)
+
+
+@pytest.mark.parametrize("solver", solvers(spacing=1.0))
+def test_rotation_limits(solver, stock):
+    geo = nest_geo()
+    limits = (1, 2, 4, 3, 0)
+    for limit in limits:
+        geo.add_part(ring(*L_SHAPE), copies=2, rotations=limit)
+    geo.add_part(rect(9, 6), copies=4, rotations=1)
+    result = solver().solve(geo, stock)
+    assert len(result.placed) == 14
+    for i, limit in enumerate(limits):
+        assert all(is_step(angle, limit) for angle in turned_by(result, i) if limit)
+    assert all(is_step(angle, 1) for angle in turned_by(result, 5))
+    check(result, stock, 1.0)
+
+
+def test_rotation_limits_survive_offset():
+    geo = nest_geo()
+    geo.add_part(rect(10, 5), rotations=2)
+    assert offset_geo(geo, 1).parts[0]["rotations"] == 2
+
+
+def test_one_rotation_keeps_parts_as_drawn(parts, stock):
+    result = opennest(generations=2, rotations=1, verbose=False).solve(parts, stock)
+    assert {p["angle"] for p in result.placed} == {0.0}
+
+
+def test_input_order():
+    # On each strip only one large part fits. In input order the small ones come first and take the first sheet.
+    geo = nest_geo()
+    geo.add_part(ring((0, 0), (50, 0), (50, 18), (0, 20)), copies=2, rotations=1)
+    geo.add_part(ring((0, 0), (90, 0), (90, 18), (0, 20)), copies=1, rotations=1)
+    sheets = nest_sheets.from_size(105, 21, count=2)
+    ordered = opennest(input_order=True, verbose=False).solve(geo, sheets)
+    assert [p["sheet_id"] for p in ordered.placements] == [0, 0, 1]
+    free = opennest(verbose=False).solve(geo, sheets)
+    assert len(free.placed) == 3
+    for result in (ordered, free):
+        check(result, sheets)
+
+
+def test_input_order_goes_on_after_a_part_that_does_not_fit():
+    geo = nest_geo()
+    geo.add_part(rect(200, 200))
+    geo.add_part(ring(*TRIANGLE), copies=2)
+    result = opennest(input_order=True, verbose=False).solve(geo, nest_sheets.from_size(80, 80))
+    assert [p["sheet_id"] for p in result.placements] == [-1, 0, 0]
+
+
+@pytest.mark.parametrize("placement_type", [0, 1, 2, 3])
+def test_placement_types(parts, stock, placement_type):
+    result = opennest(generations=2, placement_type=placement_type, spacing=1, verbose=False).solve(parts, stock)
+    assert len(result.placed) == 16
+    check(result, stock, 1.0)
+
+
+def test_bottom_left_starts_at_the_left_edge(parts, stock):
+    result = opennest(generations=2, placement_type=3, verbose=False).solve(parts, stock)
+    outlines = [part["outline"] for part in result.placed_polylines()[0]["parts"]]
+    assert min(p[0] for outline in outlines for p in outline) == pytest.approx(500, abs=1e-3)
+
+
+def test_unknown_placement_type(parts, stock):
+    with pytest.raises(ValueError):
+        opennest(placement_type=4).solve(parts, stock)
+
+
+@pytest.mark.parametrize("option", ["exact_voids", "simplified_search", "extended_search", "smart_rotations", "try_all_rotations", "exact_nfp", "use_holes"])
+@pytest.mark.parametrize("value", [False, True])
+def test_nfp_switches(parts, stock, option, value):
+    result = opennest(generations=2, spacing=1.0, verbose=False, **{option: value}).solve(parts, stock)
+    assert len(result.placed) == 16
+    check(result, stock, 1.0)
+
+
+@pytest.mark.parametrize("fit_mode, equal", [(0, True), (1, True), (2, True), (3, True), (0, False), (3, False)])
+def test_fit_modes(parts, stock, fit_mode, equal):
+    if not equal:
+        stock.sheets[0] = nest_sheets.from_size(70, 60).sheets[0]
+    result = opennest_collision(iterations=600, num_rotations=32, fit_mode=fit_mode, spacing=1.0, n_threads=2, verbose=False).solve(parts, stock)
+    assert len(result.placed) >= (12 if fit_mode == 1 else 16)
+    check(result, stock, 1.0)
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_max_sheets(solver, parts):
+    sheets = nest_sheets.from_size(80, 60, count=5)
+    result = solver(max_sheets=2).solve(parts, sheets)
+    assert result.n_sheets == 2
+    assert {p["sheet_id"] for p in result.placed} <= {0, 1}
+    check(result, sheets)
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_far_from_the_origin(solver, stock):
+    geo = nest_geo()
+    geo.add_part(ring(*L_SHAPE, at=(2.5e6, -1.2e6)), copies=6)
+    result = solver(spacing=1.0).solve(geo, stock)
+    assert len(result.placed) == 6
+    check(result, stock, 1.0)
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_metres(solver):
+    geo = nest_geo()
+    for points, copies in ((L_SHAPE, 4), (TRIANGLE, 4)):
+        geo.add_part(ring(*[(x / 100, y / 100) for x, y in points]), copies=copies)
+    sheets = nest_sheets.from_size(1.5, 1.0)
+    result = solver(spacing=0.02).solve(geo, sheets)
+    assert len(result.placed) == 8
+    check(result, sheets, 0.02, tolerance=1e-4)
+
+
+@pytest.mark.parametrize("solver", [
+    lambda: opennest(generations=100000, stagnation=0, time_budget_secs=2, verbose=False),
+    lambda: opennest_collision(time_budget_secs=2, verbose=False),
+    lambda: opennest_constructive(time_budget_secs=2, restarts=100000, verbose=False),
+])
+def test_time_limit(solver, parts, stock):
+    began = time.time()
+    result = solver().solve(parts, stock)
+    assert time.time() - began < 15
+    check(result, stock)
+
+
+@pytest.mark.parametrize("solver", [
+    lambda: opennest(generations=1000000, stagnation=0, verbose=False),
+    lambda: opennest_collision(iterations=10000000, n_starts=100, verbose=False),
+    lambda: opennest_constructive(time_budget_secs=600, restarts=1000000, verbose=False),
+])
+@pytest.mark.parametrize("delay", [0, 1])
+def test_cancel(solver, parts, stock, delay):
+    handle = solver().start(parts, stock)
+    with pytest.raises(RuntimeError):
+        solver().start(parts, stock)
+    time.sleep(delay)
+    if delay and hasattr(handle, "snapshot"):
+        assert len(handle.snapshot().placements) == 16
+        assert handle.progress() > 0
+    handle.cancel()
+    began = time.time()
+    result = handle.wait()
+    assert time.time() - began < 20
+    assert not handle.is_running()
+    check(result, stock)
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_same_seed_same_layout(solver, parts, stock):
+    assert solver(seed=5).solve(parts, stock).placements == solver(seed=5).solve(parts, stock).placements
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_unusable_input(solver, stock):
+    with pytest.raises(ValueError, match="no parts"):
+        solver().solve(nest_geo(), stock)
+    geo = nest_geo()
+    geo.add_part(Polyline([[0, 0, 0], [1, 0, 0]]))
+    with pytest.raises(ValueError, match="part 0"):
+        solver().solve(geo, stock)
+    geo = nest_geo()
+    geo.add_part(rect(10, 10))
+    with pytest.raises(ValueError, match="no sheets"):
+        solver().solve(geo, nest_sheets())
+    with pytest.raises(ValueError, match="edge spacing"):
+        solver(sheet_spacing=70).solve(geo, stock)
+    with pytest.raises(ValueError):
+        solver(spacing=-1).solve(geo, stock)
+
+
+def test_engines_run_side_by_side(parts, stock):
+    handles = [solver.values[0]().start(parts, stock) for solver in solvers()]
+    for handle in handles:
+        check(handle.wait(), stock)
+    assert threading.active_count() < 20
+
+
+def test_constructive_needs_equal_rectangles(parts, stock):
+    solver = opennest_constructive(time_budget_secs=0, restarts=1, verbose=False)
+    stock.add_sheet(rect(100, 110))
+    with pytest.raises(ValueError, match="same upright rectangle"):
+        solver.solve(parts, stock)
+    stock.sheets[2] = {"outline": rect(150, 110)}
+    with pytest.raises(ValueError, match="same holes"):
+        solver.solve(parts, stock)
+
+
+def test_constructive_angles_and_mirror(stock):
+    geo = nest_geo()
+    geo.add_part(ring(*L_SHAPE, at=(70, 30)), copies=8)
+    geo.add_part(ring(*TRIANGLE), copies=4)
+    options = {"time_budget_secs": 0, "restarts": 2, "spacing": 1.0, "verbose": False}
+    result = opennest_constructive(angles=[10, 190], **options).solve(geo, stock)
+    assert {round(a) for i in (0, 1) for a in turned_by(result, i)} <= {10, 190}
+    assert not any(p.get("mirrored") for p in result.placements)
+    check(result, stock, 1.0)
+    result = opennest_constructive(rotations=1, mirror=True, **options).solve(geo, stock)
+    assert {round(a) for i in (0, 1) for a in turned_by(result, i)} == {0}
+    assert any(p.get("mirrored") for p in result.placed)
+    check(result, stock, 1.0)
+
+
+@pytest.mark.parametrize("option", [{"layout_search": True}, {"strip": "x"}, {"strip": "y"}, {"align_rotations": True}, {"workers": 2}])
+def test_constructive_switches(parts, stock, option):
+    result = opennest_constructive(time_budget_secs=5, restarts=1, spacing=1.0, verbose=False, **option).solve(parts, stock)
+    assert len(result.placed) >= 15
+    check(result, stock, 1.0)
