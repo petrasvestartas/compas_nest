@@ -1,5 +1,7 @@
 site_name: compas_nest
-site_description: 2D irregular nesting (OpenNest) for COMPAS
+site_description: 2D nesting for COMPAS
+site_url: https://petrasvestartas.github.io/compas_nest/
+exclude_docs: make_images.py
 repo_url: https://github.com/petrasvestartas/compas_nest
 site_author: Petras Vestartas
 
@@ -43,24 +45,30 @@ nav:
   - Installation: installation.md
   - Examples:
       - examples/index.md
-      - 01 Collision: examples/01_collision_viewer.md
-      - 02 NFP + GA: examples/02_nfp_viewer.md
-      - 03 Live animation (NFP): examples/03_nfp_animated.md
-      - 04 Clearance offset: examples/04_collision_dataset.md
+      - 01 Collision engine: examples/01_collision_viewer.md
+      - 02 NFP engine: examples/02_nfp_viewer.md
+      - 03 Watch the NFP engine: examples/03_nfp_animated.md
+      - 04 Watch the collision engine: examples/04_collision_dataset.md
       - 05 Attributes: examples/05_attributes.md
-      - 06 Pack (array): examples/06_pack_array.md
-      - 07 Pack (distance): examples/07_pack_distance.md
-      - 08 Text (font): examples/08_text.md
-  - API Reference:
+      - 06 Pack by count: examples/06_pack_array.md
+      - 07 Pack by width: examples/07_pack_distance.md
+      - 08 Text: examples/08_text.md
+      - 09 Rotation limits per part: examples/09_rotation_limits.md
+      - 10 Parts in a fixed order: examples/10_input_order.md
+      - 11 Part-by-part engine: examples/11_constructive.md
+  - API reference:
       - api/index.md
       - Data structures: api/compas_nest.datastructures.md
-      - Collision engine: api/compas_nest.collision.md
       - NFP engine: api/compas_nest.nfp.md
+      - Collision engine: api/compas_nest.collision.md
+      - Part-by-part engine: api/compas_nest.constructive.md
+      - Running solve: api/compas_nest.handle.md
       - Result: api/compas_nest.result.md
-      - Offsetting: api/compas_nest.offset.md
-      - Pack (grid): api/compas_nest.pack.md
-      - Text (font): api/compas_nest.text.md
+      - Offset: api/compas_nest.offset.md
+      - Pack: api/compas_nest.pack.md
+      - Text: api/compas_nest.text.md
       - Viewer: api/compas_nest.viewer.md
+      - Dictionaries: api/compas_nest.types.md
   - Credits: credits.md
   - Changelog: changelog.md
 
@@ -75,6 +83,11 @@ plugins:
             show_root_heading: true
             show_source: true
             members_order: source
+            docstring_section_style: list
+            show_root_full_path: false
+            show_signature_annotations: true
+            separate_signature: true
+            merge_init_into_class: false
 
 markdown_extensions:
   - admonition
@@ -84,5 +97,7 @@ markdown_extensions:
   - pymdownx.snippets:
       base_path: ["."]
       check_paths: true
+  - tables
+  - attr_list
   - toc:
       permalink: true

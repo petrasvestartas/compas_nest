@@ -1,9 +1,8 @@
-# 07 · Pack (distance)
+# 07 · Pack by width
 
-Pack parts by **row width** with `pack(..., max_width=...)`: a row fills up to the given distance,
-then the next element wraps to a new row.
+With `max_width`, a row is filled up to that width before the next one starts.
 
-![pack distance](../images/07_pack_distance.png)
+![Pack by width](../images/07_pack_distance.png)
 
 ```python
 --8<-- "examples/07_pack_distance.py"

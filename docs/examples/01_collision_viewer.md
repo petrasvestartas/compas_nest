@@ -1,9 +1,8 @@
-# 01 · Collision
+# 01 · Collision engine
 
-Nest parts (one with a hole) into a sheet (with a hole) using `opennest_collision`, shown with the
-default compas_viewer (sheets black, elements blue).
+Rectangles and squares with a hole go on a sheet with a hole. `opennest_collision` turns parts to any angle.
 
-![collision](../images/01_collision_viewer.png)
+![Collision engine](../images/01_collision_viewer.png)
 
 ```python
 --8<-- "examples/01_collision_viewer.py"

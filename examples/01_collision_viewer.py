@@ -79,6 +79,7 @@ for group in result.placed_polylines():
         viewer.scene.add(part["outline"], linecolor=BLUE, linewidth=2)
         for hole in part["holes"]:
             viewer.scene.add(hole, linecolor=BLUE)
+viewer.renderer.view = "top"
 viewer.show()
 
 # 4. save the placed geometry to JSON (full result) and OBJ (outlines + holes)

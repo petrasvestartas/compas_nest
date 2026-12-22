@@ -70,6 +70,7 @@ for k, group in enumerate(result.placed_polylines()):
         element.add(part["outline"], linecolor=BLUE, linewidth=2)
         for attribute in part["attributes"]:
             element.add(attribute, pointcolor=RED, pointsize=12)
+viewer.renderer.view = "top"
 viewer.show()
 
 # 4. save to JSON (full result, incl. transformed attributes) and OBJ (outlines + holes)
