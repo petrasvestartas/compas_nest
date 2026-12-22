@@ -63,12 +63,13 @@ public:
         if (!p.smartRotations)
             for (int &limit : rotations)
                 if (limit <= 0) limit = p.rotations;
+        const regions::Flat outlines = without_rectangle_packer(rotations) ? with_extra_point() : parts;
         const int n = job.instance_count();
         std::vector<double> tx(n), ty(n), angle(n);
         std::vector<int> sheet(n, -1), part(n, -1);
         int used = 0;
         double fitness = 0.0;
-        const int code = nfp_nest_ex(static_cast<int>(job.parts.size()), ptr(parts.counts), ptr(parts.xy), ptr(job.copies),
+        const int code = nfp_nest_ex(static_cast<int>(job.parts.size()), ptr(outlines.counts), ptr(outlines.xy), ptr(job.copies),
                                      ptr(rotations), ptr(parts.hole_counts), ptr(parts.hole_sizes), ptr(parts.hole_xy),
                                      usable, ptr(sheets.counts), ptr(sheets.xy),
                                      ptr(sheets.hole_counts), ptr(sheets.hole_sizes), ptr(sheets.hole_xy), &p, &options,
@@ -89,6 +90,41 @@ public:
     }
 
 private:
+    // For jobs of rectangles only, the engine has a packer that knows 0 and 90 degrees. It leaves the job to the
+    // general solver when a part fits only at another angle, but not when that part has its own rotation limit.
+    bool without_rectangle_packer(const std::vector<int> &rotations) const
+    {
+        const auto fits = [&](const regions::Ring &ring, double degrees) {
+            const auto [w, h] = regions::size(ring, degrees);
+            return std::any_of(job.sheets.begin(), job.sheets.end(), [&, w = w, h = h](const regions::Region &sheet) {
+                const auto [sheet_w, sheet_h] = regions::size(sheet.outer, 0.0);
+                return w <= sheet_w - 2 * engine_sheet_spacing && h <= sheet_h - 2 * engine_sheet_spacing;
+            });
+        };
+        for (size_t i = 0; i < job.parts.size(); i++)
+        {
+            const int limit = rotations[i];
+            if (limit < 3 || limit == 4 || fits(job.parts[i].outer, 0.0) || fits(job.parts[i].outer, 90.0)) continue;
+            for (int k = 1; k < limit; k++)
+                if (fits(job.parts[i].outer, 360.0 * k / limit)) return true;
+        }
+        return false;
+    }
+
+    // The packer only takes outlines of four points, so a fifth one in the middle of an edge keeps it out.
+    regions::Flat with_extra_point() const
+    {
+        regions::Flat out;
+        for (regions::Region part : job.parts)
+        {
+            regions::Ring &r = part.outer;
+            const double x = 0.5 * (r[0] + r[2]), y = 0.5 * (r[1] + r[3]);
+            r.insert(r.begin() + 2, {x, y});
+            out.add(part);
+        }
+        return out;
+    }
+
     // The engine returns the copies in input order: part 0 with all its copies, then part 1, ...
     decltype(regions::Layout().tuple()) read(const std::vector<double> &tx, const std::vector<double> &ty,
                                              const std::vector<double> &degrees, const std::vector<int> &sheet) const

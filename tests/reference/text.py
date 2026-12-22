@@ -9,7 +9,7 @@ renders a string to a list of :class:`compas.geometry.Polyline` (arcs sampled to
 
 import math
 import xml.etree.ElementTree as ET
-from importlib.resources import files
+from pathlib import Path
 
 from compas.geometry import Polyline
 
@@ -82,7 +82,7 @@ def _parse_glyph(letter):
 def _font(name="regular"):
     """Load (and cache) a glyph table from the packaged XML font."""
     if name not in _FONTS:
-        xml = files("compas_nest").joinpath("fonts", name + ".xml").read_text(encoding="utf-8")
+        xml = (Path(__file__).parent / "fonts" / (name + ".xml")).read_text(encoding="utf-8")
         root = ET.fromstring(xml)
         glyphs = {}
         for letter in root.findall("letter"):

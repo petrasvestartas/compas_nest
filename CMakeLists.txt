@@ -44,7 +44,7 @@ if(NOT SKBUILD)
                     "(pip install). Running it directly is unlikely to work.")
 endif()
 
-find_package(Python 3.9
+find_package(Python 3.12
     REQUIRED COMPONENTS Interpreter Development.Module
     OPTIONAL_COMPONENTS Development.SABIModule)
 
@@ -106,6 +106,3 @@ target_compile_definitions(_constructive PRIVATE NC_BUILD)
 if(MSVC)
     target_compile_options(_constructive PRIVATE /permissive- /bigobj)
 endif()
-
-# Clipper2 offsetting of several polygons at once
-nest_module(_clipper)
