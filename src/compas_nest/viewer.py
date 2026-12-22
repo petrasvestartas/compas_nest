@@ -112,7 +112,7 @@ def animate(
     handle: live_handle,
     geo: nest_geo,
     sheets: nest_sheets,
-    save: str | os.PathLike | None = None,
+    save: str | os.PathLike[str] | None = None,
     park: float = -80.0,
 ) -> None:
     """Show a running solve in COMPAS Desktop until the window is closed. Closing the window ends the solve.

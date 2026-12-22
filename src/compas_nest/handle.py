@@ -27,7 +27,7 @@ class solve_handle:
 
     def __init__(self, geo: nest_geo, sheets: nest_sheets, run: Callable[[], dict[str, Any]]) -> None:
         self.geo = geo
-        self.sheet_origins = sheets.origins()
+        self.sheet_origins: list[tuple[float, float]] = sheets.origins()
         self._output: dict[str, Any] = {}
         self._error: BaseException | None = None
         self._cancelled = False
