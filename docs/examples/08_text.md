@@ -1,9 +1,9 @@
-# 08 · Text (single-stroke font)
+# 08 · Text
 
-Render text to single-stroke polylines with `text_to_polylines`, using the OpenNest XML engraving
-font (e.g. for sheet-number labels). Arcs are sampled to polyline segments (adaptive, fabrication-friendly).
+[`text_to_polylines`][compas_nest.text_to_polylines] writes text with the engraving font of OpenNest: single lines, made
+for laser, pen or mill. The text lies in the plane of the frame.
 
-![text](../images/08_text.png)
+![Text](../images/08_text.png)
 
 ```python
 --8<-- "examples/08_text.py"

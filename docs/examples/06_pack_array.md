@@ -1,10 +1,9 @@
-# 06 · Pack (array)
+# 06 · Pack by count
 
-Lay parts out in a simple **array** with `pack` — a fixed number of elements per row, wrapping to the
-next row. Deterministic, no nesting; returns a `nest_result`, so `placed_polylines` / `to_json` /
-`to_obj` apply.
+[`pack`][compas_nest.pack] lays parts out in rows, here five per row. It does not nest, but returns the same kind of
+result as the solvers.
 
-![pack array](../images/06_pack_array.png)
+![Pack by count](../images/06_pack_array.png)
 
 ```python
 --8<-- "examples/06_pack_array.py"

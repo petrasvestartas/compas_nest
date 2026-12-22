@@ -1,9 +1,10 @@
-# 03 · Live animation (NFP)
+# 03 · Watch the NFP engine
 
-The NFP engine on the 48-element dataset with many generations, so the best layout visibly evolves.
-`opennest.start()` runs on a background thread; `compas_nest.viewer.animate` polls it each frame.
+`start` runs the solve on a background thread and returns a handle.
+[`animate`][compas_nest.viewer.animate] asks the handle for the best layout so far and draws it. Parts without a place
+yet are drawn below the sheets. Closing the window ends the solve and saves the best layout.
 
-![nfp animated](../images/03_nfp_animated.gif)
+![Watch the NFP engine](../images/03_nfp_animated.gif)
 
 ```python
 --8<-- "examples/03_nfp_animated.py"

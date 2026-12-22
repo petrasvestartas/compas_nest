@@ -2,21 +2,22 @@
 
 **Documentation: https://petrasvestartas.github.io/compas_nest/**
 
-2D irregular nesting for the [COMPAS](https://compas.dev) framework — Python bindings for the
-[OpenNest](https://github.com/petrasvestartas/OpenNest) C++ engines, built with
-[nanobind](https://github.com/wjakob/nanobind).
+2D nesting for [COMPAS](https://compas.dev): place irregular parts on sheets with little waste. Parts and sheets can
+have holes, and sheets can have any outline. The solvers are the C++ engines of
+[OpenNest](https://github.com/petrasvestartas/OpenNest), the nesting plug-in for Rhino and Grasshopper.
 
-Nest polylines **with holes** into sheets **with holes**, with live terminal progress and
-[compas_viewer](https://github.com/compas-dev/compas_viewer) visualization.
+![Parts with three different rotation limits on one sheet](https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/09_rotation_limits.png)
 
-![compas_nest](docs/images/04_collision_dataset.gif)
+## Three solvers
 
-## Two engines
-
-| Class | Engine | Notes |
+| Class | How it works | Use it for |
 |---|---|---|
-| `opennest_collision` | physics / overlap-relaxation (`np_nest`) | dependency-free; iteration-budget driven; nests parts into holes |
-| `opennest` | NFP + genetic algorithm (`nfp_nest`) | bundled Clipper2; generation/fitness driven; carries part *attributes* through placement |
+| `opennest` | No-fit polygons and a genetic algorithm | Most jobs. Parts never overlap. Can keep the order of the parts. |
+| `opennest_collision` | Lets parts overlap, then pushes them apart | Parts that may turn to any angle, tight single sheets |
+| `opennest_constructive` | Places part after part, tries many orders | Equal rectangular sheets, a few fixed angles, mirrored parts |
+
+All three take the same parts and sheets, a distance between parts, a distance to the sheet edge, and a rotation
+limit per part.
 
 ## Install
 
@@ -24,66 +25,46 @@ Nest polylines **with holes** into sheets **with holes**, with live terminal pro
 pip install compas_nest
 ```
 
-### From source (editable)
-
-**One-step (uv, macOS + Windows Git Bash + Linux):** creates a local `.venv`, installs every
-dependency, and builds the package:
+Needs COMPAS 3 and Python 3.9 or newer. There are wheels for Windows (x64), macOS (Intel and Apple silicon) and
+Linux (x86_64). To draw results, also install the viewer, which needs Python 3.12 or newer:
 
 ```bash
-git clone --recurse-submodules https://github.com/petrasvestartas/compas_nest.git
-cd compas_nest
-bash bash/install.sh
+pip install "compas_nest[viewer]"
 ```
 
-After editing C++ sources, rebuild without recreating the env: `bash bash/build.sh --test`.
-
-**conda:**
-
-```bash
-conda env create -f environment.yml
-conda activate compas_nest
-pip install --no-build-isolation -ve .
-```
-
-**plain pip:**
-
-```bash
-pip install nanobind "scikit-build-core[pyproject]"
-pip install --no-build-isolation -ve .
-```
-
-The C++ engine sources live under `external/nest/` (`nest_physics_cpp/` + `opennest_cpp/`, the latter
-bundling Clipper2 and a minimal Boost subset). They are self-contained — no CGAL/Boost/Eigen download
-is needed.
+Still on COMPAS 2? Use `pip install "compas_nest<0.2"`.
 
 ## Quick start
 
 ```python
 from compas.geometry import Polyline
-from compas_nest import nest_geo, nest_sheets, opennest_collision
+from compas_nest import nest_geo, nest_sheets, opennest
 
-def rect(x0, y0, w, h):
-    return Polyline([[x0, y0, 0], [x0+w, y0, 0], [x0+w, y0+h, 0], [x0, y0+h, 0], [x0, y0, 0]])
+
+def rect(x, y, w, h):
+    return Polyline([[x, y, 0], [x + w, y, 0], [x + w, y + h, 0], [x, y + h, 0], [x, y, 0]])
+
 
 geo = nest_geo()
 geo.add_part(rect(0, 0, 20, 10), copies=3)
-geo.add_part(rect(0, 0, 15, 15), holes=[rect(5, 5, 5, 5)], copies=2)
+geo.add_part(rect(0, 0, 15, 15), holes=[rect(5, 5, 5, 5)], copies=2, rotations=1)  # rotations=1: never turned
 
 sheets = nest_sheets()
 sheets.add_sheet(rect(0, 0, 100, 100), holes=[rect(40, 40, 10, 10)])
 
-result = opennest_collision(iterations=2000, num_rotations=64).solve(geo, sheets)
+result = opennest(spacing=1.0, sheet_spacing=2.0).solve(geo, sheets)
 
-for group in result.placed_polylines():
-    print("sheet", group["sheet_id"], "->", len(group["parts"]), "parts")
+for sheet in result.placed_polylines():
+    print("sheet", sheet["sheet_id"], "->", len(sheet["parts"]), "parts")
 
-# serialize placed polylines (with holes) + transformations to COMPAS JSON
-result.to_json("data/output/quickstart.json")
+result.to_json("quickstart.json")  # placed outlines, holes and transformations
 ```
 
-See the `examples/` folder for the viewer workflows, and the
-[documentation](https://petrasvestartas.github.io/compas_nest/) for examples, API reference and credits.
+More in the [examples](https://petrasvestartas.github.io/compas_nest/examples/) and the
+[API reference](https://petrasvestartas.github.io/compas_nest/api/). To build from source, see the
+[installation page](https://petrasvestartas.github.io/compas_nest/installation/).
 
-## License & credits
+## License and credits
 
-MIT — see [LICENSE](LICENSE). Attributions for the underlying work are in [CREDITS.md](CREDITS.md).
+MIT, see [LICENSE](https://github.com/petrasvestartas/compas_nest/blob/main/LICENSE). The work this package builds on
+is listed in [CREDITS.md](https://github.com/petrasvestartas/compas_nest/blob/main/CREDITS.md).

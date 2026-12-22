@@ -1,9 +1,9 @@
 # 05 · Attributes
 
-Each part carries an attribute (a point at its centroid) that is transformed along with the part, so
-it ends up at the placed centroid. Any `compas` geometry can be carried this way.
+Any COMPAS geometry can be attached to a part, for example drill points or a label. It moves with the part. Here it is
+the centroid of each part.
 
-![attributes](../images/05_attributes.png)
+![Attributes](../images/05_attributes.png)
 
 ```python
 --8<-- "examples/05_attributes.py"
