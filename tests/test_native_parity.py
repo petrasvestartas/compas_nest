@@ -1,6 +1,7 @@
 """The engine library must give what the former Python code gave (kept in tests/reference)."""
 
 import importlib.util
+import json
 import math
 import pathlib
 import random
@@ -53,20 +54,19 @@ def test_pack_nothing():
 
 
 def test_offset():
-    # The old code rounded its input and output to 0.01 units, so it gets the same shapes 1e5 times larger, on the grid used now.
-    zoom = 1e5
-    old = reference("offset").offset_polyline
+    # reference/offset.json holds the number of points and the area from the former Python code, which used Clipper2.
+    # That code rounded to 0.01 units, so it was given the same shapes 1e5 times larger, on the grid used now.
+    expected = iter(json.loads((pathlib.Path(__file__).parent / "reference" / "offset.json").read_text()))
     compared = 0
     for ring in rings():
-        large = closed([(x * zoom, y * zoom) for x, y in ring])
         for distance in (-30, -2, -0.5, 0.004, 0.5, 5, 40):
-            a, b = old(large, distance * zoom), compas_nest.offset_polyline(closed(ring), distance)
-            assert (a is None) == (b is None), (ring, distance)
-            if a is None:
+            old, new = next(expected), compas_nest.offset_polyline(closed(ring), distance)
+            assert (old is None) == (new is None), (ring, distance)
+            if old is None:
                 continue
-            assert len(a.points) == len(b.points)
-            assert abs(_area(a) / zoom**2 - _area(b)) <= 1e-4 * _length(b), (ring, distance)
-            assert _area(b) > 0
+            assert old[0] == len(new.points)
+            assert abs(old[1] - _area(new)) <= 1e-4 * _length(new), (ring, distance)
+            assert _area(new) > 0
             compared += 1
     assert compared > 400
 

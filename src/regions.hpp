@@ -77,16 +77,25 @@ inline std::vector<Region> read(const Flat &in, const std::string &what)
     return out;
 }
 
+// Width and height of the bounding box after a rotation
+inline std::pair<double, double> size(const Ring &r, double degrees)
+{
+    const double a = degrees * 3.14159265358979323846 / 180.0, c = std::cos(a), s = std::sin(a);
+    double x0 = std::numeric_limits<double>::max(), x1 = -x0, y0 = x0, y1 = -x0;
+    for (size_t i = 0; i < r.size(); i += 2)
+    {
+        const double x = r[i] * c - r[i + 1] * s, y = r[i] * s + r[i + 1] * c;
+        x0 = std::min(x0, x), x1 = std::max(x1, x);
+        y0 = std::min(y0, y), y1 = std::max(y1, y);
+    }
+    return {x1 - x0, y1 - y0};
+}
+
 // Diagonal of the bounding box
 inline double extent(const Ring &r)
 {
-    double x0 = r[0], x1 = r[0], y0 = r[1], y1 = r[1];
-    for (size_t i = 0; i < r.size(); i += 2)
-    {
-        x0 = std::min(x0, r[i]), x1 = std::max(x1, r[i]);
-        y0 = std::min(y0, r[i + 1]), y1 = std::max(y1, r[i + 1]);
-    }
-    return std::hypot(x1 - x0, y1 - y0);
+    const auto [w, h] = size(r, 0.0);
+    return std::hypot(w, h);
 }
 
 inline on_core::RingView view(const Ring &r) { return {static_cast<int>(r.size() / 2), r.data()}; }

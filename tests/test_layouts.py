@@ -146,6 +146,39 @@ def test_rotation_limits_survive_offset():
     assert offset_geo(geo, 1).parts[0]["rotations"] == 2
 
 
+@pytest.mark.parametrize(
+    "solver",
+    [
+        lambda: opennest(generations=15, rotations=8, spacing=0, sheet_spacing=0, seed=30, try_all_rotations=True, verbose=False),  # as in the report
+        lambda: opennest(verbose=False),
+        lambda: opennest(rotations=12, smart_rotations=False, verbose=False),
+        lambda: opennest_collision(verbose=False),
+        lambda: opennest_constructive(rotations=12, time_budget_secs=5, verbose=False),
+    ],
+)
+def test_part_that_only_fits_diagonally(solver):
+    # https://github.com/petrasvestartas/OpenNest/issues/11: fits at about 22 to 35 degrees only
+    geo = nest_geo()
+    geo.add_part(rect(1250, 100))
+    sheets = nest_sheets()
+    sheets.add_sheet(rect(1200, 800))
+    result = solver().solve(geo, sheets)
+    assert len(result.placed) == 1
+    assert 20 < turned_by(result, 0)[0] % 90 < 70
+    check(result, sheets)
+
+
+def test_part_that_only_fits_diagonally_with_its_own_limit():
+    geo = nest_geo()
+    geo.add_part(rect(1250, 100), rotations=12)
+    sheets = nest_sheets.from_size(1200, 800)
+    result = opennest(verbose=False).solve(geo, sheets)
+    assert [is_step(angle, 12) for angle in turned_by(result, 0)] == [True]
+    check(result, sheets)
+    geo.parts[0]["rotations"] = 4
+    assert not opennest(verbose=False).solve(geo, sheets).placed
+
+
 def test_one_rotation_keeps_parts_as_drawn(parts, stock):
     result = opennest(generations=2, rotations=1, verbose=False).solve(parts, stock)
     assert {p["angle"] for p in result.placed} == {0.0}
