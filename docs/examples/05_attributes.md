@@ -6,5 +6,5 @@ the centroid of each part.
 ![Attributes](../images/05_attributes.png)
 
 ```python
---8 < --"examples/05_attributes.py"
+--8<-- "examples/05_attributes.py"
 ```

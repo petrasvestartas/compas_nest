@@ -6,7 +6,7 @@ geometry to `data/output/`: JSON with everything, OBJ with outlines and holes.
 1. [Collision engine](01_collision_viewer.md): parts and a sheet with holes
 2. [NFP engine](02_nfp_viewer.md): the same with `opennest`
 3. [Watch the NFP engine](03_nfp_animated.md): layouts while the solve runs
-4. [Watch the collision engine](04_collision_dataset.md): 48 parts on one tight sheet
+4. [Watch the collision engine](04_collision_dataset.md): 48 parts, one sheet after the other
 5. [Attributes](05_attributes.md): geometry that moves with a part
 6. [Pack by count](06_pack_array.md): parts in rows, a fixed number per row
 7. [Pack by width](07_pack_distance.md): parts in rows up to a given width

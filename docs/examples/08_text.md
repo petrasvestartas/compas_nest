@@ -6,5 +6,5 @@ for laser, pen or mill. The text lies in the plane of the frame.
 ![Text](../images/08_text.png)
 
 ```python
---8 < --"examples/08_text.py"
+--8<-- "examples/08_text.py"
 ```

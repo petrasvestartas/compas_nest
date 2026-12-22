@@ -4,16 +4,17 @@ from pathlib import Path
 
 from compas.colors import Color
 from compas.geometry import Polyline
-from compas_viewer import Viewer
+from compas.scene import Scene
 
 from compas_nest import nest_geo
 from compas_nest import nest_result
 from compas_nest import nest_sheets
 from compas_nest import opennest
+from compas_nest.viewer import add_result
+from compas_nest.viewer import show
 
 DATA: Path = Path(__file__).parent.parent / "data"
 OUTPUT: Path = DATA / "output" / "09_rotation_limits.json"
-BLACK: Color = Color.from_hex("#000000")
 COLORS: dict = {"fixed": Color.from_hex("#C0392B"), "limited": Color.from_hex("#0072B2"), "free": Color.from_hex("#7F7F7F")}
 ROTATIONS: int = 12  # for the parts without their own limit: steps of 30 degrees
 
@@ -32,10 +33,11 @@ for part in job["parts"]:
 sheets: nest_sheets = nest_sheets()
 sheets.add_sheet(polyline(job["sheets"][0]))
 
-# 2. nest
+# 2. nest. With smart rotations, parts without a limit could also have angles between the 30 degree steps
 result: nest_result = opennest(
     generations=10,
     rotations=ROTATIONS,
+    smart_rotations=False,
     spacing=job["spacing"],
     sheet_spacing=job["edge"],
 ).solve(geo, sheets)
@@ -51,14 +53,10 @@ for name in COLORS:
     angles = {round(math.degrees(p["angle"])) % 360 for p in result.placed if job["parts"][p["part_index"]]["group"] == name}
     print("{:8} angles in degrees: {}".format(name, sorted(angles)))
 
-# 4. view, one color per group
-viewer: Viewer = Viewer()
-viewer.scene.add(sheets.sheets[0]["outline"], linecolor=BLACK, linewidth=2)
-for group in result.placed_polylines():
-    for part in group["parts"]:
-        viewer.scene.add(part["outline"], linecolor=COLORS[job["parts"][part["part_index"]]["group"]], linewidth=2)
-viewer.renderer.view = "top"
-viewer.show()
+# 4. show the layout in COMPAS Desktop, one color per group
+scene: Scene = Scene("Rotation limits")
+add_result(scene, result, sheets, color=lambda placed: COLORS[job["parts"][placed["part_index"]]["group"]])
+show(scene)
 
 # 5. save the placed geometry to JSON (full result) and OBJ (outlines + holes)
 result.to_json(OUTPUT)

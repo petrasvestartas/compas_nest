@@ -1,91 +1,113 @@
-"""Run the examples without opening a window and write their pictures to docs/images.
+"""Run the examples and take the pictures for their pages from the window of COMPAS Desktop.
 
     python docs/make_images.py            # all examples
     python docs/make_images.py 02 09      # some of them
 
-Needs compas_viewer and a display (or xvfb-run).
+Needs COMPAS Desktop (see docs/installation.md), Pillow and a display. The windows open and close by themselves.
 """
 
+import io
 import runpy
+import subprocess
 import sys
 import time
 from pathlib import Path
 
-from compas_viewer import Viewer
+from compas_desktop import Viewer
 from PIL import Image
 from PIL import ImageChops
-from PIL import ImageSequence
+from PySide6.QtCore import QBuffer
+from PySide6.QtCore import QTimer
+
+import compas_nest.viewer
 
 ROOT = Path(__file__).parent.parent
-SIZE = (1800, 1200)
-MARGIN = 30
-FRAMES = 60  # of a GIF; the last ones show the final layout
-SECONDS = {"03": 60, "04": 900}  # how long the solve of an animated example is recorded
+SIZE = (1400, 800)
+ZOOM = 0.72  # brings the camera closer than the viewer does by itself
+ANIMATED = {"03": 120, "04": 300}  # recorded until the solve ends, or for this many seconds
+FRAMES = 45  # of a recording
 
-target: Path
-callback = None
-
-
-def on(self, interval, frames=None):
-    """Keep the callback of an animated example for `show`."""
-
-    def decorator(function):
-        global callback
-        callback = function
-        return function
-
-    return decorator
+show = Viewer.show
 
 
-def crop(path):
-    """Cut the empty border off a picture, the same way for all frames of a GIF."""
-    with Image.open(path) as image:
-        frames = [frame.convert("RGB") for frame in ImageSequence.Iterator(image)]
-        duration = image.info.get("duration", 0)
-    boxes = [ImageChops.difference(f, Image.new("RGB", f.size, f.getpixel((0, 0)))).convert("L").point(lambda v: 255 * (v > 24)).getbbox() for f in frames]
-    boxes = [box for box in boxes if box]
-    x0, y0, x1, y1 = (pick(values) for pick, values in zip((min, min, max, max), zip(*boxes)))
-    frames = [f.crop((max(0, x0 - MARGIN), max(0, y0 - MARGIN), min(f.width, x1 + MARGIN), min(f.height, y1 + MARGIN))) for f in frames]
-    if len(frames) == 1:
-        frames[0].save(path)
-        return
-    frames = [f.quantize(colors=32) for f in frames]
-    frames[0].save(path, save_all=True, append_images=frames[1:], duration=duration, loop=0, optimize=True)
+def grab(viewer: Viewer) -> Image.Image:
+    """Take a picture of the window."""
+    buffer = QBuffer()
+    buffer.open(QBuffer.OpenModeFlag.WriteOnly)
+    viewer.window.grab().save(buffer, "PNG")
+    return Image.open(io.BytesIO(buffer.data().data())).convert("RGB")
 
 
-def show(self):
-    self.config.renderer.show_grid = False
-    if callback is None:
-        self.save_image(target, *SIZE, zoom_extents=True)
-        crop(target)
-        return
-    solved = FRAMES - 8
-    pause = SECONDS[target.name[:2]] / solved
-
-    def update(frame):
-        if frame == solved:
-            time.sleep(1)
-        elif 0 < frame < solved:
-            time.sleep(pause)
-        callback(frame)
-
-    self.record_animation(target, update, FRAMES, width=1500, height=1000, fps=8)
-    crop(target)
+def zoom(viewer: Viewer) -> None:
+    """Move the camera closer to its target."""
+    camera = viewer.camera_settings
+    position = [t + ZOOM * (p - t) for p, t in zip(camera.position, camera.target)]
+    viewer.set_camera_position(position, camera.target)
 
 
-Viewer.on = on
-Viewer.show = show
+def show_and_save(viewer: Viewer) -> None:
+    """Stand in for `Viewer.show`: open the window, save its picture, close it."""
+    timer = QTimer()
+
+    def step() -> None:
+        timer.stop()
+        picture = grab(viewer).quantize(colors=128, dither=Image.Dither.NONE)
+        picture.save(target, optimize=True)
+        viewer.window.close()
+
+    viewer.window.resize(*SIZE)
+    QTimer.singleShot(500, lambda: zoom(viewer))
+    timer.timeout.connect(step)
+    timer.start(1500)
+    show(viewer)
+
+
+def show_and_record(viewer: Viewer) -> None:
+    """Stand in for `Viewer.show`: open the window, record it until the solve has ended, close it."""
+    frames: list[Image.Image] = []
+    end = time.monotonic() + ANIMATED[target.name[:2]]
+    timer = QTimer()
+
+    def step() -> None:
+        ended = not handles[0].is_running() or time.monotonic() > end
+        if handles[0].snapshot().placed:
+            frame = grab(viewer).resize((SIZE[0] * 2 // 3, SIZE[1] * 2 // 3), Image.Resampling.LANCZOS)
+            if not frames or ImageChops.difference(frame, frames[-1]).getbbox():
+                frames.append(frame)
+        if ended and time.monotonic() > start + 3:
+            timer.stop()
+            viewer.window.close()
+
+    start = time.monotonic()
+    viewer.window.resize(*SIZE)
+    QTimer.singleShot(500, lambda: zoom(viewer))
+    timer.timeout.connect(step)
+    timer.start(500)
+    show(viewer)
+    count = min(FRAMES, len(frames))
+    chosen = [frames[round(i * (len(frames) - 1) / max(1, count - 1))] for i in range(count)]
+    images = [frame.quantize(colors=64, dither=Image.Dither.NONE) for frame in chosen]
+    pause = max(150, min(800, 6000 // count))
+    images[0].save(target, save_all=True, append_images=images[1:], duration=[pause] * (count - 1) + [3000], loop=0, optimize=True)
+    print("recorded", len(frames), "different frames")
+
 
 if __name__ == "__main__":
-    scripts = sorted((ROOT / "examples").glob("*.py"))
-    names = sys.argv[1:] or [script.name[:2] for script in scripts]
-    if len(names) > 1:  # Viewer is a singleton, so every example gets its own process
-        import subprocess
-
+    scripts = {script.name[:2]: script for script in sorted((ROOT / "examples").glob("*.py"))}
+    names = sys.argv[1:] or list(scripts)
+    if len(names) > 1:  # one process per window
         sys.exit(max(subprocess.call([sys.executable, __file__, name]) for name in names))
-    script = next(script for script in scripts if script.name.startswith(names[0]))
-    animated = names[0] in SECONDS
-    target = ROOT / "docs" / "images" / (script.stem + (".gif" if animated else ".png"))
-    sys.argv = [str(script)]
+    script = scripts[names[0]]
+    target = ROOT / "docs" / "images" / (script.stem + (".gif" if names[0] in ANIMATED else ".png"))
+    Viewer.show = show_and_record if names[0] in ANIMATED else show_and_save
+    handles: list = []
+    animate = compas_nest.viewer.animate
+
+    def animate_and_keep(handle, *args, **kwargs) -> None:
+        """Remember the solve, to know when it ends."""
+        handles.append(handle)
+        animate(handle, *args, **kwargs)
+
+    compas_nest.viewer.animate = animate_and_keep
     runpy.run_path(str(script), run_name="__main__")
     print("wrote", target)

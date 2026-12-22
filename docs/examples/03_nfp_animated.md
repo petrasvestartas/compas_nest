@@ -7,5 +7,5 @@ yet are drawn below the sheets. Closing the window ends the solve and saves the 
 ![Watch the NFP engine](../images/03_nfp_animated.gif)
 
 ```python
---8 < --"examples/03_nfp_animated.py"
+--8<-- "examples/03_nfp_animated.py"
 ```
