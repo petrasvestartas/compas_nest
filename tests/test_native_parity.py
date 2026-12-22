@@ -71,6 +71,27 @@ def test_offset():
     assert compared > 400
 
 
+@pytest.mark.parametrize("font", ["regular", "bold"])
+def test_text(font):
+    # The engine holds the glyphs with arcs already cut into segments, to 5 decimals of an em; where an arc is a
+    # multiple of 15 degrees long the count can differ by one.
+    old = reference("text")
+    letters = [c for c in old._font(font) if c != "\0"]
+    odd = 0
+    for text in letters + ["Sheet 12\nline 2", "Žalia ąčę €5", "日本", "", "\n\nA"]:
+        a, b = old.text_to_polylines(text, 7.5, font), compas_nest.text_to_polylines(text, 7.5, font)
+        assert len(a) == len(b), text
+        for p, q in zip(a, b):
+            assert math.dist(p.points[0], q.points[0]) < 1e-4 and math.dist(p.points[-1], q.points[-1]) < 1e-4, text
+            assert abs(_length(p) - _length(q)) < 0.05, text
+            if len(p.points) != len(q.points):
+                assert abs(len(p.points) - len(q.points)) == 1, text
+                odd += 1
+            else:
+                assert all(math.dist(u, v) < 1e-4 for u, v in zip(p.points, q.points)), text
+    assert odd < 10
+
+
 def _area(p):
     q = p.points
     return 0.5 * sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(q, q[1:]))
