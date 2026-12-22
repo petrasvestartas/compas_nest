@@ -5,10 +5,14 @@
 // expansion order (part0 x q0, part1 x q1, ...). The solve releases the GIL so a
 // Python thread can poll progress() / fitness() / cancel().
 #include <nanobind/nanobind.h>
+#include <nanobind/stl/pair.h>
 #include <nanobind/stl/vector.h>
 #include <nanobind/stl/tuple.h>
 
+#include <algorithm>
 #include <numeric>
+#include <stdexcept>
+#include <utility>
 #include <vector>
 
 #include "capi/nfp_nest_capi.h"
@@ -124,4 +128,57 @@ NB_MODULE(_nfp_nest, m)
         },
         "instance_count"_a,
         "Snapshot the current best layout mid-solve.");
+
+    // pack(...) -> (tx, ty), one entry per part instance
+    m.def(
+        "pack",
+        [](const std::vector<int> &part_vertex_counts, const std::vector<double> &part_xy,
+           const std::vector<int> &part_quantities, int columns, double gap_x, double gap_y, double max_width)
+        {
+            size_t n = 0;
+            for (int q : part_quantities) n += static_cast<size_t>(std::max(1, q));
+            std::vector<double> tx(n), ty(n), angle(n);
+            std::vector<int> sheet_id(n);
+            if (n > 0 && nfp_pack(static_cast<int>(part_vertex_counts.size()), ip(part_vertex_counts), dp(part_xy),
+                                  ip(part_quantities), columns, gap_x, gap_y, max_width,
+                                  tx.data(), ty.data(), angle.data(), sheet_id.data()) < 0)
+                throw std::invalid_argument("pack: unusable input");
+            return std::make_pair(std::move(tx), std::move(ty));
+        },
+        "part_vertex_counts"_a, "part_xy"_a, "part_quantities"_a, "columns"_a, "gap_x"_a, "gap_y"_a,
+        "max_width"_a,
+        "Lay part instances out in rows. max_width > 0 wraps by width, otherwise every `columns` parts.");
+
+    // offset(xy, distance) -> xy of the largest loop, empty when nothing is left
+    m.def(
+        "offset",
+        [](std::vector<double> xy, double distance)
+        {
+            const int n = static_cast<int>(xy.size() / 2);
+            double area = 0.0;
+            for (int i = 0; i < n; i++)
+            {
+                const int j = (i + 1) % n;
+                area += xy[2 * i] * xy[2 * j + 1] - xy[2 * j] * xy[2 * i + 1];
+            }
+            if (area < 0)   // counter-clockwise in, counter-clockwise out
+            {
+                for (int i = 0; i < n / 2; i++)
+                {
+                    std::swap(xy[2 * i], xy[2 * (n - 1 - i)]);
+                    std::swap(xy[2 * i + 1], xy[2 * (n - 1 - i) + 1]);
+                }
+            }
+            std::vector<double> out(4 * static_cast<size_t>(n) + 16);
+            int count = nfp_offset_polygon(n, xy.data(), distance, 2.0, static_cast<int>(out.size() / 2), out.data());
+            if (count < -1)
+            {
+                out.resize(2 * static_cast<size_t>(-count));
+                count = nfp_offset_polygon(n, xy.data(), distance, 2.0, -count, out.data());
+            }
+            out.resize(count > 0 ? 2 * static_cast<size_t>(count) : 0);
+            return out;
+        },
+        "xy"_a, "distance"_a,
+        "Offset one closed ring (interleaved x, y): distance > 0 grows it, < 0 shrinks it. Mitred corners.");
 }

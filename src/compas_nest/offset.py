@@ -9,33 +9,14 @@ The directional helpers add a uniform clearance ``d`` so the *real* parts end up
 * :func:`offset_sheets` — sheet outer ``-d`` (shrink), sheet holes ``+d`` (grow)
 """
 
-from typing import List
 from typing import Optional
 
 from compas.geometry import Polyline
 
-from compas_nest import _clipper  # type: ignore
+from compas_nest import _nfp_nest  # type: ignore
 
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
-
-
-def _ring(polyline: Polyline) -> List[List[float]]:
-    """Return the polyline as a list of ``[x, y]`` points, dropping a trailing closing duplicate."""
-    pts = list(polyline.points)
-    if len(pts) >= 2 and pts[0] == pts[-1]:
-        pts = pts[:-1]
-    return [[float(p[0]), float(p[1])] for p in pts]
-
-
-def _signed_area(ring: List[List[float]]) -> float:
-    a = 0.0
-    n = len(ring)
-    for i in range(n):
-        x1, y1 = ring[i]
-        x2, y2 = ring[(i + 1) % n]
-        a += x1 * y2 - x2 * y1
-    return 0.5 * a
 
 
 def offset_polyline(polyline: Polyline, distance: float) -> Optional[Polyline]:
@@ -53,19 +34,16 @@ def offset_polyline(polyline: Polyline, distance: float) -> Optional[Polyline]:
     :class:`compas.geometry.Polyline` or None
         The offset ring (the largest one if the offset splits it), or ``None`` if it vanishes.
     """
-    ring = _ring(polyline)
-    if len(ring) < 3:
+    points = list(polyline.points)
+    if len(points) >= 2 and points[0] == points[-1]:
+        points = points[:-1]
+    if len(points) < 3:
         return None
-    # normalise to CCW so positive distance is always outward
-    if _signed_area(ring) < 0:
-        ring = ring[::-1]
-    result = _clipper.inflate([[(x, y) for x, y in ring]], float(distance))
-    if not result:
+    xy = _nfp_nest.offset([float(v) for p in points for v in (p[0], p[1])], float(distance))
+    if not xy:
         return None
-    best = max(result, key=lambda r: abs(_signed_area([list(p) for p in r])))
-    points = [[float(p[0]), float(p[1]), 0.0] for p in best]
-    points.append(points[0])  # close
-    return Polyline(points)
+    ring = [[x, y, 0.0] for x, y in zip(xy[0::2], xy[1::2])]
+    return Polyline(ring + ring[:1])
 
 
 def offset_geo(geo: nest_geo, distance: float) -> nest_geo:
