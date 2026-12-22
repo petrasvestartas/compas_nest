@@ -41,7 +41,7 @@ This release needs COMPAS 3. For COMPAS 2, use `pip install "compas_nest<0.2"`.
 
 ### Fixed
 
-* Distances are kept exactly for parts far from the origin and for parts drawn in metres.
+* Distances are also kept for parts far from the origin and for parts drawn in metres.
 * `text_to_polylines` draws letters such as "ß" and "ä".
 * `bash/install.sh` found neither the engine sources nor the classes it checks for.
 

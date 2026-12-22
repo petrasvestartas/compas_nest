@@ -77,6 +77,18 @@ inline std::vector<Region> read(const Flat &in, const std::string &what)
     return out;
 }
 
+// Diagonal of the bounding box
+inline double extent(const Ring &r)
+{
+    double x0 = r[0], x1 = r[0], y0 = r[1], y1 = r[1];
+    for (size_t i = 0; i < r.size(); i += 2)
+    {
+        x0 = std::min(x0, r[i]), x1 = std::max(x1, r[i]);
+        y0 = std::min(y0, r[i + 1]), y1 = std::max(y1, r[i + 1]);
+    }
+    return std::hypot(x1 - x0, y1 - y0);
+}
+
 inline on_core::RingView view(const Ring &r) { return {static_cast<int>(r.size() / 2), r.data()}; }
 
 inline std::pair<Point, Point> box(const Ring &r)

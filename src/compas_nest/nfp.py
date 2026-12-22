@@ -71,8 +71,7 @@ class opennest:
     use_parallel
         Use several threads.
     curve_tolerance
-        Tolerance for the simplified outlines of `exact_nfp=False`. With exact outlines, only points closer than 1 %
-        of it to a straight line are dropped.
+        Tolerance for the simplified outlines of `exact_nfp=False`.
     clipper_scale
         The engine computes in whole numbers of 1 / `clipper_scale` units.
     sheet_spacing
