@@ -1,0 +1,167 @@
+"""The part-by-part engine: parts are placed one after another, only at the angles you allow."""
+
+from __future__ import annotations
+
+import math
+import threading
+from collections.abc import Sequence
+from typing import Any
+
+from compas_nest import _constructive  # type: ignore
+
+from .datastructures import nest_geo
+from .datastructures import nest_sheets
+from .handle import edge_spacing
+from .handle import run_to_end
+from .handle import solve_handle
+from .result import nest_result
+
+STRIP = {None: 0, "x": 2048, "y": 4096}
+LAYOUT_SEARCH = 8192
+ALIGN_ROTATIONS = 16384
+SIMPLE_CONTACTS = 32768  # searches with simplified outlines, checks with the exact ones: about 3 times faster
+
+
+class constructive_solve(solve_handle):
+    """A running solve of the part-by-part engine, from [opennest_constructive.start][compas_nest.opennest_constructive.start].
+
+    The engine does not report its progress, so there is no `snapshot`.
+
+    """
+
+    _engine = _constructive
+    _busy = threading.Lock()
+
+
+class opennest_constructive:
+    """Nest parts one after another into equal rectangular sheets.
+
+    The engine tries many orders and keeps the best layout. Use it when parts may only turn to a few fixed angles, or
+    may be mirrored. All sheets must be the same upright rectangle with the same holes. The Grasshopper component of
+    the same engine is OpenNest Constructive; it is new and not in a released plug-in yet.
+
+    Parameters
+    ----------
+    time_budget_secs
+        Time limit in seconds. The solve may end earlier. 0 = no limit, then the same input gives the same layout as
+        long as `workers` is 1.
+    rotations
+        Number of angles per part, in steps of 360 / `rotations` degrees. `rotations` of
+        [nest_geo.add_part][compas_nest.nest_geo.add_part] goes first.
+    angles
+        Allowed angles in degrees, in place of `rotations`.
+    mirror
+        Allow parts to be mirrored. Leave it off if the material has a good side.
+    spacing
+        Smallest distance between two parts.
+    sheet_spacing
+        Smallest distance from parts to the edge and the holes of a sheet. None = the same as `spacing`.
+    max_sheets
+        Use at most this many sheets. 0 = all sheets.
+    seed
+        Random seed.
+    restarts
+        Number of constructions per worker.
+    workers
+        Threads that search independently.
+    layout_search
+        Spend most of the time on improving whole layouts.
+    strip
+        For one long sheet of which only the used length counts: "x" or "y", the direction to save. None = off.
+    align_rotations
+        Parts drawn at an angle also get the rotations that make them upright. Not used together with `angles`, and
+        not for parts with their own limit.
+    verbose
+        Print the result.
+
+    """
+
+    def __init__(
+        self,
+        time_budget_secs: float = 60.0,
+        rotations: int = 8,
+        angles: Sequence[float] | None = None,
+        mirror: bool = False,
+        spacing: float = 0.0,
+        sheet_spacing: float | None = None,
+        max_sheets: int = 0,
+        seed: int = 100,
+        restarts: int = 4,
+        workers: int = 1,
+        layout_search: bool = False,
+        strip: str | None = None,
+        align_rotations: bool = False,
+        verbose: bool = True,
+    ) -> None:
+        self.time_budget_secs = time_budget_secs
+        self.rotations = rotations
+        self.angles = angles
+        self.mirror = mirror
+        self.spacing = spacing
+        self.sheet_spacing = sheet_spacing
+        self.max_sheets = max_sheets
+        self.seed = seed
+        self.restarts = restarts
+        self.workers = workers
+        self.layout_search = layout_search
+        self.strip = strip
+        self.align_rotations = align_rotations
+        self.verbose = verbose
+
+    def _params(self) -> Any:
+        if self.strip not in STRIP:
+            raise ValueError("strip must be 'x', 'y' or None, not {!r}".format(self.strip))
+        p = _constructive.NcParams()
+        p.max_sheets = max(0, int(self.max_sheets))
+        p.beam_width, p.branch_parts, p.position_limit = 8, 4, 32
+        p.restarts = int(self.restarts)
+        p.workers = int(self.workers)
+        p.seed = int(self.seed)
+        p.rotations = int(self.rotations)
+        p.time_limit = max(0.0, float(self.time_budget_secs))
+        p.flags = SIMPLE_CONTACTS | STRIP[self.strip] | (LAYOUT_SEARCH if self.layout_search else 0) | (ALIGN_ROTATIONS if self.align_rotations else 0)
+        return p
+
+    def start(self, geo: nest_geo, sheets: nest_sheets) -> constructive_solve:
+        """Start the solve on a background thread and return at once.
+
+        Parameters
+        ----------
+        geo
+            Parts to nest.
+        sheets
+            Sheets to nest into.
+
+        Returns
+        -------
+        constructive_solve
+
+        Raises
+        ------
+        ValueError
+            If the sheets are not equal upright rectangles with equal holes.
+
+        """
+        job = _constructive.Job(**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing))
+        params = self._params()
+        angles = [math.radians(a) for a in self.angles or []]
+        mirror = bool(self.mirror)
+        return constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror)})
+
+    def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:
+        """Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.
+
+        Parameters
+        ----------
+        geo
+            Parts to nest.
+        sheets
+            Sheets to nest into.
+
+        Returns
+        -------
+        nest_result
+
+        """
+        handle = self.start(geo, sheets)
+        return run_to_end(handle, "opennest_constructive", (lambda: "running") if self.verbose else None)

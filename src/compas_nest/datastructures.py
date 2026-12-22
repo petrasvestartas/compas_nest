@@ -1,56 +1,48 @@
-"""COMPAS data structures for nesting input, replicating the OpenNest C# ``nest_geo`` and ``nest_sheets`` containers."""
+"""Containers for the parts to nest and the sheets to nest into."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any
 
 from compas.data import Data
+from compas.geometry import Geometry
 from compas.geometry import Polyline
 
+from .types import Part
+from .types import Sheet
 
-def _ring_xy(polyline, ox=0.0, oy=0.0):
-    """Flatten a polyline ring to (vertex_count, [x0, y0, x1, y1, ...]) dropping a trailing closing duplicate.
 
-    Parameters
-    ----------
-    polyline : :class:`compas.geometry.Polyline`
-        The ring.
-    ox, oy : float
-        Origin offset subtracted from every coordinate (used to express sheets in their local frame).
-
-    Returns
-    -------
-    tuple[int, list[float]]
-    """
-    pts = list(polyline.points)
-    if len(pts) >= 2 and pts[0] == pts[-1]:
-        pts = pts[:-1]
-    flat = []
-    for p in pts:
-        flat.append(float(p[0]) - ox)
-        flat.append(float(p[1]) - oy)
-    return len(pts), flat
+def _ring_xy(polyline: Polyline, ox: float = 0.0, oy: float = 0.0) -> tuple[int, list[float]]:
+    """Number of points and flat coordinates of a ring relative to (ox, oy), without the closing point."""
+    points = list(polyline.points)
+    if len(points) >= 2 and points[0] == points[-1]:
+        points = points[:-1]
+    flat: list[float] = []
+    for p in points:
+        flat += [float(p[0]) - ox, float(p[1]) - oy]
+    return len(points), flat
 
 
 class nest_geo(Data):
-    """Container for the parts (polylines with optional holes) to nest.
-
-    Replicates the role of the OpenNest C# ``nest_geo`` class.
+    """The parts to nest.
 
     Parameters
     ----------
-    parts : list[dict], optional
-        Each part is a dict ``{"outline": Polyline, "holes": [Polyline, ...], "copies": int, "attributes": [Geometry, ...]}``.
-    name : str, optional
+    parts
+        Parts as dictionaries with `outline`, `holes`, `copies`, `rotations` and `attributes`. Use
+        [add_part][compas_nest.nest_geo.add_part] to add them one by one.
+    name
+        Name of the container.
 
-    Attributes
-    ----------
-    parts : list[dict]
-        The parts. Index into this list is the *part index* returned by the engines.
     """
 
-    def __init__(self, parts=None, name=None):
+    def __init__(self, parts: list[Part] | None = None, name: str | None = None) -> None:
         super().__init__(name=name)
-        self.parts = parts or []
+        self.parts: list[Part] = parts or []
 
     @property
-    def __data__(self):
+    def __data__(self) -> dict[str, Any]:
         return {
             "parts": [
                 {
@@ -65,32 +57,38 @@ class nest_geo(Data):
         }
 
     @classmethod
-    def __from_data__(cls, data):
+    def __from_data__(cls, data: dict[str, Any]) -> "nest_geo":
         return cls(parts=data["parts"])
 
-    def add_part(self, outline, holes=None, copies=1, attributes=None, rotations=0):
+    def add_part(
+        self,
+        outline: Polyline,
+        holes: Sequence[Polyline] | None = None,
+        copies: int = 1,
+        attributes: Sequence[Geometry] | None = None,
+        rotations: int = 0,
+    ) -> int:
         """Add a part.
 
         Parameters
         ----------
-        outline : :class:`compas.geometry.Polyline`
-            Closed outer ring of the part.
-        holes : list[:class:`compas.geometry.Polyline`], optional
-            Interior holes.
-        copies : int, optional
-            Number of identical copies to nest.
-        attributes : list[:class:`compas.geometry.Geometry`], optional
-            Extra geometry carried along with the part through placement (opennest engine feature).
-        rotations : int, optional
-            Per-part rotation override. ``0`` (default) = use the solver's global rotation setting;
-            ``N`` = this part may only use ``N`` orientations (360/N degree steps); ``1`` = fixed
-            (no rotation, e.g. grain direction). Lets rectangular and freeform parts share one nest
-            with different rotation rules.
+        outline
+            Closed outline in the XY plane.
+        holes
+            Closed outlines of the holes.
+        copies
+            Number of copies to nest.
+        attributes
+            Geometry that moves with the part, such as points, lines or text.
+        rotations
+            Angles this part may use. 0 = the setting of the solver. 1 = none, the part stays as drawn, for example
+            because of the grain direction. 2 = 0 and 180 degrees. 4 = quarter turns. N = steps of 360 / N degrees.
 
         Returns
         -------
         int
-            The index of the added part.
+            Index of the part.
+
         """
         self.parts.append(
             {
@@ -103,199 +101,116 @@ class nest_geo(Data):
         )
         return len(self.parts) - 1
 
-    def _flatten_parts(self, expand_copies):
-        """Flatten parts to the flat arrays the engines consume (parts stay in their raw frame).
-
-        Parameters
-        ----------
-        expand_copies : bool
-            If True, repeat each part ``copies`` times (physics engine, which has no quantity input)
-            and return an ``origin_index`` map. If False, return per-part ``quantities`` (NFP engine).
-
-        Returns
-        -------
-        dict
-            Keys: ``vertex_counts``, ``xy``, ``hole_counts``, ``hole_vertex_counts``, ``hole_xy``,
-            and either ``origin_index`` (expand) or ``quantities``.
-        """
-        vertex_counts = []
-        xy = []
-        hole_counts = []
-        hole_vertex_counts = []
-        hole_xy = []
-        origin_index = []
-        quantities = []
-        # Per-part rotation override, one entry per emitted part (per instance when copies are
-        # expanded, per part otherwise) — index-aligned with vertex_counts, i.e. part_count. 0 = global.
-        rotations = []
-
-        for part_index, part in enumerate(self.parts):
-            copies = max(1, int(part.get("copies", 1)))
-            reps = copies if expand_copies else 1
-            if not expand_copies:
-                quantities.append(copies)
-            rot = max(0, int(part.get("rotations", 0)))
-            for _ in range(reps):
-                n, flat = _ring_xy(part["outline"])
-                vertex_counts.append(n)
-                xy.extend(flat)
-                holes = part.get("holes", [])
-                hole_counts.append(len(holes))
-                for h in holes:
-                    hn, hflat = _ring_xy(h)
-                    hole_vertex_counts.append(hn)
-                    hole_xy.extend(hflat)
-                origin_index.append(part_index)
-                rotations.append(rot)
-
-        result = {
-            "vertex_counts": vertex_counts,
-            "xy": xy,
-            "hole_counts": hole_counts,
-            "hole_vertex_counts": hole_vertex_counts,
-            "hole_xy": hole_xy,
-            "rotations": rotations,
-        }
-        if expand_copies:
-            result["origin_index"] = origin_index
-        else:
-            result["quantities"] = quantities
-        return result
+    def _to_arrays(self) -> dict[str, list]:
+        """Flat arrays of all parts, in the coordinates they were drawn in, for the engine bindings."""
+        arrays: dict[str, list] = {key: [] for key in ("part_sizes", "part_xy", "copies", "rotations", "part_hole_counts", "part_hole_sizes", "part_hole_xy")}
+        for part in self.parts:
+            n, xy = _ring_xy(part["outline"])
+            arrays["part_sizes"].append(n)
+            arrays["part_xy"] += xy
+            arrays["copies"].append(max(1, int(part.get("copies", 1))))
+            arrays["rotations"].append(max(0, int(part.get("rotations", 0))))
+            holes = part.get("holes", [])
+            arrays["part_hole_counts"].append(len(holes))
+            for hole in holes:
+                n, xy = _ring_xy(hole)
+                arrays["part_hole_sizes"].append(n)
+                arrays["part_hole_xy"] += xy
+        return arrays
 
 
 class nest_sheets(Data):
-    """Container for the sheets (polylines with optional holes) to nest into.
-
-    Replicates the role of the OpenNest C# ``nest_sheets`` class.
+    """The sheets to nest into. They can have any outline.
 
     Parameters
     ----------
-    sheets : list[dict], optional
-        Each sheet is a dict ``{"outline": Polyline, "holes": [Polyline, ...]}``.
-    name : str, optional
+    sheets
+        Sheets as dictionaries with `outline` and `holes`. Use [add_sheet][compas_nest.nest_sheets.add_sheet] to add
+        them one by one.
+    name
+        Name of the container.
 
-    Attributes
-    ----------
-    sheets : list[dict]
-        The sheets. Index into this list is the ``sheet_id`` returned by the engines.
     """
 
-    def __init__(self, sheets=None, name=None):
+    def __init__(self, sheets: list[Sheet] | None = None, name: str | None = None) -> None:
         super().__init__(name=name)
-        self.sheets = sheets or []
+        self.sheets: list[Sheet] = sheets or []
 
     @property
-    def __data__(self):
-        return {
-            "sheets": [
-                {"outline": sheet["outline"], "holes": list(sheet.get("holes", []))}
-                for sheet in self.sheets
-            ]
-        }
+    def __data__(self) -> dict[str, Any]:
+        return {"sheets": [{"outline": sheet["outline"], "holes": list(sheet.get("holes", []))} for sheet in self.sheets]}
 
     @classmethod
-    def __from_data__(cls, data):
+    def __from_data__(cls, data: dict[str, Any]) -> "nest_sheets":
         return cls(sheets=data["sheets"])
 
-    def add_sheet(self, outline, holes=None):
+    def add_sheet(self, outline: Polyline, holes: Sequence[Polyline] | None = None) -> int:
         """Add a sheet.
 
         Parameters
         ----------
-        outline : :class:`compas.geometry.Polyline`
-            Closed outer boundary of the sheet.
-        holes : list[:class:`compas.geometry.Polyline`], optional
-            Forbidden interior regions parts must avoid.
+        outline
+            Closed outline in the XY plane.
+        holes
+            Closed outlines of areas that stay empty.
 
         Returns
         -------
         int
-            The index of the added sheet.
+            Index of the sheet.
+
         """
         self.sheets.append({"outline": outline, "holes": list(holes or [])})
         return len(self.sheets) - 1
 
     @classmethod
-    def from_size(cls, width, height, count=1, gap=None):
-        """Build ``count`` rectangular sheets laid out left to right.
+    def from_size(cls, width: float, height: float, count: int = 1, gap: float | None = None) -> "nest_sheets":
+        """Make equal rectangular sheets, side by side.
 
         Parameters
         ----------
-        width, height : float
-            Sheet dimensions.
-        count : int, optional
-            Number of identical sheets.
-        gap : float, optional
-            Horizontal spacing between sheet origins in addition to ``width`` (defaults to ``0.1 * width``).
+        width
+            Width of a sheet.
+        height
+            Height of a sheet.
+        count
+            Number of sheets.
+        gap
+            Distance between sheets. None = a tenth of the width.
 
         Returns
         -------
-        :class:`nest_sheets`
+        nest_sheets
+
         """
         gap = 0.1 * width if gap is None else gap
         sheets = cls()
         for i in range(count):
-            ox = i * (width + gap)
-            outline = Polyline(
-                [
-                    [ox, 0.0, 0.0],
-                    [ox + width, 0.0, 0.0],
-                    [ox + width, height, 0.0],
-                    [ox, height, 0.0],
-                    [ox, 0.0, 0.0],
-                ]
-            )
-            sheets.add_sheet(outline)
+            x = i * (width + gap)
+            sheets.add_sheet(Polyline([[x, 0, 0], [x + width, 0, 0], [x + width, height, 0], [x, height, 0], [x, 0, 0]]))
         return sheets
 
-    def origins(self):
-        """Return the world origin (bbox min x, y) of each sheet.
-
-        The engines work in a sheet-local frame; placements are returned relative to this origin.
+    def origins(self) -> list[tuple[float, float]]:
+        """Lower left corner of the bounding box of every sheet. Placements are relative to it.
 
         Returns
         -------
         list[tuple[float, float]]
+
         """
-        out = []
-        for sheet in self.sheets:
-            pts = sheet["outline"].points
-            ox = min(float(p[0]) for p in pts)
-            oy = min(float(p[1]) for p in pts)
-            out.append((ox, oy))
-        return out
+        return [(min(float(p[0]) for p in sheet["outline"].points), min(float(p[1]) for p in sheet["outline"].points)) for sheet in self.sheets]
 
-    def to_arrays(self):
-        """Flatten sheets to flat arrays in their local frame (each sheet normalised to its bbox min).
-
-        Returns
-        -------
-        dict
-            Keys: ``vertex_counts``, ``xy``, ``hole_counts``, ``hole_vertex_counts``, ``hole_xy``, ``origins``.
-        """
-        vertex_counts = []
-        xy = []
-        hole_counts = []
-        hole_vertex_counts = []
-        hole_xy = []
-        origins = self.origins()
-
-        for sheet, (ox, oy) in zip(self.sheets, origins):
-            n, flat = _ring_xy(sheet["outline"], ox, oy)
-            vertex_counts.append(n)
-            xy.extend(flat)
+    def _to_arrays(self) -> dict[str, list]:
+        """Flat arrays of all sheets, each one relative to its origin, for the engine bindings."""
+        arrays: dict[str, list] = {key: [] for key in ("sheet_sizes", "sheet_xy", "sheet_hole_counts", "sheet_hole_sizes", "sheet_hole_xy")}
+        for sheet, origin in zip(self.sheets, self.origins()):
+            n, xy = _ring_xy(sheet["outline"], *origin)
+            arrays["sheet_sizes"].append(n)
+            arrays["sheet_xy"] += xy
             holes = sheet.get("holes", [])
-            hole_counts.append(len(holes))
-            for h in holes:
-                hn, hflat = _ring_xy(h, ox, oy)
-                hole_vertex_counts.append(hn)
-                hole_xy.extend(hflat)
-
-        return {
-            "vertex_counts": vertex_counts,
-            "xy": xy,
-            "hole_counts": hole_counts,
-            "hole_vertex_counts": hole_vertex_counts,
-            "hole_xy": hole_xy,
-            "origins": origins,
-        }
+            arrays["sheet_hole_counts"].append(len(holes))
+            for hole in holes:
+                n, xy = _ring_xy(hole, *origin)
+                arrays["sheet_hole_sizes"].append(n)
+                arrays["sheet_hole_xy"] += xy
+        return arrays

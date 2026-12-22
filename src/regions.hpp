@@ -1,0 +1,239 @@
+// Parts and sheets on their way into an engine and back, shared by the solver bindings.
+//
+// Python hands over flat arrays: rings as interleaved x, y, parts in world coordinates, sheets relative to the
+// lower left corner of their bounding box. Here the clearances are applied, and every ring is moved close to the
+// origin, because the engines lose precision far away from it (the collision engine computes in 32-bit floats).
+#pragma once
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <set>
+#include <stdexcept>
+#include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+#include "ring_math.h"
+#include "sheet_layout.h"
+
+namespace regions {
+
+using Ring = std::vector<double>;
+struct Region { Ring outer; std::vector<Ring> holes; };
+struct Point { double x = 0.0, y = 0.0; };
+
+inline const int *ptr(const std::vector<int> &v) { return v.empty() ? nullptr : v.data(); }
+inline const double *ptr(const std::vector<double> &v) { return v.empty() ? nullptr : v.data(); }
+
+// The flat arrays of all parts or all sheets.
+struct Flat
+{
+    std::vector<int> counts;
+    std::vector<double> xy;
+    std::vector<int> hole_counts, hole_sizes;
+    std::vector<double> hole_xy;
+
+    void add(const Region &r)
+    {
+        counts.push_back(static_cast<int>(r.outer.size() / 2));
+        xy.insert(xy.end(), r.outer.begin(), r.outer.end());
+        hole_counts.push_back(static_cast<int>(r.holes.size()));
+        for (const Ring &h : r.holes)
+        {
+            hole_sizes.push_back(static_cast<int>(h.size() / 2));
+            hole_xy.insert(hole_xy.end(), h.begin(), h.end());
+        }
+    }
+};
+
+inline std::vector<Region> read(const Flat &in, const std::string &what)
+{
+    if (in.hole_counts.size() != in.counts.size()) throw std::invalid_argument(what + ": one hole count per outline is needed");
+    size_t at = 0, hole = 0, hole_at = 0;
+    const auto take = [&](const std::vector<double> &xy, size_t &from, int n, const std::string &name) {
+        if (n < 3) throw std::invalid_argument(name + " needs at least three points");
+        const size_t to = from + 2 * static_cast<size_t>(n);
+        if (to > xy.size()) throw std::invalid_argument(name + ": coordinates are missing");
+        Ring r(xy.begin() + from, xy.begin() + to);
+        from = to;
+        if (!std::all_of(r.begin(), r.end(), [](double v) { return std::isfinite(v); }))
+            throw std::invalid_argument(name + " has a coordinate that is not a number");
+        return r;
+    };
+    std::vector<Region> out;
+    for (size_t i = 0; i < in.counts.size(); i++)
+    {
+        const std::string name = what + " " + std::to_string(i);
+        Region r{take(in.xy, at, in.counts[i], name + ": outline"), {}};
+        for (int h = 0; h < in.hole_counts[i]; h++, hole++)
+        {
+            if (hole >= in.hole_sizes.size()) throw std::invalid_argument(name + ": hole sizes are missing");
+            r.holes.push_back(take(in.hole_xy, hole_at, in.hole_sizes[hole], name + ": hole " + std::to_string(h)));
+        }
+        out.push_back(std::move(r));
+    }
+    return out;
+}
+
+inline on_core::RingView view(const Ring &r) { return {static_cast<int>(r.size() / 2), r.data()}; }
+
+inline std::pair<Point, Point> box(const Ring &r)
+{
+    Point lo{r[0], r[1]}, hi = lo;
+    for (size_t i = 0; i < r.size(); i += 2)
+    {
+        lo = {std::min(lo.x, r[i]), std::min(lo.y, r[i + 1])};
+        hi = {std::max(hi.x, r[i]), std::max(hi.y, r[i + 1])};
+    }
+    return {lo, hi};
+}
+
+inline void move(Region &r, Point by)
+{
+    const auto shift = [by](Ring &ring) { for (size_t i = 0; i < ring.size(); i += 2) { ring[i] += by.x; ring[i + 1] += by.y; } };
+    shift(r.outer);
+    for (Ring &h : r.holes) shift(h);
+}
+
+// ---- clearance ---------------------------------------------------------------------------------------
+
+// Parts grow by half the spacing. The chords of a rounded corner cut inside the true arc by up to `sagitta`, so
+// that much is added to the distance: parts end up between 1 and 1.01 times the spacing apart.
+inline void grow_part(Region &part, double spacing, const std::string &what)
+{
+    if (!(spacing > 0.0)) return;
+    const double sagitta = 0.005 * spacing, d = 0.5 * spacing + sagitta;
+    const double budget = 2.25 * sagitta;   // offset_ring divides it by that
+    part.outer = on_core::offset_ring(view(part.outer), d, false, budget);
+    if (part.outer.empty()) throw std::invalid_argument(what + ": outline has no area");
+    std::vector<Ring> holes;
+    for (const Ring &h : part.holes)
+    {
+        Ring smaller = on_core::offset_ring(view(h), d, true, budget);
+        if (!smaller.empty()) holes.push_back(std::move(smaller));   // otherwise nothing fits into it
+    }
+    part.holes = std::move(holes);
+}
+
+// Moves a ring towards the parts by e, or less: where the ring has a corner that points at the parts, moving both
+// sides by e would let a grown part come closer to the corner than the clearance. The step is reduced until every
+// old corner is within e of the new ring.
+inline Ring approach(const Ring &ring, double e, bool shrink)
+{
+    for (double f = 1.0; f > 0.01; f *= 0.95)
+    {
+        Ring moved = on_core::offset_ring(view(ring), f * e, shrink, 0.0);
+        if (moved.empty()) continue;
+        double worst = 0.0, edge = 0.0;
+        for (size_t i = 0; i < ring.size(); i += 2)
+            worst = std::max(worst, on_core::dist_to_ring(view(moved), ring[i], ring[i + 1], edge));
+        if (worst <= e * (1.0 + 1e-6)) return moved;
+    }
+    return ring;
+}
+
+// Sheets keep parts that have already grown by half the spacing `edge` away from outline and holes.
+inline void inset_sheet(Region &sheet, double spacing, double edge, const std::string &what)
+{
+    const double d = edge - 0.5 * spacing;
+    if (std::fabs(d) <= 1e-9 * std::max(edge, spacing)) return;
+    if (d < 0.0)
+    {
+        sheet.outer = approach(sheet.outer, -d, false);
+        for (Ring &h : sheet.holes) h = approach(h, -d, true);
+        return;
+    }
+    sheet.outer = on_core::offset_ring(view(sheet.outer), d, true, 0.0);
+    if (sheet.outer.empty()) throw std::invalid_argument(what + ": no area is left inside the edge spacing");
+    for (Ring &h : sheet.holes)
+    {
+        h = on_core::offset_ring(view(h), d, false, 0.0);
+        if (h.empty()) throw std::invalid_argument(what + ": a hole has no area");
+    }
+}
+
+// ---- parts and sheets of one solve -------------------------------------------------------------------
+
+struct Layout   // one entry per copy, copies of a part next to each other; sheet -1 = not placed
+{
+    std::vector<int> part, sheet;
+    std::vector<double> angle, tx, ty;   // radians; relative to the lower left corner of the sheet
+    std::vector<int> mirrored;           // empty = none
+
+    int sheets_used() const
+    {
+        std::set<int> used(sheet.begin(), sheet.end());
+        used.erase(-1);
+        return static_cast<int>(used.size());
+    }
+    auto tuple() const { return std::make_tuple(part, sheet, angle, tx, ty, mirrored, sheets_used()); }
+};
+
+class Job
+{
+public:
+    std::vector<Region> parts, sheets;
+    std::vector<int> copies, rotations;
+
+    Job(const Flat &part_rings, std::vector<int> copies_, std::vector<int> rotations_, const Flat &sheet_rings)
+        : parts(read(part_rings, "part")), sheets(read(sheet_rings, "sheet")),
+          copies(std::move(copies_)), rotations(std::move(rotations_))
+    {
+        if (parts.empty()) throw std::invalid_argument("there are no parts");
+        if (sheets.empty()) throw std::invalid_argument("there are no sheets");
+        if (copies.size() != parts.size() || rotations.size() != parts.size())
+            throw std::invalid_argument("one number of copies and one rotation limit per part are needed");
+        for (const Region &p : parts) firsts.push_back({p.outer[0], p.outer[1]});
+        corners.assign(sheets.size(), {});
+    }
+
+    // Clearance of the engines that do not know spacing themselves.
+    void apply_clearance(double spacing, double edge)
+    {
+        for (size_t i = 0; i < parts.size(); i++) grow_part(parts[i], spacing, "part " + std::to_string(i));
+        for (size_t i = 0; i < sheets.size(); i++) inset_sheet(sheets[i], spacing, edge, "sheet " + std::to_string(i));
+    }
+
+    // Moves every part to its first point and every sheet to its lower left corner.
+    void localise()
+    {
+        for (size_t i = 0; i < parts.size(); i++) move(parts[i], {-firsts[i].x, -firsts[i].y});
+        for (size_t i = 0; i < sheets.size(); i++)
+        {
+            corners[i] = box(sheets[i].outer).first;
+            move(sheets[i], {-corners[i].x, -corners[i].y});
+        }
+    }
+
+    int instance_count() const
+    {
+        int n = 0;
+        for (int c : copies) n += c;
+        return n;
+    }
+
+    // Puts a pose found for the moved part and sheet in terms of the geometry as it was given.
+    void place(Layout &out, int part, int sheet, double angle, double tx, double ty, bool mirrored = false) const
+    {
+        out.part.push_back(part);
+        if (sheet < 0 || sheet >= static_cast<int>(sheets.size()))
+        {
+            out.sheet.push_back(-1);
+            for (auto *v : {&out.angle, &out.tx, &out.ty}) v->push_back(0.0);
+            return;
+        }
+        const double c = std::cos(angle), s = std::sin(angle);
+        const Point f{mirrored ? -firsts[part].x : firsts[part].x, firsts[part].y};
+        out.sheet.push_back(sheet);
+        out.angle.push_back(angle);
+        out.tx.push_back(tx + corners[sheet].x - (c * f.x - s * f.y));
+        out.ty.push_back(ty + corners[sheet].y - (s * f.x + c * f.y));
+    }
+
+private:
+    std::vector<Point> firsts, corners;
+};
+
+} // namespace regions

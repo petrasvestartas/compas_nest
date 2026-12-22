@@ -1,4 +1,4 @@
-"""compas_nest — 2D irregular nesting (OpenNest) for the COMPAS framework."""
+"""2D nesting for COMPAS with the engines of OpenNest."""
 
 import os
 from importlib.metadata import PackageNotFoundError
@@ -25,6 +25,8 @@ from .datastructures import nest_sheets  # noqa: E402
 from .result import nest_result  # noqa: E402
 from .collision import collision_solve  # noqa: E402
 from .collision import opennest_collision  # noqa: E402
+from .constructive import constructive_solve  # noqa: E402
+from .constructive import opennest_constructive  # noqa: E402
 from .nfp import nfp_solve  # noqa: E402
 from .nfp import opennest  # noqa: E402
 from .offset import offset_geo  # noqa: E402
@@ -45,6 +47,8 @@ __all__ = [
     "collision_solve",
     "opennest",
     "nfp_solve",
+    "opennest_constructive",
+    "constructive_solve",
     "offset_polyline",
     "offset_geo",
     "offset_sheets",
