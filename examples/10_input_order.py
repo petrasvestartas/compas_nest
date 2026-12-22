@@ -1,20 +1,19 @@
 import json
 from pathlib import Path
 
-from compas.colors import Color
 from compas.geometry import Polyline
 from compas.geometry import Translation
-from compas_viewer import Viewer
+from compas.scene import Scene
 
 from compas_nest import nest_geo
 from compas_nest import nest_result
 from compas_nest import nest_sheets
 from compas_nest import opennest
+from compas_nest.viewer import add_result
+from compas_nest.viewer import show
 
 DATA: Path = Path(__file__).parent.parent / "data"
 OUTPUT: Path = DATA / "output" / "10_input_order.json"
-BLACK: Color = Color.from_hex("#000000")
-BLUE: Color = Color.from_hex("#0072B2")
 
 # 1. twelve parts. The number cut out of each part (its holes) is its place in the order
 job: dict = json.loads((DATA / "fixed_order.json").read_text())
@@ -32,7 +31,7 @@ width, height = job["sheets"][0][2]
 sheets: nest_sheets = nest_sheets.from_size(width, height, count=4)
 
 # 2. nest twice: the engine chooses the order, then the order of the list
-settings: dict = {"generations": 20, "smart_rotations": True, "spacing": job["spacing"], "sheet_spacing": job["edge"]}
+settings: dict = {"generations": 20, "spacing": job["spacing"], "sheet_spacing": job["edge"]}
 free: nest_result = opennest(**settings).solve(geo, sheets)
 ordered: nest_result = opennest(input_order=True, **settings).solve(geo, sheets)
 
@@ -47,18 +46,12 @@ for title, result in (("input_order=False", free), ("input_order=True", ordered)
     for i in range(result.n_sheets):
         print("  sheet {}: parts {}".format(i + 1, [p["part_index"] + 1 for p in result.placed if p["sheet_id"] == i]))
 
-# 4. view: free order above, input order below
-viewer: Viewer = Viewer()
-for result, y in ((free, height * 1.2), (ordered, 0.0)):
-    move = Translation.from_vector([0.0, y, 0.0])
-    for sheet in sheets.sheets[: result.n_sheets]:
-        viewer.scene.add(sheet["outline"].transformed(move), linecolor=BLACK, linewidth=2)
-    for group in result.placed_polylines():
-        for part in group["parts"]:
-            for i, ring in enumerate([part["outline"], *part["holes"]]):
-                viewer.scene.add(ring.transformed(move), linecolor=BLUE, linewidth=1 if i else 2)
-viewer.renderer.view = "top"
-viewer.show()
+# 4. show both in COMPAS Desktop: the free order above, the input order below
+scene: Scene = Scene("Input order")
+above = add_result(scene, free, sheets, name="input_order=False")
+above.transformation = Translation.from_vector([0.0, height * 1.2, 0.0])
+add_result(scene, ordered, sheets, name="input_order=True")
+show(scene)
 
 # 5. save the placed geometry to JSON (full result) and OBJ (outlines + holes)
 ordered.to_json(OUTPUT)

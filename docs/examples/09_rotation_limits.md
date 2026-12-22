@@ -14,5 +14,5 @@ The script checks the angle of every placed part. The other two solvers respect 
 ![Rotation limits per part](../images/09_rotation_limits.png)
 
 ```python
---8 < --"examples/09_rotation_limits.py"
+--8<-- "examples/09_rotation_limits.py"
 ```
