@@ -7,6 +7,8 @@ from compas.geometry import Geometry
 from compas.geometry import Polyline
 from compas.geometry import Transformation
 
+__all__ = ["Part", "PlacedPart", "PlacedSheet", "Placement", "Sheet"]
+
 
 class Part(TypedDict):
     """A part to nest. `rotations` limits its angles, see [nest_geo.add_part][compas_nest.nest_geo.add_part]."""

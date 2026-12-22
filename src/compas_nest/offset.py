@@ -11,6 +11,8 @@ from compas_nest import _nfp_nest
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 
+__all__ = ["offset_geo", "offset_polyline", "offset_sheets"]
+
 
 def offset_polyline(polyline: Polyline, distance: float) -> Polyline | None:
     """Offset a closed polyline in the XY plane. Corners stay sharp.

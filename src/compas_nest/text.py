@@ -6,6 +6,8 @@ from compas.geometry import Transformation
 
 from compas_nest import _nfp_nest
 
+__all__ = ["text_to_polylines"]
+
 H_SPACING = 0.1  # gap between letters as a fraction of the height, as in OpenNest
 
 

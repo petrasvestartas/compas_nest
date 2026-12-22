@@ -13,6 +13,8 @@ from .datastructures import nest_geo
 from .types import PlacedSheet
 from .types import Placement
 
+__all__ = ["nest_result"]
+
 
 class nest_result(Data):
     """Placements made by a solver, or by [pack][compas_nest.pack].
