@@ -42,6 +42,7 @@ def test_code_in_the_documentation(code, tmp_path, monkeypatch):
     exec(compile(code, "documentation", "exec"), {"__name__": "__main__"})
 
 
+@pytest.mark.skipif(not (ROOT / "docs").exists(), reason="the source distribution has no docs")
 def test_every_public_name_has_documentation():
     api = "\n".join(page.read_text(encoding="utf-8") for page in PAGES if page.parent.name == "api")
     for name in compas_nest.__all__:
