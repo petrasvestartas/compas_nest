@@ -14,7 +14,7 @@ into the holes of larger ones, and sheets can have any outline. The solvers are 
 | | [`opennest`][compas_nest.opennest] | [`opennest_collision`][compas_nest.opennest_collision] | [`opennest_constructive`][compas_nest.opennest_constructive] |
 |---|---|---|---|
 | How it works | No-fit polygons and a genetic algorithm | Lets parts overlap, then pushes them apart | Places part after part, tries many orders |
-| Angles | Steps, for example 8 per turn, and angles that fit the shape | Any angle | Steps, or a list of angles |
+| Angles | Steps, for example 8 per turn | Any angle | Steps, or a list of angles |
 | Sheets | Any outline, holes | Any outline, holes | Equal upright rectangles, with equal holes |
 | Overlaps | None | Rare; `result.overlaps` counts them | None |
 | Keeps the order of the parts | `input_order=True` | No | No |
