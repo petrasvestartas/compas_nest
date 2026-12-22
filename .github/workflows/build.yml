@@ -7,6 +7,7 @@ on:
     branches: [main]
 
 jobs:
+  # Which Python versions are built and how they are tested: [tool.cibuildwheel] in pyproject.toml
   build_wheels:
     name: Build wheels on ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
@@ -21,7 +22,7 @@ jobs:
           - os: windows-latest
             platform: windows
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0          # full history + tags for setuptools-scm
           submodules: recursive
@@ -33,7 +34,7 @@ jobs:
         run: echo "SCM_VERSION=$(pipx run setuptools-scm)" >> "$GITHUB_ENV"
 
       - name: Build wheels
-        uses: pypa/cibuildwheel@v2.23.1
+        uses: pypa/cibuildwheel@v4.4.0
         with:
           output-dir: wheelhouse
         env:
@@ -41,7 +42,7 @@ jobs:
           # pyproject environment, so it must carry every var the build needs.
           CIBW_ENVIRONMENT: "SETUPTOOLS_SCM_PRETEND_VERSION=${{ env.SCM_VERSION }} MACOSX_DEPLOYMENT_TARGET=11.0"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.platform }}
           path: wheelhouse/*.whl
@@ -50,7 +51,7 @@ jobs:
     name: Build source distribution
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           submodules: recursive
@@ -59,16 +60,56 @@ jobs:
         shell: bash
         run: SETUPTOOLS_SCM_PRETEND_VERSION="$(pipx run setuptools-scm)" pipx run build --sdist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: dist/*.tar.gz
 
-  # Publish to PyPI on every push to main. Versions come from setuptools-scm (a unique 0.1.1.devN per
-  # commit), so every push publishes; skip-existing guards against re-runs of the same commit.
+  # What cibuildwheel does not test: the stable-ABI wheel on newer Python versions, the source distribution on
+  # its own, and the metadata.
+  check:
+    name: Check on Python ${{ matrix.python }}
+    needs: [build_wheels, build_sdist]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.12"
+            from: sdist
+          - python: "3.13"
+            from: wheel
+          - python: "3.14"
+            from: wheel
+    steps:
+      - uses: actions/checkout@v7   # for the tests only
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "{wheels-manylinux,sdist}"
+          path: dist
+          merge-multiple: true
+      - name: Check the metadata
+        run: pipx run twine check --strict dist/*
+      - name: Install the source distribution
+        if: matrix.from == 'sdist'
+        run: pip install dist/*.tar.gz
+      - name: Install the wheel
+        if: matrix.from == 'wheel'
+        run: pip install dist/*-cp312-abi3-*.whl
+      - name: Test
+        run: |
+          pip install pytest shapely
+          pytest tests
+
+  # Publish to PyPI on every push to main, except when the message of the pushed commit contains [skip ci].
+  # Versions come from setuptools-scm: 0.2.0 for a commit with the tag v0.2.0, 0.2.0.postN for the N-th commit
+  # after it. skip-existing guards against re-runs of the same commit.
   publish:
     name: Publish to PyPI
-    needs: [build_wheels, build_sdist]
+    needs: [build_wheels, build_sdist, check]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
@@ -77,12 +118,12 @@ jobs:
     permissions:
       id-token: write   # OIDC trusted publishing (no API token needed)
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: wheels-*
           path: dist
           merge-multiple: true
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sdist
           path: dist

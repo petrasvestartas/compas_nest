@@ -76,6 +76,16 @@ wheel.py-api = "cp312"
 wheel.packages = ["src/compas_nest"]
 cmake.version = ">=3.15"
 cmake.build-type = "Release"
+# Of the OpenNest repository only the engines go into the source distribution
+sdist.exclude = ["external/nest/", "docs/", ".github/", "data/", "examples/"]
+sdist.include = [
+    "external/nest/LICENSE*",
+    "external/nest/src/nest_constructive_cpp/**",
+    "external/nest/src/nest_physics_cpp/**",
+    "external/nest/src/opennest_core/**",
+    "external/nest/src/opennest_cpp/src/**",
+    "external/nest/src/opennest_cpp/third_party/**",
+]
 
 [tool.scikit-build.metadata.version]
 provider = "scikit_build_core.metadata.setuptools_scm"
