@@ -1,33 +1,104 @@
-// nanobind binding for the OpenNest NFP + genetic-algorithm engine.
-// Wraps the cdecl C ABI in external/nest/opennest_cpp/src/capi/nfp_nest_capi.h.
+// nanobind binding of the NFP engine (external/nest/src/opennest_cpp/src/capi/nfp_nest_capi.h), and of the
+// geometry helpers in the same library: grid layout, offset, engraving text.
 //
-// Output arrays are length = instance_count = sum(part_quantities), emitted in
-// expansion order (part0 x q0, part1 x q1, ...). The solve releases the GIL so a
-// Python thread can poll progress() / fitness() / cancel().
+// run() releases the GIL, so that other Python threads can call progress(), fitness(), layout() and cancel().
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/pair.h>
 #include <nanobind/stl/string.h>
-#include <nanobind/stl/vector.h>
 #include <nanobind/stl/tuple.h>
+#include <nanobind/stl/vector.h>
 
 #include <algorithm>
-#include <numeric>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "capi/nfp_nest_capi.h"
+#include "regions.hpp"
 
 namespace nb = nanobind;
 using namespace nb::literals;
+using regions::ptr;
 
-static const int *ip(const std::vector<int> &v) { return v.empty() ? nullptr : v.data(); }
-static const double *dp(const std::vector<double> &v) { return v.empty() ? nullptr : v.data(); }
+class NfpJob
+{
+public:
+    NfpJob(const std::vector<int> &part_sizes, const std::vector<double> &part_xy, const std::vector<int> &copies,
+           const std::vector<int> &rotations, const std::vector<int> &part_hole_counts,
+           const std::vector<int> &part_hole_sizes, const std::vector<double> &part_hole_xy,
+           const std::vector<int> &sheet_sizes, const std::vector<double> &sheet_xy,
+           const std::vector<int> &sheet_hole_counts, const std::vector<int> &sheet_hole_sizes,
+           const std::vector<double> &sheet_hole_xy, double spacing, double sheet_spacing)
+        : job({part_sizes, part_xy, part_hole_counts, part_hole_sizes, part_hole_xy}, copies, rotations,
+              {sheet_sizes, sheet_xy, sheet_hole_counts, sheet_hole_sizes, sheet_hole_xy}),
+          spacing(spacing), engine_sheet_spacing(std::min(spacing, sheet_spacing))
+    {
+        // The engine's rectangle packer keeps `spacing`, not the sheet spacing, from sheet holes. What the sheet
+        // spacing asks for beyond that is taken off the sheet here, which is right for both of its solvers.
+        if (sheet_spacing > spacing)
+            for (size_t i = 0; i < job.sheets.size(); i++)
+                regions::inset_sheet(job.sheets[i], 0.0, sheet_spacing - spacing, "sheet " + std::to_string(i));
+        job.localise();
+        for (const regions::Region &p : job.parts) parts.add(p);
+        for (const regions::Region &s : job.sheets) sheets.add(s);
+    }
+
+    auto run(NfpParams p, NfpOptions options)
+    {
+        p.spacing = spacing;
+        p.sheetSpacing = engine_sheet_spacing;
+        options.structSize = static_cast<int>(sizeof options);
+        // only the engine's rectangle packer reads maxSheets
+        const int sheet_count = static_cast<int>(job.sheets.size());
+        const int usable = p.maxSheets > 0 ? std::min(p.maxSheets, sheet_count) : sheet_count;
+        const int n = job.instance_count();
+        std::vector<double> tx(n), ty(n), angle(n);
+        std::vector<int> sheet(n, -1), part(n, -1);
+        int used = 0;
+        double fitness = 0.0;
+        const int code = nfp_nest_ex(static_cast<int>(job.parts.size()), ptr(parts.counts), ptr(parts.xy), ptr(job.copies),
+                                     ptr(job.rotations), ptr(parts.hole_counts), ptr(parts.hole_sizes), ptr(parts.hole_xy),
+                                     usable, ptr(sheets.counts), ptr(sheets.xy),
+                                     ptr(sheets.hole_counts), ptr(sheets.hole_sizes), ptr(sheets.hole_xy), &p, &options,
+                                     tx.data(), ty.data(), angle.data(), sheet.data(), part.data(), &used, &fitness);
+        if (code < 0) throw std::runtime_error("the NFP engine could not use the input (code " + std::to_string(code) + ")");
+        return std::make_pair(read(tx, ty, angle, sheet), fitness);
+    }
+
+    auto layout() const
+    {
+        const int n = job.instance_count();
+        std::vector<double> tx(n), ty(n), angle(n);
+        std::vector<int> sheet(n, -1), part(n, -1);
+        int used = 0;
+        if (nfp_poll_layout(n, tx.data(), ty.data(), angle.data(), sheet.data(), part.data(), &used) <= 0)
+            std::fill(sheet.begin(), sheet.end(), -1);
+        return read(tx, ty, angle, sheet);
+    }
+
+private:
+    // The engine returns the copies in input order: part 0 with all its copies, then part 1, ...
+    decltype(regions::Layout().tuple()) read(const std::vector<double> &tx, const std::vector<double> &ty,
+                                             const std::vector<double> &degrees, const std::vector<int> &sheet) const
+    {
+        constexpr double radians = 3.14159265358979323846 / 180.0;
+        regions::Layout out;
+        size_t k = 0;
+        for (size_t i = 0; i < job.parts.size(); i++)
+            for (int c = 0; c < job.copies[i]; c++, k++)
+                job.place(out, static_cast<int>(i), sheet[k], degrees[k] * radians, tx[k], ty[k]);
+        return out.tuple();
+    }
+
+    regions::Job job;
+    regions::Flat parts, sheets;
+    double spacing, engine_sheet_spacing;
+};
 
 NB_MODULE(_nfp_nest, m)
 {
-    m.doc() = "OpenNest NFP + genetic-algorithm nesting engine (nfp_nest).";
+    m.doc() = "NFP and genetic-algorithm engine (nfp_nest).";
 
     nb::class_<NfpParams>(m, "NfpParams")
         .def(nb::init<>())
@@ -38,14 +109,7 @@ NB_MODULE(_nfp_nest, m)
         .def_rw("seed", &NfpParams::seed)
         .def_rw("curveTolerance", &NfpParams::curveTolerance)
         .def_rw("clipperScale", &NfpParams::clipperScale)
-        .def_rw("spacing", &NfpParams::spacing)
-        .def_rw("sheetSpacing", &NfpParams::sheetSpacing)
-        .def_rw("rotationLimit", &NfpParams::rotationLimit)
         .def_rw("useHoles", &NfpParams::useHoles)
-        .def_rw("exploreConcave", &NfpParams::exploreConcave)
-        .def_rw("clipByHull", &NfpParams::clipByHull)
-        .def_rw("clipByRects", &NfpParams::clipByRects)
-        .def_rw("simplify", &NfpParams::simplify)
         .def_rw("mode", &NfpParams::mode)
         .def_rw("generations", &NfpParams::generations)
         .def_rw("numSeeds", &NfpParams::numSeeds)
@@ -55,81 +119,33 @@ NB_MODULE(_nfp_nest, m)
         .def_rw("edgeSamples", &NfpParams::edgeSamples)
         .def_rw("compactionPasses", &NfpParams::compactionPasses)
         .def_rw("tryAllRotations", &NfpParams::tryAllRotations)
-        .def_rw("exactNfp", &NfpParams::exactNfp);
+        .def_rw("exactNfp", &NfpParams::exactNfp)
+        .def_rw("stagnationGens", &NfpParams::stagnationGens)
+        .def_rw("exactVoids", &NfpParams::exactVoids)
+        .def_rw("smartRotations", &NfpParams::smartRotations)
+        .def_rw("rotationTiltDeg", &NfpParams::rotationTiltDeg);
 
-    // nest(...) -> (placed, tx, ty, angle, sheet_id, part_index, n_sheets, fitness)
-    // angle is in DEGREES. Output arrays have length sum(part_quantities).
-    m.def(
-        "nest",
-        [](const std::vector<int> &part_vertex_counts,
-           const std::vector<double> &part_xy,
-           const std::vector<int> &part_quantities,
-           const std::vector<int> &part_hole_counts,
-           const std::vector<int> &part_hole_vertex_counts,
-           const std::vector<double> &part_hole_xy,
-           const std::vector<int> &sheet_vertex_counts,
-           const std::vector<double> &sheet_xy,
-           const std::vector<int> &sheet_hole_counts,
-           const std::vector<int> &sheet_hole_vertex_counts,
-           const std::vector<double> &sheet_hole_xy,
-           const NfpParams &params,
-           const std::vector<int> &part_rotations)
-        {
-            int part_count = static_cast<int>(part_vertex_counts.size());
-            int sheet_count = static_cast<int>(sheet_vertex_counts.size());
-            int instance_count = std::accumulate(part_quantities.begin(), part_quantities.end(), 0);
+    nb::class_<NfpOptions>(m, "NfpOptions")
+        .def(nb::init<>())
+        .def_rw("inputOrder", &NfpOptions::inputOrder)
+        .def_rw("simplifiedSearch", &NfpOptions::simplifiedSearch)
+        .def_rw("extendedSearch", &NfpOptions::extendedSearch);
 
-            std::vector<double> tx(instance_count, 0.0), ty(instance_count, 0.0), angle(instance_count, 0.0);
-            std::vector<int> sheet_id(instance_count, -1), part_index(instance_count, -1);
-            int n_sheets = 0;
-            double fitness = 0.0;
-            NfpParams p = params;
+    // layout() returns (part, sheet, angle, tx, ty, mirrored, n_sheets), one entry per copy; run() that and the fitness.
+    nb::class_<NfpJob>(m, "Job")
+        .def(nb::init<const std::vector<int> &, const std::vector<double> &, const std::vector<int> &, const std::vector<int> &,
+                      const std::vector<int> &, const std::vector<int> &, const std::vector<double> &,
+                      const std::vector<int> &, const std::vector<double> &, const std::vector<int> &,
+                      const std::vector<int> &, const std::vector<double> &, double, double>(),
+             "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
+             "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a,
+             "spacing"_a, "sheet_spacing"_a)
+        .def("run", &NfpJob::run, "params"_a, "options"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("layout", &NfpJob::layout, "Best layout of the running solve.");
 
-            int placed = nfp_nest(
-                part_count, ip(part_vertex_counts), dp(part_xy), ip(part_quantities),
-                ip(part_rotations),
-                ip(part_hole_counts), ip(part_hole_vertex_counts), dp(part_hole_xy),
-                sheet_count, ip(sheet_vertex_counts), dp(sheet_xy),
-                ip(sheet_hole_counts), ip(sheet_hole_vertex_counts), dp(sheet_hole_xy),
-                &p,
-                tx.data(), ty.data(), angle.data(), sheet_id.data(), part_index.data(),
-                &n_sheets, &fitness);
-
-            return std::make_tuple(placed, std::move(tx), std::move(ty), std::move(angle),
-                                   std::move(sheet_id), std::move(part_index), n_sheets, fitness);
-        },
-        "part_vertex_counts"_a, "part_xy"_a, "part_quantities"_a,
-        "part_hole_counts"_a, "part_hole_vertex_counts"_a, "part_hole_xy"_a,
-        "sheet_vertex_counts"_a, "sheet_xy"_a,
-        "sheet_hole_counts"_a, "sheet_hole_vertex_counts"_a, "sheet_hole_xy"_a,
-        "params"_a,
-        "part_rotations"_a = std::vector<int>(),
-        "Nest part instances onto sheets. Returns "
-        "(placed, tx, ty, angle, sheet_id, part_index, n_sheets, fitness). "
-        "part_rotations is an optional per-part rotation override (one int per part: "
-        "0 = use params.rotations; N = only N orientations; 1 = fixed); empty = global.",
-        nb::call_guard<nb::gil_scoped_release>());
-
-    m.def("progress", &nfp_progress, "GA generation reached so far.");
+    m.def("progress", &nfp_progress, "Generation reached so far.");
     m.def("fitness", &nfp_fitness, "Best fitness so far.");
     m.def("cancel", &nfp_cancel, "Ask the running solve to stop.");
-    m.def("cancel_reset", &nfp_cancel_reset, "Clear the cancel flag.");
-
-    // poll_layout(instance_count) -> (placed, tx, ty, angle, sheet_id, part_index, n_sheets)
-    m.def(
-        "poll_layout",
-        [](int instance_count)
-        {
-            std::vector<double> tx(instance_count, 0.0), ty(instance_count, 0.0), angle(instance_count, 0.0);
-            std::vector<int> sheet_id(instance_count, -1), part_index(instance_count, -1);
-            int n_sheets = 0;
-            int placed = nfp_poll_layout(instance_count, tx.data(), ty.data(), angle.data(),
-                                         sheet_id.data(), part_index.data(), &n_sheets);
-            return std::make_tuple(placed, std::move(tx), std::move(ty), std::move(angle),
-                                   std::move(sheet_id), std::move(part_index), n_sheets);
-        },
-        "instance_count"_a,
-        "Snapshot the current best layout mid-solve.");
 
     // pack(...) -> (tx, ty), one entry per part instance
     m.def(
@@ -141,8 +157,8 @@ NB_MODULE(_nfp_nest, m)
             for (int q : part_quantities) n += static_cast<size_t>(std::max(1, q));
             std::vector<double> tx(n), ty(n), angle(n);
             std::vector<int> sheet_id(n);
-            if (n > 0 && nfp_pack(static_cast<int>(part_vertex_counts.size()), ip(part_vertex_counts), dp(part_xy),
-                                  ip(part_quantities), columns, gap_x, gap_y, max_width,
+            if (n > 0 && nfp_pack(static_cast<int>(part_vertex_counts.size()), ptr(part_vertex_counts), ptr(part_xy),
+                                  ptr(part_quantities), columns, gap_x, gap_y, max_width,
                                   tx.data(), ty.data(), angle.data(), sheet_id.data()) < 0)
                 throw std::invalid_argument("pack: unusable input");
             return std::make_pair(std::move(tx), std::move(ty));

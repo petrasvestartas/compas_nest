@@ -1,42 +1,40 @@
-"""Text to single-stroke polylines, using the OpenNest engraving fonts.
+"""Text as single-stroke polylines, in the engraving fonts of OpenNest."""
 
-The font and the layout are in the engine library: strokes are straight segments, arcs included, scaled by
-``height`` and laid out left to right. Handy for sheet-number labels on a nested layout.
-"""
+from __future__ import annotations
 
+from compas.geometry import Frame
 from compas.geometry import Polyline
+from compas.geometry import Transformation
 
 from compas_nest import _nfp_nest  # type: ignore
 
-H_SPACING = 0.1  # gap between glyphs, in em (matches OpenNest)
+H_SPACING = 0.1  # gap between letters as a fraction of the height, as in OpenNest
 
 
-def text_to_polylines(text, height=1.0, font="regular", frame=None, spacing=H_SPACING):
-    """Render ``text`` to a list of single-stroke :class:`compas.geometry.Polyline`.
+def text_to_polylines(text: str, height: float = 1.0, font: str = "regular", frame: Frame | None = None, spacing: float = H_SPACING) -> list[Polyline]:
+    """Turn text into single-stroke polylines, for example for part numbers.
 
-    The text is laid out on the XY plane with the first line's baseline-left at the origin, then
-    oriented/placed onto ``frame`` — so you can drop a label anywhere (e.g. on a nested sheet) with
-    any orientation. ``frame`` axes also scale: use a frame with unit axes to keep ``height`` as the
-    cap height.
+    Arcs are divided into straight segments.
 
     Parameters
     ----------
-    text : str
-        The string (supports multiple lines separated by newlines).
-    height : float, optional
-        Cap height (em) the glyphs are scaled to.
-    font : str, optional
-        Packaged font name: ``"regular"`` or ``"bold"``.
-    frame : :class:`compas.geometry.Frame`, optional
-        Where to place/orient the text. Its origin is the text origin, its x-axis the reading
-        direction and y-axis "up". Defaults to the world XY frame.
-    spacing : float, optional
-        Extra gap between glyphs, in em. Not negative.
+    text
+        The text. It may have several lines. Characters that the font does not have are drawn as a box.
+    height
+        Height of capital letters.
+    font
+        "regular" or "bold".
+    frame
+        Position and direction of the text: the origin is the lower left corner of the first line, the x-axis is the
+        reading direction. None = the world XY frame.
+    spacing
+        Gap between letters as a fraction of the height.
 
     Returns
     -------
-    list[:class:`compas.geometry.Polyline`]
+    list[Polyline]
         One polyline per stroke.
+
     """
     if font not in ("regular", "bold"):
         raise ValueError("font must be 'regular' or 'bold', not {!r}".format(font))
@@ -48,10 +46,7 @@ def text_to_polylines(text, height=1.0, font="regular", frame=None, spacing=H_SP
     for n in counts:
         out.append(Polyline([[xy[2 * i], xy[2 * i + 1], 0.0] for i in range(start, start + n)]))
         start += n
-
     if frame is not None:
-        from compas.geometry import Transformation
-
         matrix = Transformation.from_frame(frame)
         out = [pl.transformed(matrix) for pl in out]
     return out

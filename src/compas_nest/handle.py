@@ -1,0 +1,135 @@
+"""What the three solvers share: a solve running on a background thread."""
+
+from __future__ import annotations
+
+import sys
+import threading
+import time
+from collections.abc import Callable
+from types import ModuleType
+from typing import Any
+
+from .datastructures import nest_geo
+from .datastructures import nest_sheets
+from .result import nest_result
+
+
+class solve_handle:
+    """A solve running on a background thread.
+
+    You get one from the `start` method of a solver. An engine runs one solve at a time: starting a second one
+    before the first has ended raises a `RuntimeError`.
+
+    """
+
+    _engine: ModuleType
+    _busy: threading.Lock
+
+    def __init__(self, geo: nest_geo, sheets: nest_sheets, run: Callable[[], dict[str, Any]]) -> None:
+        self.geo = geo
+        self.sheet_origins = sheets.origins()
+        self._output: dict[str, Any] = {}
+        self._error: BaseException | None = None
+        self._cancelled = False
+        if not self._busy.acquire(blocking=False):
+            raise RuntimeError("This engine is still busy with another solve. Call wait() on it first.")
+
+        def work() -> None:
+            try:
+                self._output = run()
+            except BaseException as error:  # handed over to the thread that calls wait()
+                self._error = error
+            finally:
+                self._busy.release()
+
+        self._thread = threading.Thread(target=work, daemon=True)
+        self._thread.start()
+
+    def is_running(self) -> bool:
+        """Whether the solve is still running.
+
+        Returns
+        -------
+        bool
+
+        """
+        running = self._thread.is_alive()
+        if running and self._cancelled:
+            self._engine.cancel()  # engines clear the request when they start, so repeat it
+        return running
+
+    def cancel(self) -> None:
+        """Ask the solve to stop soon. `wait` then returns the best layout found so far."""
+        self._cancelled = True
+        self.is_running()
+
+    def wait(self) -> nest_result:
+        """Block until the solve has ended.
+
+        Returns
+        -------
+        nest_result
+
+        Raises
+        ------
+        ValueError
+            If the engine cannot use the parts, sheets or settings.
+
+        """
+        while self.is_running():
+            self._thread.join(0.05)
+        if self._error is not None:
+            raise self._error
+        return nest_result._from_engine(geo=self.geo, sheet_origins=self.sheet_origins, **self._output)
+
+
+class live_handle(solve_handle):
+    """A running solve that can show its best layout so far."""
+
+    _job: Any
+
+    def progress(self) -> int:
+        """Rounds (collision engine) or generations (NFP engine) completed so far.
+
+        Returns
+        -------
+        int
+
+        """
+        return self._engine.progress()
+
+    def snapshot(self) -> nest_result:
+        """The best layout so far, or the final one once the solve has ended.
+
+        Returns
+        -------
+        nest_result
+
+        """
+        if not self.is_running():
+            return self.wait()
+        return nest_result._from_engine(self._job.layout(), geo=self.geo, sheet_origins=self.sheet_origins)
+
+
+def run_to_end(handle: solve_handle, name: str, status: Callable[[], str] | None) -> nest_result:
+    """Wait for a solve. Ctrl-C stops it and keeps the best layout. With `status`, print one line of progress."""
+    try:
+        while handle.is_running():
+            if status:
+                sys.stdout.write("\r[{}] {}  (Ctrl-C = stop)".format(name, status()))
+                sys.stdout.flush()
+            time.sleep(0.05)
+    except KeyboardInterrupt:
+        handle.cancel()
+    result = handle.wait()
+    if status:
+        print("\n[{}] placed {} of {} parts on {} sheet(s).".format(name, len(result.placed), len(result.placements), result.n_sheets))
+    return result
+
+
+def edge_spacing(spacing: float, sheet_spacing: float | None) -> dict[str, float]:
+    """Checked spacing and sheet spacing. Without a sheet spacing, the edge gets the same distance as the parts."""
+    edge = spacing if sheet_spacing is None else sheet_spacing
+    if not (spacing >= 0 and edge >= 0):
+        raise ValueError("spacing and sheet_spacing must not be negative")
+    return {"spacing": float(spacing), "sheet_spacing": float(edge)}

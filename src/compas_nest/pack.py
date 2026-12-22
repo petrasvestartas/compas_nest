@@ -1,42 +1,38 @@
-"""Pack elements into a simple grid (array) layout — a deterministic alternative to nesting.
+"""Lay parts out in rows, without nesting."""
 
-Mirrors the OpenNest grasshopper "pack / array" behaviour: each part instance is dropped into a grid
-cell sized by its bounding box, wrapping into rows, with gaps. The result is a
-:class:`compas_nest.nest_result`, so it plugs into the same viewer / ``placed_polylines`` /
-``to_json`` / ``to_obj`` as a real nest.
-"""
+from __future__ import annotations
 
 from compas_nest import _nfp_nest  # type: ignore
 
+from .datastructures import nest_geo
 from .result import nest_result
+from .types import Placement
 
 
-def pack(geo, columns=10, gap_x=10.0, gap_y=10.0, max_width=None):
-    """Lay parts out in a simple row-major grid (no nesting).
+def pack(geo: nest_geo, columns: int = 10, gap_x: float = 10.0, gap_y: float = 10.0, max_width: float | None = None) -> nest_result:
+    """Lay parts out in rows from left to right, without nesting and without turning them.
 
-    Each part instance (``copies`` expanded) is placed left to right; the x-advance uses each part's
-    own width and the row height is the tallest part in that row. Two wrapping modes:
-
-    * **array** (default) — start a new row every ``columns`` items.
-    * **distance** — pass ``max_width`` and a row wraps once the next part would exceed that width
-      (``columns`` is ignored). A part wider than ``max_width`` still gets its own row.
+    Every part takes the space of its bounding box. A row is as high as its highest part.
 
     Parameters
     ----------
-    geo : :class:`compas_nest.nest_geo`
-        The parts to arrange (holes and attributes are carried along).
-    columns : int, optional
-        Number of cells per row before wrapping (array mode).
-    gap_x, gap_y : float, optional
-        Gaps between cells horizontally and vertically.
-    max_width : float, optional
-        If set, wrap by row width instead of by ``columns`` (distance mode).
+    geo
+        The parts.
+    columns
+        Number of parts per row.
+    gap_x
+        Distance between parts in a row.
+    gap_y
+        Distance between rows.
+    max_width
+        Start a new row when the next part would go beyond this width, in place of `columns`. A part wider than this
+        gets its own row.
 
     Returns
     -------
-    :class:`compas_nest.nest_result`
-        All instances placed on a single sheet with rotation 0; use ``placed_polylines()`` /
-        ``to_json()`` / ``to_obj()`` as usual.
+    nest_result
+        All copies on one sheet, with angle 0.
+
     """
     counts, xy, copies = [], [], []
     for part in geo.parts:
@@ -50,5 +46,5 @@ def pack(geo, columns=10, gap_x=10.0, gap_y=10.0, max_width=None):
     tx, ty = _nfp_nest.pack(counts, xy, copies, max(1, int(columns)), float(gap_x), float(gap_y), width)
 
     indices = [i for i, n in enumerate(copies) for _ in range(n)]
-    placements = [{"part_index": i, "sheet_id": 0, "angle": 0.0, "tx": x, "ty": y} for i, x, y in zip(indices, tx, ty)]
+    placements: list[Placement] = [{"part_index": i, "sheet_id": 0, "angle": 0.0, "tx": x, "ty": y} for i, x, y in zip(indices, tx, ty)]
     return nest_result(placements, geo, [(0.0, 0.0)], 1 if placements else 0)

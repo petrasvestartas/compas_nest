@@ -22,11 +22,13 @@ endif()
 # OpenNest C++ engine sources — the SAME source tree as the OpenNest repo, vendored as a git submodule
 # (external/nest -> github.com/petrasvestartas/OpenNest). The engines live under src/ there, so compas_nest
 # always builds the exact engine OpenNest ships; updating = bumping the submodule. No CGAL/Boost/Eigen
-# download — both engines are self-contained.
+# download — the engines are self-contained.
 # ---------------------------------------------------------------------------
 set(NEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/nest")
 set(PHYSICS_DIR "${NEST_DIR}/src/nest_physics_cpp")
 set(NFP_DIR "${NEST_DIR}/src/opennest_cpp")
+set(CONSTRUCTIVE_DIR "${NEST_DIR}/src/nest_constructive_cpp")
+set(CORE_DIR "${NEST_DIR}/src/opennest_core")
 
 if(NOT EXISTS "${PHYSICS_DIR}/nest_physics_capi.cpp")
     message(FATAL_ERROR
@@ -48,62 +50,62 @@ find_package(Python 3.9
 
 find_package(nanobind CONFIG REQUIRED)
 
-# ===========================================================================
-# Module 1: _nest_physics  (collision / overlap-relaxation engine)
-#   Header-only solver; the C-API translation unit pulls it all in.
-# ===========================================================================
-nanobind_add_module(_nest_physics STABLE_ABI NB_STATIC
-    src/_nest_physics.cpp
-    "${PHYSICS_DIR}/nest_physics_capi.cpp")
-target_include_directories(_nest_physics PRIVATE "${PHYSICS_DIR}")
-if(NOT MSVC)
-    target_compile_options(_nest_physics PRIVATE -O3)
+# ---------------------------------------------------------------------------
+# Shared by all modules: Clipper2 and the OpenNest geometry helpers
+# ---------------------------------------------------------------------------
+add_library(nest_geometry STATIC
+    "${NFP_DIR}/src/clipper2/clipper.engine.cpp"
+    "${NFP_DIR}/src/clipper2/clipper.offset.cpp"
+    "${NFP_DIR}/src/clipper2/clipper.rectclip.cpp"
+    "${CORE_DIR}/ring_math.cpp"
+    "${CORE_DIR}/sheet_layout.cpp")
+set_target_properties(nest_geometry PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
+target_include_directories(nest_geometry PUBLIC "${NFP_DIR}/src" "${CORE_DIR}")
+if(MSVC)
+    target_compile_definitions(nest_geometry PUBLIC _USE_MATH_DEFINES)
+    target_compile_options(nest_geometry PUBLIC /wd4244 /wd4267 /wd4305)
+else()
+    target_compile_options(nest_geometry PRIVATE -O3)
 endif()
-install(TARGETS _nest_physics LIBRARY DESTINATION compas_nest)
 
-# ===========================================================================
-# Module 2: _nfp_nest  (NFP + genetic-algorithm engine)
-#   Needs the vendored Clipper2 + nest_lib sources + the minimal Boost subset.
-# ===========================================================================
-set(NFP_SOURCES
-    src/_nfp_nest.cpp
+# nest_module(<name> <engine source>...): binding src/<name>.cpp plus the engine it wraps
+find_package(Threads REQUIRED)
+function(nest_module name)
+    nanobind_add_module(${name} STABLE_ABI NB_STATIC src/${name}.cpp ${ARGN})
+    target_link_libraries(${name} PRIVATE nest_geometry Threads::Threads)
+    if(NOT MSVC)
+        target_compile_options(${name} PRIVATE -O3)
+        # Warnings for our own code only, the engines have their own build
+        set_source_files_properties(src/${name}.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra")
+    endif()
+    install(TARGETS ${name} LIBRARY DESTINATION compas_nest)
+endfunction()
+
+# Collision engine: header-only solver, pulled in by its C API
+nest_module(_nest_physics "${PHYSICS_DIR}/nest_physics_capi.cpp")
+target_include_directories(_nest_physics PRIVATE "${PHYSICS_DIR}")
+
+# NFP engine with genetic algorithm
+nest_module(_nfp_nest
     "${NFP_DIR}/src/capi/nfp_nest_capi.cpp"
     "${NFP_DIR}/src/GeometryUtil.cpp"
     "${NFP_DIR}/src/MinkowskiConvolution.cpp"
     "${NFP_DIR}/src/NfpWorker.cpp"
     "${NFP_DIR}/src/GeneticAlgorithm.cpp"
     "${NFP_DIR}/src/NestingEngine.cpp"
-    "${NFP_DIR}/src/NestingContext.cpp"
-    "${NFP_DIR}/src/clipper2/clipper.engine.cpp"
-    "${NFP_DIR}/src/clipper2/clipper.offset.cpp"
-    "${NFP_DIR}/src/clipper2/clipper.rectclip.cpp")
+    "${NFP_DIR}/src/NestingContext.cpp")
+target_include_directories(_nfp_nest PRIVATE "${NFP_DIR}/third_party/boost_min")
 
-nanobind_add_module(_nfp_nest STABLE_ABI NB_STATIC ${NFP_SOURCES})
-target_include_directories(_nfp_nest PRIVATE
-    "${NFP_DIR}/src"
-    "${NFP_DIR}/third_party/boost_min")
+# Part-by-part engine
+nest_module(_constructive
+    "${CONSTRUCTIVE_DIR}/capi.cpp"
+    "${CONSTRUCTIVE_DIR}/engine.cpp"
+    "${CONSTRUCTIVE_DIR}/geometry.cpp")
+target_include_directories(_constructive PRIVATE "${CONSTRUCTIVE_DIR}/include" "${NFP_DIR}/third_party/boost_min")
+target_compile_definitions(_constructive PRIVATE NC_BUILD)
 if(MSVC)
-    target_compile_definitions(_nfp_nest PRIVATE _USE_MATH_DEFINES)
-    target_compile_options(_nfp_nest PRIVATE /wd4244 /wd4267 /wd4305)
-else()
-    target_compile_options(_nfp_nest PRIVATE -O3 -Wno-unused-parameter)
+    target_compile_options(_constructive PRIVATE /permissive- /bigobj)
 endif()
-install(TARGETS _nfp_nest LIBRARY DESTINATION compas_nest)
 
-# ===========================================================================
-# Module 3: _clipper  (Clipper2 polygon offsetting for clearance)
-#   Reuses the Clipper2 sources vendored with the NFP engine.
-# ===========================================================================
-nanobind_add_module(_clipper STABLE_ABI NB_STATIC
-    src/_clipper.cpp
-    "${NFP_DIR}/src/clipper2/clipper.engine.cpp"
-    "${NFP_DIR}/src/clipper2/clipper.offset.cpp"
-    "${NFP_DIR}/src/clipper2/clipper.rectclip.cpp")
-target_include_directories(_clipper PRIVATE "${NFP_DIR}/src")
-if(MSVC)
-    target_compile_definitions(_clipper PRIVATE _USE_MATH_DEFINES)
-    target_compile_options(_clipper PRIVATE /wd4244 /wd4267 /wd4305)
-else()
-    target_compile_options(_clipper PRIVATE -O3 -Wno-unused-parameter)
-endif()
-install(TARGETS _clipper LIBRARY DESTINATION compas_nest)
+# Clipper2 offsetting of several polygons at once
+nest_module(_clipper)

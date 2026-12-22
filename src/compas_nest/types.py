@@ -1,32 +1,54 @@
-"""Type aliases used across compas_nest."""
+"""Dictionaries used for parts, sheets and placements."""
 
-from typing import TypedDict
+from __future__ import annotations
 
 from compas.geometry import Geometry
 from compas.geometry import Polyline
+from compas.geometry import Transformation
+from typing_extensions import NotRequired
+from typing_extensions import TypedDict
 
 
-class Part(TypedDict, total=False):
-    """A part to nest: an outer ring with optional holes, copies, and carried attribute geometry."""
-
-    outline: Polyline
-    holes: list[Polyline]
-    copies: int
-    attributes: list[Geometry]
-
-
-class Sheet(TypedDict, total=False):
-    """A sheet to nest into: an outer boundary with optional forbidden holes."""
+class Part(TypedDict):
+    """A part to nest. `rotations` limits its angles, see [nest_geo.add_part][compas_nest.nest_geo.add_part]."""
 
     outline: Polyline
-    holes: list[Polyline]
+    holes: NotRequired[list[Polyline]]
+    copies: NotRequired[int]
+    rotations: NotRequired[int]
+    attributes: NotRequired[list[Geometry]]
+
+
+class Sheet(TypedDict):
+    """A sheet to nest into. Parts stay out of the holes."""
+
+    outline: Polyline
+    holes: NotRequired[list[Polyline]]
 
 
 class Placement(TypedDict):
-    """A single placed instance pose (angle in radians, sheet-local translation + sheet origin applied)."""
+    """Where one copy of a part goes, see [nest_result][compas_nest.nest_result]. `mirrored` is only there when true."""
 
     part_index: int
     sheet_id: int
     angle: float
     tx: float
     ty: float
+    mirrored: NotRequired[bool]
+
+
+class PlacedPart(TypedDict):
+    """One placed copy of a part."""
+
+    part_index: int
+    transformation: Transformation
+    outline: Polyline
+    holes: list[Polyline]
+    attributes: list[Geometry]
+
+
+class PlacedSheet(TypedDict):
+    """The placed parts of one sheet."""
+
+    sheet_id: int
+    parts: list[PlacedPart]

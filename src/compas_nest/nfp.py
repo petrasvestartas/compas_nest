@@ -1,139 +1,143 @@
-"""opennest — the NFP + genetic-algorithm nesting engine (the OpenNest component)."""
+"""The NFP engine: no-fit polygons and a genetic algorithm."""
 
-import sys
+from __future__ import annotations
+
 import threading
-import time
+from typing import Any
 
 from compas_nest import _nfp_nest  # type: ignore
 
+from .datastructures import nest_geo
+from .datastructures import nest_sheets
+from .handle import edge_spacing
+from .handle import live_handle
+from .handle import run_to_end
 from .result import nest_result
 
 
-class nfp_solve:
-    """Handle to an NFP solve running on a background thread.
+class nfp_solve(live_handle):
+    """A running solve of the NFP engine, from [opennest.start][compas_nest.opennest.start]."""
 
-    Returned by :meth:`opennest.start`. Poll :meth:`snapshot` for the current best layout
-    (e.g. from a viewer animation callback), check :meth:`is_running`, and call :meth:`wait` for the
-    final result.
-    """
+    _engine = _nfp_nest
+    _busy = threading.Lock()
 
-    def __init__(self, geo, sheet_origins, n_instances, thread, box):
-        self.geo = geo
-        self.sheet_origins = sheet_origins
-        self.n_instances = n_instances
-        self._thread = thread
-        self._box = box
+    def fitness(self) -> float:
+        """Fitness of the best layout so far. Lower is better.
 
-    def progress(self):
-        """int : GA generation reached so far."""
-        return _nfp_nest.progress()
+        Returns
+        -------
+        float
 
-    def fitness(self):
-        """float : Best fitness so far."""
+        """
         return _nfp_nest.fitness()
-
-    def is_running(self):
-        """bool : Whether the solve thread is still running."""
-        return self._thread.is_alive()
-
-    def cancel(self):
-        """Ask the solve to stop and return its best layout so far."""
-        _nfp_nest.cancel()
-
-    def _build(self, tx, ty, angle, sheet_id, part_index, n_sheets, fitness=None):
-        raw = [
-            (part_index[i], sheet_id[i], angle[i], tx[i], ty[i])
-            for i in range(self.n_instances)
-        ]
-        return nest_result._from_engine(raw, self.geo, self.sheet_origins, n_sheets, fitness=fitness, degrees=True)
-
-    def snapshot(self):
-        """Build a :class:`compas_nest.nest_result` from the current mid-solve layout."""
-        _placed, tx, ty, angle, sheet_id, part_index, n_sheets = _nfp_nest.poll_layout(self.n_instances)
-        return self._build(tx, ty, angle, sheet_id, part_index, n_sheets)
-
-    def wait(self):
-        """Block until the solve finishes and return the final :class:`compas_nest.nest_result`."""
-        self._thread.join()
-        _placed, tx, ty, angle, sheet_id, part_index, n_sheets, fitness = self._box["ret"]
-        return self._build(tx, ty, angle, sheet_id, part_index, n_sheets, fitness)
 
 
 class opennest:
-    """Nest polylines (with holes) into sheets (with holes) using the NFP + genetic-algorithm engine.
+    """Nest parts into sheets with the NFP engine.
 
-    Replicates the OpenNest grasshopper component, including carrying ``attributes``
-    geometry through placement. The solve runs on a background thread while the calling thread prints
-    live progress (GA generation + fitness); ``Ctrl-C`` cancels and returns the best layout so far.
+    The engine computes for each pair of parts where they touch, places the parts one after another at such
+    positions, and improves order and rotations with a genetic algorithm. Placed parts do not overlap. If all parts
+    and sheets are upright rectangles, a rectangle packer is used in its place. The Grasshopper component of the same
+    engine is OpenNest2.
 
     Parameters
     ----------
-    generations : int, optional
-        GA generations to evolve (the component "Iterations").
-    rotations : int, optional
-        Discrete rotation count (360 / n orientations).
-    placement_type : int, optional
-        0 = box, 1 = gravity, 2 = squeeze.
-    spacing : float, optional
-        Gap between parts.
-    seed : int, optional
-        RNG seed (-1 = time-based, non-deterministic).
-    mutation_rate : int, optional
-        GA mutation rate (applied as 0.01 * rate).
-    population_size : int, optional
-        GA population size.
-    use_holes : bool, optional
-        Allow nesting into holes.
-    try_all_rotations : bool, optional
-        Evaluate every rotation per placement (slower, tighter). Defaults to ``False``.
+    generations
+        Generations of the genetic algorithm.
+    rotations
+        Number of angles tried per part, in steps of 360 / `rotations` degrees. 1 = parts stay as drawn. To limit a
+        single part, use `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part].
+    placement_type
+        How parts are pulled together. 0 = smallest bounding rectangle, 1 = compact towards one side (gravity), 2 = smallest
+        convex hull (squeeze), 3 = bottom left: as far left as possible, then as low as possible.
+    spacing
+        Smallest distance between two parts.
+    seed
+        Random seed. -1 = a different one each time.
+    mutation_rate
+        Mutation rate of the genetic algorithm in percent.
+    population_size
+        Layouts evaluated per generation.
+    use_holes
+        Allow small parts inside the holes of larger ones.
+    try_all_rotations
+        Try several angles at every placement. Slower, usually tighter.
+    exact_nfp
+        Use the outlines as drawn. False = simplified, slightly larger outlines: faster, with small gaps.
+    mode
+        0 = one thread, as in the first version. 1 = default. 2 = several independent runs with different seeds.
+    num_seeds
+        Number of runs for `mode=2`.
+    use_parallel
+        Use several threads.
+    curve_tolerance
+        Tolerance for the simplified outlines of `exact_nfp=False`. With exact outlines, only points closer than 1 %
+        of it to a straight line are dropped.
+    clipper_scale
+        The engine computes in whole numbers of 1 / `clipper_scale` units.
+    sheet_spacing
+        Smallest distance from parts to the edge and the holes of a sheet. None = the same as `spacing`.
+    rotation_limit
+        Has no effect. Kept so that older calls still work.
+    time_budget_secs
+        Time limit in seconds, in place of `generations`. 0 = no limit.
+    max_sheets
+        Use at most this many sheets. 0 = all sheets.
+    verbose
+        Print the progress.
+    input_order
+        Place parts in the order you added them, all copies of one part together. Only rotation and position are
+        optimised. A later part may still fill a gap on an earlier sheet, so sheets do not strictly follow the
+        order. A part that fits nowhere is left out and the next one is tried. Usually packs less tightly. False =
+        the engine chooses the order.
+    stagnation
+        Stop when all parts are placed and this many generations brought no improvement. 0 = never.
+    smart_rotations
+        Also try the angles that line up a part's longest edge and its smallest bounding rectangle. Not used with
+        `rotations=1` and for parts with their own limit.
+    rotation_tilt
+        With `smart_rotations`, also try those angles plus and minus this many degrees.
+    exact_voids
+        Follow the exact shape of concave holes in sheets and parts, not their convex hull. Slightly slower.
+    simplified_search
+        Search on simpler outlines that enclose the parts, then place the best order once more with the outlines as
+        drawn. Faster for parts with many points.
+    extended_search
+        Wider genetic search: each part also carries its own placement rule, and whole parts are moved in the order.
 
-        .. warning::
-            The upstream NFP engine's ``tryAllRotations`` path can **crash (segfault)** on some
-            mixes of part shapes (e.g. a triangle together with a holed rectangle). Leave this
-            ``False`` unless you know your geometry is safe.
-    exact_nfp : bool, optional
-        Full-resolution exact NFP (no gap, slower).
-    mode : int, optional
-        0 = faithful (single-thread parity), 1 = default, 2 = turbo (multi-seed).
-    num_seeds : int, optional
-        Turbo: parallel independent seeds.
-    use_parallel : bool, optional
-        Parallel NFP / population evaluation.
-    curve_tolerance : float, optional
-        Simplification tolerance.
-    clipper_scale : float, optional
-        Clipper integer scale.
-    time_budget_secs : float, optional
-        If > 0, run until elapsed (overrides ``generations``).
-    max_sheets : int, optional
-        0 = use all provided sheets.
-    verbose : bool, optional
-        Print progress to the terminal.
     """
 
     def __init__(
         self,
-        generations=10,
-        rotations=8,
-        placement_type=1,
-        spacing=0.0,
-        seed=30,
-        mutation_rate=10,
-        population_size=10,
-        use_holes=True,
-        try_all_rotations=False,
-        exact_nfp=False,
-        mode=1,
-        num_seeds=4,
-        use_parallel=True,
-        curve_tolerance=0.3,
-        clipper_scale=1e7,
-        sheet_spacing=0.0,
-        rotation_limit=360.0,
-        time_budget_secs=0.0,
-        max_sheets=0,
-        verbose=True,
-    ):
+        generations: int = 10,
+        rotations: int = 8,
+        placement_type: int = 1,
+        spacing: float = 0.0,
+        seed: int = 30,
+        mutation_rate: int = 10,
+        population_size: int = 10,
+        use_holes: bool = True,
+        try_all_rotations: bool = True,
+        exact_nfp: bool = True,
+        mode: int = 1,
+        num_seeds: int = 4,
+        use_parallel: bool = True,
+        curve_tolerance: float = 0.3,
+        clipper_scale: float = 1e5,
+        sheet_spacing: float | None = None,
+        rotation_limit: float = 360.0,
+        time_budget_secs: float = 0.0,
+        max_sheets: int = 0,
+        verbose: bool = True,
+        *,
+        input_order: bool = False,
+        stagnation: int = 30,
+        smart_rotations: bool = True,
+        rotation_tilt: float = 0.0,
+        exact_voids: bool = False,
+        simplified_search: bool = False,
+        extended_search: bool = False,
+    ) -> None:
         self.generations = generations
         self.rotations = rotations
         self.placement_type = placement_type
@@ -154,8 +158,17 @@ class opennest:
         self.time_budget_secs = time_budget_secs
         self.max_sheets = max_sheets
         self.verbose = verbose
+        self.input_order = input_order
+        self.stagnation = stagnation
+        self.smart_rotations = smart_rotations
+        self.rotation_tilt = rotation_tilt
+        self.exact_voids = exact_voids
+        self.simplified_search = simplified_search
+        self.extended_search = extended_search
 
-    def _params(self):
+    def _params(self) -> Any:
+        if self.placement_type not in (0, 1, 2, 3):
+            raise ValueError("placement_type must be 0, 1, 2 or 3, not {!r}".format(self.placement_type))
         p = _nfp_nest.NfpParams()
         p.placementType = int(self.placement_type)
         p.rotations = max(1, int(self.rotations))
@@ -164,91 +177,71 @@ class opennest:
         p.seed = int(self.seed)
         p.curveTolerance = float(self.curve_tolerance)
         p.clipperScale = float(self.clipper_scale)
-        p.spacing = float(self.spacing)
-        p.sheetSpacing = float(self.sheet_spacing)
-        p.rotationLimit = float(self.rotation_limit)
-        p.useHoles = 1 if self.use_holes else 0
-        p.exploreConcave = 0
-        p.clipByHull = 0
-        p.clipByRects = 0
-        p.simplify = 0
+        p.useHoles = int(bool(self.use_holes))
         p.mode = int(self.mode)
-        p.generations = int(self.generations)
+        p.generations = max(1, int(self.generations))
         p.numSeeds = int(self.num_seeds)
-        p.useParallel = 1 if self.use_parallel else 0
-        p.timeBudgetSecs = float(self.time_budget_secs)
-        p.maxSheets = int(self.max_sheets)
-        p.edgeSamples = 0
+        p.useParallel = int(bool(self.use_parallel))
+        p.timeBudgetSecs = max(0.0, float(self.time_budget_secs))
+        p.maxSheets = max(0, int(self.max_sheets))
+        p.edgeSamples = -1  # the engine's own setting
         p.compactionPasses = 0
-        p.tryAllRotations = 1 if self.try_all_rotations else 0
-        p.exactNfp = 1 if self.exact_nfp else 0
+        p.tryAllRotations = int(bool(self.try_all_rotations))
+        p.exactNfp = int(bool(self.exact_nfp))
+        p.stagnationGens = int(self.stagnation) if self.stagnation > 0 else -1
+        p.exactVoids = int(bool(self.exact_voids))
+        p.smartRotations = int(bool(self.smart_rotations) and p.rotations > 1)
+        p.rotationTiltDeg = float(self.rotation_tilt)
         return p
 
-    def start(self, geo, sheets):
-        """Launch the solve on a background thread and return immediately.
+    def _options(self) -> Any:
+        o = _nfp_nest.NfpOptions()
+        o.inputOrder = int(bool(self.input_order))
+        o.simplifiedSearch = int(bool(self.simplified_search))
+        o.extendedSearch = int(bool(self.extended_search))
+        return o
 
-        Use this for live/animated UIs: poll :meth:`nfp_solve.snapshot` while
-        :meth:`nfp_solve.is_running` is true, then call :meth:`nfp_solve.wait`.
+    def start(self, geo: nest_geo, sheets: nest_sheets) -> nfp_solve:
+        """Start the solve on a background thread and return at once.
 
         Parameters
         ----------
-        geo : :class:`compas_nest.nest_geo`
-            Parts to nest (``copies`` handled natively as quantities; instance order is
-            part0 x q0, part1 x q1, ...).
-        sheets : :class:`compas_nest.nest_sheets`
+        geo
+            Parts to nest.
+        sheets
             Sheets to nest into.
 
         Returns
         -------
-        :class:`nfp_solve`
+        nfp_solve
+
         """
-        parts = geo._flatten_parts(expand_copies=False)
-        sh = sheets.to_arrays()
-        params = self._params()
-        n_instances = sum(parts["quantities"])
+        job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing))
+        params, options = self._params(), self._options()
 
-        box = {}
+        def run() -> dict[str, Any]:
+            layout, fitness = job.run(params, options)
+            return {"layout": layout, "fitness": fitness}
 
-        def work():
-            box["ret"] = _nfp_nest.nest(
-                parts["vertex_counts"], parts["xy"], parts["quantities"],
-                parts["hole_counts"], parts["hole_vertex_counts"], parts["hole_xy"],
-                sh["vertex_counts"], sh["xy"],
-                sh["hole_counts"], sh["hole_vertex_counts"], sh["hole_xy"],
-                params,
-                parts["rotations"],   # per-part rotation overrides (0 = global)
-            )
+        handle = nfp_solve(geo, sheets, run)
+        handle._job = job
+        return handle
 
-        _nfp_nest.cancel_reset()
-        thread = threading.Thread(target=work, daemon=True)
-        thread.start()
-        return nfp_solve(geo, sh["origins"], n_instances, thread, box)
-
-    def solve(self, geo, sheets):
-        """Run the nest, blocking until done (prints progress when ``verbose``).
+    def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:
+        """Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.
 
         Parameters
         ----------
-        geo : :class:`compas_nest.nest_geo`
-            Parts to nest (``copies`` handled natively as quantities).
-        sheets : :class:`compas_nest.nest_sheets`
+        geo
+            Parts to nest.
+        sheets
             Sheets to nest into.
 
         Returns
         -------
-        :class:`compas_nest.nest_result`
+        nest_result
+
         """
         handle = self.start(geo, sheets)
-        try:
-            while handle.is_running():
-                if self.verbose:
-                    sys.stdout.write("\r[opennest] gen {} / {}   fit {:.3f}   (Ctrl-C = stop)".format(handle.progress(), self.generations, handle.fitness()))
-                    sys.stdout.flush()
-                time.sleep(0.1)
-        except KeyboardInterrupt:
-            handle.cancel()
-        result = handle.wait()
-        if self.verbose:
-            sys.stdout.write("\n")
-            print("[opennest] placed {}/{} instances on {} sheet(s), fitness {:.3f}.".format(len(result.placed), len(result.placements), result.n_sheets, result.fitness or 0.0))
-        return result
+        limit = "{} s".format(self.time_budget_secs) if self.time_budget_secs > 0 else self.generations
+        return run_to_end(handle, "opennest", (lambda: "generation {} of {}, fitness {:.3f}".format(handle.progress(), limit, handle.fitness())) if self.verbose else None)

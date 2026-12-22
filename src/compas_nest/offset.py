@@ -1,15 +1,10 @@
-"""Clipper2-based polygon offsetting, used to add clearance before nesting.
+"""Offset outlines of parts and sheets.
 
-Convention (orientation-normalised, so it does not depend on input winding):
-``distance > 0`` grows a ring outward, ``distance < 0`` shrinks it inward.
-
-The directional helpers add a uniform clearance ``d`` so the *real* parts end up with gaps:
-
-* :func:`offset_geo` — element outer ``+d`` (grow), element holes ``-d`` (shrink)
-* :func:`offset_sheets` — sheet outer ``-d`` (shrink), sheet holes ``+d`` (grow)
+For a distance between parts, use `spacing` and `sheet_spacing` of the solvers. These functions are for other uses,
+for example a cutting allowance.
 """
 
-from typing import Optional
+from __future__ import annotations
 
 from compas.geometry import Polyline
 
@@ -19,20 +14,21 @@ from .datastructures import nest_geo
 from .datastructures import nest_sheets
 
 
-def offset_polyline(polyline: Polyline, distance: float) -> Optional[Polyline]:
-    """Offset a single closed polyline.
+def offset_polyline(polyline: Polyline, distance: float) -> Polyline | None:
+    """Offset a closed polyline in the XY plane. Corners stay sharp.
 
     Parameters
     ----------
-    polyline : :class:`compas.geometry.Polyline`
-        Closed ring (a trailing duplicate point is tolerated).
-    distance : float
-        Positive grows the ring outward, negative shrinks it inward.
+    polyline
+        The closed polyline, in either direction.
+    distance
+        Positive makes it larger, negative smaller.
 
     Returns
     -------
-    :class:`compas.geometry.Polyline` or None
-        The offset ring (the largest one if the offset splits it), or ``None`` if it vanishes.
+    Polyline | None
+        The offset polyline, counter-clockwise. The largest one if it falls apart, None if nothing is left.
+
     """
     points = list(polyline.points)
     if len(points) >= 2 and points[0] == points[-1]:
@@ -47,54 +43,56 @@ def offset_polyline(polyline: Polyline, distance: float) -> Optional[Polyline]:
 
 
 def offset_geo(geo: nest_geo, distance: float) -> nest_geo:
-    """Return a copy of ``geo`` with each part outer grown and holes shrunk by ``distance``.
+    """Copy parts with larger outlines and smaller holes.
 
     Parameters
     ----------
-    geo : :class:`compas_nest.nest_geo`
-    distance : float
-        Clearance to add around the parts.
+    geo
+        The parts.
+    distance
+        Offset of outlines and holes. Holes that vanish are left out.
 
     Returns
     -------
-    :class:`compas_nest.nest_geo`
+    nest_geo
+
     """
     out = nest_geo(name=geo.name)
     for part in geo.parts:
-        outline = offset_polyline(part["outline"], +distance)
+        outline = offset_polyline(part["outline"], distance)
         if outline is None:
             continue
-        holes = []
-        for hole in part.get("holes", []):
-            shrunk = offset_polyline(hole, -distance)
-            if shrunk is not None:
-                holes.append(shrunk)
-        out.add_part(outline, holes=holes, copies=int(part.get("copies", 1)), attributes=list(part.get("attributes", [])))
+        holes = [offset_polyline(hole, -distance) for hole in part.get("holes", [])]
+        out.add_part(
+            outline,
+            holes=[hole for hole in holes if hole is not None],
+            copies=part.get("copies", 1),
+            attributes=part.get("attributes"),
+            rotations=part.get("rotations", 0),
+        )
     return out
 
 
 def offset_sheets(sheets: nest_sheets, distance: float) -> nest_sheets:
-    """Return a copy of ``sheets`` with each sheet outer shrunk and holes grown by ``distance``.
+    """Copy sheets with smaller outlines and larger holes.
 
     Parameters
     ----------
-    sheets : :class:`compas_nest.nest_sheets`
-    distance : float
-        Clearance to keep from sheet edges and holes.
+    sheets
+        The sheets.
+    distance
+        Offset of outlines and holes. Sheets that vanish are left out.
 
     Returns
     -------
-    :class:`compas_nest.nest_sheets`
+    nest_sheets
+
     """
     out = nest_sheets(name=sheets.name)
     for sheet in sheets.sheets:
         outline = offset_polyline(sheet["outline"], -distance)
         if outline is None:
             continue
-        holes = []
-        for hole in sheet.get("holes", []):
-            grown = offset_polyline(hole, +distance)
-            if grown is not None:
-                holes.append(grown)
-        out.add_sheet(outline, holes=holes)
+        holes = [offset_polyline(hole, distance) for hole in sheet.get("holes", [])]
+        out.add_sheet(outline, holes=[hole for hole in holes if hole is not None])
     return out
