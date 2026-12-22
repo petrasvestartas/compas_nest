@@ -1,12 +1,11 @@
 """Dictionaries used for parts, sheets and placements."""
 
-from __future__ import annotations
+from typing import NotRequired
+from typing import TypedDict
 
 from compas.geometry import Geometry
 from compas.geometry import Polyline
 from compas.geometry import Transformation
-from typing_extensions import NotRequired
-from typing_extensions import TypedDict
 
 
 class Part(TypedDict):

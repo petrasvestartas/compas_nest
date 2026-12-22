@@ -1,7 +1,5 @@
 """What the three solvers share: a solve running on a background thread."""
 
-from __future__ import annotations
-
 import sys
 import threading
 import time
@@ -127,7 +125,7 @@ def run_to_end(handle: solve_handle, name: str, status: Callable[[], str] | None
     return result
 
 
-def edge_spacing(spacing: float, sheet_spacing: float | None) -> dict[str, float]:
+def edge_spacing(spacing: float, sheet_spacing: float | None) -> dict[str, Any]:
     """Checked spacing and sheet spacing. Without a sheet spacing, the edge gets the same distance as the parts."""
     edge = spacing if sheet_spacing is None else sheet_spacing
     if not (spacing >= 0 and edge >= 0):

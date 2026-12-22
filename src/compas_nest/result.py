@@ -1,10 +1,9 @@
 """The result of a nest: where every part goes, and the placed geometry."""
 
-from __future__ import annotations
-
 import math
 import os
 from typing import Any
+from typing import Self
 
 from compas.data import Data
 from compas.data import json_dump
@@ -75,7 +74,7 @@ class nest_result(Data):
         }
 
     @classmethod
-    def __from_data__(cls, data: dict[str, Any]) -> "nest_result":
+    def __from_data__(cls, data: dict[str, Any]) -> Self:
         return cls(
             data["placements"],
             data["geo"],
@@ -215,7 +214,7 @@ class nest_result(Data):
         sheet_origins: list[tuple[float, float]],
         fitness: float | None = None,
         overlaps: int | None = None,
-    ) -> "nest_result":
+    ) -> Self:
         *columns, mirrored, n_sheets = layout
         placements: list[Placement] = []
         for i, (part, sheet, angle, tx, ty) in enumerate(zip(*columns)):

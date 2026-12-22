@@ -1,11 +1,9 @@
 """The NFP engine: no-fit polygons and a genetic algorithm."""
 
-from __future__ import annotations
-
 import threading
 from typing import Any
 
-from compas_nest import _nfp_nest  # type: ignore
+from compas_nest import _nfp_nest
 
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
@@ -45,8 +43,9 @@ class opennest:
     generations
         Generations of the genetic algorithm.
     rotations
-        Angles a part can have: steps of 360 / `rotations` degrees. 1 = parts stay as drawn. To limit a single
-        part, use `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part].
+        Number of angles per part, in steps of 360 / `rotations` degrees. With `smart_rotations`, parts can have other
+        angles as well. 1 = parts stay as drawn. To limit a single part, use `rotations` of
+        [nest_geo.add_part][compas_nest.nest_geo.add_part].
     placement_type
         How parts are pulled together. 0 = smallest bounding rectangle, 1 = compact towards one side (gravity), 2 = smallest
         convex hull (squeeze), 3 = bottom left: as far left as possible, then as low as possible.
@@ -61,7 +60,7 @@ class opennest:
     use_holes
         Allow small parts inside the holes of larger ones.
     try_all_rotations
-        Try several angles at every placement. Slower, usually tighter.
+        Try several angles, at most 8 of the steps, at every placement. Slower, usually tighter.
     exact_nfp
         Use the outlines as drawn. False = simplified, slightly larger outlines: faster, with small gaps.
     mode
@@ -93,7 +92,8 @@ class opennest:
         Stop when all parts are placed and this many generations brought no improvement. 0 = never.
     smart_rotations
         Also try the angles that line up a part's longest edge and its smallest bounding rectangle. These are not
-        steps of 360 / `rotations`. Often packs tighter, takes longer. Not used with `rotations=1` and
+        steps of 360 / `rotations`. Finds a place for long parts that only fit diagonally. Set it to False if parts
+        may only have the steps. Not used with `rotations=1` and
         for parts with their own limit.
     rotation_tilt
         With `smart_rotations`, also try those angles plus and minus this many degrees.
@@ -132,7 +132,7 @@ class opennest:
         *,
         input_order: bool = False,
         stagnation: int = 30,
-        smart_rotations: bool = False,
+        smart_rotations: bool = True,
         rotation_tilt: float = 0.0,
         exact_voids: bool = False,
         simplified_search: bool = False,

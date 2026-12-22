@@ -1,13 +1,11 @@
 """The part-by-part engine: parts are placed one after another, only at the angles you allow."""
 
-from __future__ import annotations
-
 import math
 import threading
 from collections.abc import Sequence
 from typing import Any
 
-from compas_nest import _constructive  # type: ignore
+from compas_nest import _constructive
 
 from .datastructures import nest_geo
 from .datastructures import nest_sheets

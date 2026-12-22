@@ -1,12 +1,10 @@
 """Text as single-stroke polylines, in the engraving fonts of OpenNest."""
 
-from __future__ import annotations
-
 from compas.geometry import Frame
 from compas.geometry import Polyline
 from compas.geometry import Transformation
 
-from compas_nest import _nfp_nest  # type: ignore
+from compas_nest import _nfp_nest
 
 H_SPACING = 0.1  # gap between letters as a fraction of the height, as in OpenNest
 

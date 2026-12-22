@@ -5,11 +5,35 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Which Python versions are built and how they are tested: [tool.cibuildwheel] in pyproject.toml
-  build_wheels:
-    name: Build wheels on ${{ matrix.platform }}
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # history and tags for setuptools-scm
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install --upgrade pip
+      - run: pip install . --group dev
+      - run: invoke check
+      - run: invoke typecheck
+      - run: invoke docs
+
+  wheels:
+    name: wheel ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -17,116 +41,111 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: manylinux
-          - os: macos-latest
-            platform: mac
+            arch: x86_64
+          - os: macos-15-intel
+            platform: macos-x86_64
+            arch: x86_64
+          - os: macos-15
+            platform: macos-arm64
+            arch: arm64
           - os: windows-latest
             platform: windows
+            arch: AMD64
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0          # full history + tags for setuptools-scm
+          fetch-depth: 0
           submodules: recursive
-
-      # setuptools-scm can't read git inside the manylinux container, so compute the version
-      # once on the runner and pass it to every build via SETUPTOOLS_SCM_PRETEND_VERSION.
+          persist-credentials: false
+      # git is not usable inside the manylinux container, so the version is computed here
       - name: Compute version
         shell: bash
         run: echo "SCM_VERSION=$(pipx run setuptools-scm)" >> "$GITHUB_ENV"
-
-      - name: Build wheels
-        uses: pypa/cibuildwheel@v4.4.0
+      # builds the wheel and runs the tests against it, see [tool.cibuildwheel] in pyproject.toml
+      - uses: pypa/cibuildwheel@v4.4.0
         with:
           output-dir: wheelhouse
         env:
-          # Keep MACOSX_DEPLOYMENT_TARGET here too — CIBW_ENVIRONMENT replaces (not merges) the
-          # pyproject environment, so it must carry every var the build needs.
-          CIBW_ENVIRONMENT: "SETUPTOOLS_SCM_PRETEND_VERSION=${{ env.SCM_VERSION }} MACOSX_DEPLOYMENT_TARGET=11.0"
-
+          CIBW_ARCHS: ${{ matrix.arch }}
+          # this replaces the environment of pyproject.toml, so the macOS target is repeated
+          CIBW_ENVIRONMENT: SETUPTOOLS_SCM_PRETEND_VERSION=${{ env.SCM_VERSION }}
+          CIBW_ENVIRONMENT_MACOS: SETUPTOOLS_SCM_PRETEND_VERSION=${{ env.SCM_VERSION }} MACOSX_DEPLOYMENT_TARGET=11.0
       - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.platform }}
           path: wheelhouse/*.whl
+          if-no-files-found: error
 
-  build_sdist:
-    name: Build source distribution
+  sdist:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           submodules: recursive
-
-      - name: Build SDist
-        shell: bash
-        run: SETUPTOOLS_SCM_PRETEND_VERSION="$(pipx run setuptools-scm)" pipx run build --sdist
-
+          persist-credentials: false
+      - run: pipx run build --sdist
       - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: dist/*.tar.gz
+          if-no-files-found: error
 
-  # What cibuildwheel does not test: the stable-ABI wheel on newer Python versions, the source distribution on
-  # its own, and the metadata.
-  check:
-    name: Check on Python ${{ matrix.python }}
-    needs: [build_wheels, build_sdist]
-    runs-on: ubuntu-latest
+  # The stable-ABI wheels on the newest Python, and a build from the source distribution alone
+  verify:
+    name: ${{ matrix.package }}, Python ${{ matrix.python }}, ${{ matrix.os }}
+    needs: [wheels, sdist]
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - python: "3.12"
-            from: sdist
-          - python: "3.13"
-            from: wheel
-          - python: "3.14"
-            from: wheel
+          - { os: ubuntu-latest, python: "3.12", package: sdist, file: "*.tar.gz" }
+          - { os: ubuntu-latest, python: "3.13", package: wheels-manylinux, file: "*.whl" }
+          - { os: ubuntu-latest, python: "3.14", package: wheels-manylinux, file: "*.whl" }
+          - { os: macos-15, python: "3.14", package: wheels-macos-arm64, file: "*.whl" }
+          - { os: windows-latest, python: "3.14", package: wheels-windows, file: "*.whl" }
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7   # for the tests only
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - uses: actions/download-artifact@v8
         with:
-          pattern: "{wheels-manylinux,sdist}"
+          name: ${{ matrix.package }}
           path: dist
-          merge-multiple: true
-      - name: Check the metadata
-        run: pipx run twine check --strict dist/*
-      - name: Install the source distribution
-        if: matrix.from == 'sdist'
-        run: pip install dist/*.tar.gz
-      - name: Install the wheel
-        if: matrix.from == 'wheel'
-        run: pip install dist/*-cp312-abi3-*.whl
-      - name: Test
-        run: |
-          pip install pytest shapely
-          pytest tests
+      - run: pip install twine pytest shapely
+      - run: twine check --strict dist/*
+      - run: pip install dist/${{ matrix.file }}
+      - run: pytest
 
-  # Publish to PyPI on every push to main, except when the message of the pushed commit contains [skip ci].
-  # Versions come from setuptools-scm: 0.2.0 for a commit with the tag v0.2.0, 0.2.0.postN for the N-th commit
-  # after it. skip-existing guards against re-runs of the same commit.
+  # Runs for every push to main, except when the message of the pushed commit contains [skip ci].
+  # setuptools-scm makes the version: 0.2.0 for the commit with the tag v0.2.0, 0.2.0.postN for the N-th
+  # commit after it. Push the tag together with the commit: git push --atomic origin main v0.2.0
   publish:
-    name: Publish to PyPI
-    needs: [build_wheels, build_sdist, check]
+    needs: [quality, verify]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: pypi
       url: https://pypi.org/project/compas_nest
     permissions:
-      id-token: write   # OIDC trusted publishing (no API token needed)
+      id-token: write   # trusted publishing, no API token
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: wheels-*
+          pattern: "{wheels-*,sdist}"
           path: dist
           merge-multiple: true
-      - uses: actions/download-artifact@v8
-        with:
-          name: sdist
-          path: dist
+      - name: Check that nothing is missing
+        run: |
+          test "$(find dist -name '*.whl' | wc -l)" -eq 4
+          test "$(find dist -name '*.tar.gz' | wc -l)" -eq 1
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true

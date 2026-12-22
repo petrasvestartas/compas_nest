@@ -3,9 +3,13 @@ name: docs
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: docs
 
 jobs:
   docs:
@@ -15,17 +19,10 @@ jobs:
         with:
           fetch-depth: 0
           submodules: recursive
-
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
-      # mkdocstrings imports compas_nest, so the C++ extension must be built/installed first.
-      - name: Build and install compas_nest
-        run: pip install .
-
-      - name: Install docs dependencies
-        run: pip install --group docs
-
-      - name: Build and deploy to gh-pages
-        run: mkdocs gh-deploy --force --strict
+      - run: pip install --upgrade pip
+      # mkdocstrings reads the installed package
+      - run: pip install . --group docs
+      - run: mkdocs gh-deploy --force --strict
