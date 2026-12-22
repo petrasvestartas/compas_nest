@@ -156,7 +156,7 @@ def _frame(viewer: "Viewer", nodes: Any) -> None:
     """Fill the view with these sheets and parts, seen from above."""
     points = []
     for node in nodes:
-        item = getattr(node, "item", None)
+        item: Any = getattr(node, "item", None)
         loops = item.boundaries if isinstance(item, PlanarRegion) else [item] if isinstance(item, (Polyline, Polygon)) else []
         for loop in loops:
             points += Polyline(loop.points).transformed(node.worldtransformation).points
