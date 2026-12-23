@@ -445,3 +445,16 @@ def test_round_parts():
     check(result, sheets)
     parts = [(part["part_index"], polygon(part["outline"])) for group in result.placed_polylines() for part in group["parts"]]
     assert any(disc.within(outer) for i, disc in parts if i == 2 for k, outer in parts if k < 2), "no disc in a hole"
+
+
+def test_use_holes_off_keeps_holes_free():
+    """The disc fits into the hole of the frame; `use_holes=False` puts it beside the frame."""
+    for use_holes in (True, False):
+        geo = nest_geo()
+        geo.add_part(rect(100, 100), holes=[rect(70, 70, 15, 15)])
+        geo.add_part(rect(40, 40))
+        sheets = nest_sheets()
+        sheets.add_sheet(rect(400, 110))
+        result = opennest(spacing=2, seed=1, generations=3, use_holes=use_holes).solve(geo, sheets)
+        frame, small = sorted((polygon(p["outline"]) for g in result.placed_polylines() for p in g["parts"]), key=lambda x: -x.area)
+        assert small.within(frame) == use_holes

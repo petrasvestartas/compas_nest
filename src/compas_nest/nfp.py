@@ -179,7 +179,6 @@ class opennest:
         p.seed = int(self.seed)
         p.curveTolerance = float(self.curve_tolerance)
         p.clipperScale = float(self.clipper_scale)
-        p.useHoles = int(bool(self.use_holes))
         p.mode = int(self.mode)
         p.generations = max(1, int(self.generations))
         p.numSeeds = int(self.num_seeds)
@@ -201,6 +200,7 @@ class opennest:
         o.inputOrder = int(bool(self.input_order))
         o.simplifiedSearch = int(bool(self.simplified_search))
         o.extendedSearch = int(bool(self.extended_search))
+        o.skipHoles = int(not self.use_holes)
         return o
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> nfp_solve:

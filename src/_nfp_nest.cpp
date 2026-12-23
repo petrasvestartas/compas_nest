@@ -159,7 +159,8 @@ NB_MODULE(_nfp_nest, m)
         .def(nb::init<>())
         .def_rw("inputOrder", &NfpOptions::inputOrder)
         .def_rw("simplifiedSearch", &NfpOptions::simplifiedSearch)
-        .def_rw("extendedSearch", &NfpOptions::extendedSearch);
+        .def_rw("extendedSearch", &NfpOptions::extendedSearch)
+        .def_rw("skipHoles", &NfpOptions::skipHoles);
 
     // layout() returns (part, sheet, angle, tx, ty, mirrored, n_sheets), one entry per copy; run() that and the fitness.
     nb::class_<NfpJob>(m, "Job")

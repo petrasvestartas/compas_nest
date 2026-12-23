@@ -15,6 +15,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Fixed
 
 * `opennest` and `opennest_collision` keep the spacing in models drawn in metres or inches.
+* `opennest(use_holes=False)` had no effect. Parts now stay out of the holes of other parts.
 
 ## [0.3.2] 2026-12-23
 
