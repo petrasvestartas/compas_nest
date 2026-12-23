@@ -171,6 +171,19 @@ def test_scene_with_holes_that_touch():
     assert [child.name for child in part.children] == ["hole 1", "hole 2"]
 
 
+@pytest.mark.parametrize("view", [(1040, 900), (700, 900), (900, 300), (400, 400)])
+@pytest.mark.parametrize("layout", [(200, 160), (30, 400), (400, 30), (1, 1)])
+def test_view_shows_the_layout_beside_the_axes(view, layout):
+    from compas_nest.viewer import _place
+
+    scale, right, up = _place(*view, *layout)
+    left = view[0] / 2 + right - layout[0] * scale / 2
+    bottom = view[1] / 2 + up - layout[1] * scale / 2
+    assert left >= 0 and view[0] - left - layout[0] * scale >= 0
+    assert bottom >= 0 and view[1] - bottom - layout[1] * scale >= 0
+    assert left >= 100 or bottom >= 100
+
+
 def test_viewer_is_optional(result):
     if importlib.util.find_spec("compas_desktop"):
         pytest.skip("COMPAS Desktop is installed")

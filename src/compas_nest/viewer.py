@@ -34,7 +34,7 @@ __all__ = ["CUT_COLOR", "EDGE_COLOR", "PART_COLOR", "SHEET_COLOR", "add_cut_line
 PART_COLOR = Color.from_hex("#010101")  # also for the edges of sheets
 SHEET_COLOR = Color.from_hex("#F2F2F2")
 EDGE_COLOR = Color.from_hex("#FFFFFF")  # edges of the parts, and geometry attached to them
-CUT_COLOR = Color.from_hex("#FF4B1F")
+CUT_COLOR = Color.from_hex("#D81B60")
 
 
 def _add_region(scene: Scene, parent: Any, name: str, outline: Polyline, holes: list[Polyline], color: Color, fill: bool, width: float, edge: Color = EDGE_COLOR) -> Any:
@@ -150,8 +150,8 @@ def add_cut_lines(
     cut
         What [cut_lines][compas_nest.cut_lines] returned.
     result
-        The layout that was cut. The parts are drawn black, and the lines that they share orange, `CUT_COLOR`. None = no
-        parts, and all cutting lines are drawn orange.
+        The layout that was cut. The parts are drawn black, and the lines that they share pink, `CUT_COLOR`. None = no
+        parts, and all cutting lines are drawn pink.
     sheets
         The sheets to draw. Only those in use are drawn.
     name
@@ -198,11 +198,26 @@ def _viewer(scene: Scene, focus: Any = None) -> "Viewer":
         appearance="light",
     )
     viewer = Viewer(SceneDocument(scene), config=config)
+    seen: list[Any] = [None, None]  # size and camera of the last fit
+
+    def fit() -> None:
+        """Fill the view again when the window changes, until the user moves the view."""
+        view = _view(viewer)
+        size = view.width(), view.height()
+        if seen[0] is None or (size != seen[0] and viewer.camera_settings == seen[1]):
+            _frame(viewer, focus.descendants if focus else scene.objects)
+            seen[:] = size, viewer.camera_settings
+
     timer = QTimer(viewer.window)
-    timer.setSingleShot(True)
-    timer.timeout.connect(lambda: _frame(viewer, focus.descendants if focus else scene.objects))
-    timer.start(300)  # when the window has its size
+    timer.timeout.connect(fit)
+    timer.start(250)
     return viewer
+
+
+def _view(viewer: "Viewer") -> Any:
+    from PySide6.QtOpenGLWidgets import QOpenGLWidget  # type: ignore
+
+    return viewer.window.findChild(QOpenGLWidget)
 
 
 def _frame(viewer: "Viewer", nodes: Any) -> None:
@@ -215,15 +230,27 @@ def _frame(viewer: "Viewer", nodes: Any) -> None:
             points += Polyline(loop.points).transformed(node.worldtransformation).points
     if not points:
         return
-    from PySide6.QtOpenGLWidgets import QOpenGLWidget  # type: ignore
-
-    view = viewer.window.findChild(QOpenGLWidget)
+    view = _view(viewer)
     x0, x1 = min(p.x for p in points), max(p.x for p in points)
     y0, y1 = min(p.y for p in points), max(p.y for p in points)
-    height = 1.08 * max(y1 - y0, (x1 - x0) * view.height() / view.width())
-    target = [(x0 + x1) / 2, (y0 + y1) / 2, 0.0]
-    distance = height / 2 / math.tan(math.radians(viewer.field_of_view / 2))
+    scale, right, up = _place(view.width(), view.height(), x1 - x0, y1 - y0)
+    target = [(x0 + x1) / 2 - right / scale, (y0 + y1) / 2 - up / scale, 0.0]
+    size = min(view.width(), view.height()) / scale  # the field of view is that of the shorter side
+    distance = size / 2 / math.tan(math.radians(viewer.field_of_view / 2))
     viewer.set_camera_position([target[0], target[1], distance], target)
+
+
+def _place(width: float, height: float, dx: float, dy: float, axes: float = 100.0) -> tuple[float, float, float]:
+    """Pixels per unit for a layout of dx by dy, and how far its middle goes right and up to keep clear of the axes at the lower left."""
+
+    def scale(w: float, h: float) -> float:
+        return min(w / max(dx, 1e-9), h / max(dy, 1e-9)) / 1.08
+
+    full = scale(width, height)
+    if (width - dx * full) / 2 >= axes or (height - dy * full) / 2 >= axes:
+        return full, 0.0, 0.0
+    beside, above = scale(width - axes, height), scale(width, height - axes)
+    return (beside, axes / 2, 0.0) if beside > above else (above, 0.0, axes / 2)
 
 
 def show(scene: Scene) -> None:
