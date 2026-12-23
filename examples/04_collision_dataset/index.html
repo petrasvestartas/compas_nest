@@ -6,11 +6,13 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="2D irregular nesting (OpenNest) for COMPAS">
+        <meta name="description" content="2D nesting for COMPAS">
       
       
         <meta name="author" content="Petras Vestartas">
       
+      
+        <link rel="canonical" href="https://petrasvestartas.github.io/compas_nest/examples/04_collision_dataset/">
       
       
         <link rel="prev" href="../03_nfp_animated/">
@@ -23,18 +25,18 @@
       
       
       <link rel="icon" href="../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>04 Clearance offset - compas_nest</title>
+        <title>04 Watch the collision engine - compas_nest</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -80,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#04-clearance-offset" class="md-skip">
+        <a href="#04-watch-the-collision-engine" class="md-skip">
           Skip to content
         </a>
       
@@ -92,9 +94,7 @@
     
       
 
-  
-
-<header class="md-header md-header--shadow" data-md-component="header">
+<header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="compas_nest" class="md-header__button md-logo" aria-label="compas_nest" data-md-component="logo">
       
@@ -115,7 +115,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              04 Clearance offset
+              04 Watch the collision engine
             
           </span>
         </div>
@@ -188,6 +188,8 @@
         </button>
       </nav>
       
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
     </form>
     <div class="md-search__output">
       <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
@@ -211,7 +213,7 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    GitHub
+    petrasvestartas/compas_nest
   </div>
 </a>
       </div>
@@ -224,6 +226,124 @@
       
       
         
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../changelog/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
           
         
       
@@ -238,8 +358,10 @@
                     
 
 
+  
 
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="compas_nest" class="md-nav__button md-logo" aria-label="compas_nest" data-md-component="logo">
       
@@ -256,7 +378,7 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    GitHub
+    petrasvestartas/compas_nest
   </div>
 </a>
     </div>
@@ -296,6 +418,66 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../installation/" class="md-nav__link">
         
@@ -313,6 +495,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration from 0.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -348,11 +594,22 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
       
         
+        
+      
+      
         
       
     
@@ -416,7 +673,7 @@
   <span class="md-ellipsis">
     
   
-    01 Collision
+    01 Collision engine
   
 
     
@@ -444,7 +701,7 @@
   <span class="md-ellipsis">
     
   
-    02 NFP + GA
+    02 NFP engine
   
 
     
@@ -472,7 +729,7 @@
   <span class="md-ellipsis">
     
   
-    03 Live animation (NFP)
+    03 Watch the NFP engine
   
 
     
@@ -509,7 +766,7 @@
   <span class="md-ellipsis">
     
   
-    04 Clearance offset
+    04 Watch the collision engine
   
 
     
@@ -566,7 +823,7 @@
   <span class="md-ellipsis">
     
   
-    06 Pack (array)
+    06 Pack by count
   
 
     
@@ -594,7 +851,7 @@
   <span class="md-ellipsis">
     
   
-    07 Pack (distance)
+    07 Pack by width
   
 
     
@@ -622,7 +879,119 @@
   <span class="md-ellipsis">
     
   
-    08 Text (font)
+    08 Text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09_rotation_limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 Rotation limits per part
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10_input_order/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Parts in a fixed order
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11_constructive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Part-by-part engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12_diagonal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Parts that only fit diagonally
   
 
     
@@ -672,16 +1041,22 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
       
-        
+      
         
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
@@ -707,7 +1082,7 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
@@ -761,6 +1136,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/compas_nest.nfp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NFP engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/compas_nest.collision/" class="md-nav__link">
         
   
@@ -789,14 +1192,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/compas_nest.nfp/" class="md-nav__link">
+      <a href="../../api/compas_nest.constructive/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    NFP engine
+    Part-by-part engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/compas_nest.handle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running solve
   
 
     
@@ -852,7 +1283,7 @@
   <span class="md-ellipsis">
     
   
-    Offsetting
+    Offset
   
 
     
@@ -880,7 +1311,7 @@
   <span class="md-ellipsis">
     
   
-    Pack (grid)
+    Pack
   
 
     
@@ -908,7 +1339,7 @@
   <span class="md-ellipsis">
     
   
-    Text (font)
+    Text
   
 
     
@@ -950,6 +1381,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/compas_nest.types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dictionaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -959,6 +1418,94 @@
     
       
       
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -983,22 +1530,23 @@
     </li>
   
 
-    
-      
-      
+              
+            
+              
+                
   
   
   
   
     <li class="md-nav__item">
-      <a href="../../changelog/" class="md-nav__link">
+      <a href="../../license/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Changelog
+    License
   
 
     
@@ -1007,6 +1555,14 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1049,11 +1605,10 @@
   
 
 
-<h1 id="04-clearance-offset">04 · Clearance offset<a class="headerlink" href="#04-clearance-offset" title="Permanent link">&para;</a></h1>
-<p>The 48-element dataset nested into two 510x635 sheets with a clearance offset (<code>offset_geo</code> /
-<code>offset_sheets</code>): the solve runs on offset geometry, and the <em>original</em> parts are drawn at the solved
-poses so the real clearance gaps are visible.</p>
-<p><img alt="clearance" src="../../images/04_collision_dataset.gif" /></p>
+<h1 id="04-watch-the-collision-engine">04 · Watch the collision engine<a class="headerlink" href="#04-watch-the-collision-engine" title="Permanent link">&para;</a></h1>
+<p>The same 48 parts with <code>opennest_collision</code>. The engine fills one sheet after the other: parts start out overlapping and are
+pushed apart. More <code>iterations</code> and several starts (<code>n_starts</code>) pack tighter and take longer.</p>
+<p><img alt="Watch the collision engine" src="../../images/04_collision_dataset.gif" /></p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">json_load</span>
@@ -1061,41 +1616,24 @@ poses so the real clearance gaps are visible.</p>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">collision_solve</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">nest_geo</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">nest_sheets</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">offset_geo</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">offset_sheets</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">opennest_collision</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest.viewer</span><span class="w"> </span><span class="kn">import</span> <span class="n">animate</span>
 
 <span class="n">DATA</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"data"</span>
-<span class="n">CLEARANCE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># small gap (units) around every element and from the sheet edges/holes</span>
+<span class="n">SPACING</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># between the parts and to the sheet edge</span>
 
-<span class="c1"># 1. the 48 element outlines (data/elements_strips.json) on a single 510 x 635 sheet</span>
+<span class="c1"># 1. 48 parts and two sheets</span>
 <span class="n">geo</span><span class="p">:</span> <span class="n">nest_geo</span> <span class="o">=</span> <span class="n">nest_geo</span><span class="p">()</span>
 <span class="k">for</span> <span class="n">outline</span> <span class="ow">in</span> <span class="n">json_load</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">DATA</span> <span class="o">/</span> <span class="s2">"elements_strips.json"</span><span class="p">)):</span>
     <span class="n">geo</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">outline</span><span class="p">)</span>
 
-<span class="n">sheets</span><span class="p">:</span> <span class="n">nest_sheets</span> <span class="o">=</span> <span class="n">nest_sheets</span><span class="o">.</span><span class="n">from_size</span><span class="p">(</span><span class="mi">510</span><span class="p">,</span> <span class="mi">635</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">sheets</span><span class="p">:</span> <span class="n">nest_sheets</span> <span class="o">=</span> <span class="n">nest_sheets</span><span class="o">.</span><span class="n">from_size</span><span class="p">(</span><span class="mi">510</span><span class="p">,</span> <span class="mi">635</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 
-<span class="c1"># 2. offset for clearance (elements grow, sheets shrink), then solve on the offset geometry.</span>
-<span class="c1">#    These settings replicate the OpenNest Grasshopper run that fits all 48 onto one sheet. The solve</span>
-<span class="c1">#    is heavy (~10 min): 3600 orientations x 10000 rounds, multi-start. The original outlines are</span>
-<span class="c1">#    nested with their full edges (the result is the original parts at the solved poses).</span>
-<span class="n">offset_g</span><span class="p">:</span> <span class="n">nest_geo</span> <span class="o">=</span> <span class="n">offset_geo</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">CLEARANCE</span><span class="p">)</span>
-<span class="n">offset_s</span><span class="p">:</span> <span class="n">nest_sheets</span> <span class="o">=</span> <span class="n">offset_sheets</span><span class="p">(</span><span class="n">sheets</span><span class="p">,</span> <span class="n">CLEARANCE</span><span class="p">)</span>
-<span class="n">handle</span><span class="p">:</span> <span class="n">collision_solve</span> <span class="o">=</span> <span class="n">opennest_collision</span><span class="p">(</span>
-    <span class="n">iterations</span><span class="o">=</span><span class="mi">10000</span><span class="p">,</span>     <span class="c1"># round budget for a tight single-sheet pack</span>
-    <span class="n">num_rotations</span><span class="o">=</span><span class="mi">3600</span><span class="p">,</span>   <span class="c1"># fine orientation sampling (the elongated strips need it)</span>
-    <span class="n">seed</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>             <span class="c1"># base RNG seed</span>
-    <span class="n">n_starts</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span>           <span class="c1"># multi-start: try several seeds, keep the densest (this is what fits all 48)</span>
-    <span class="n">part_holes_mode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>    <span class="c1"># "elements holes fill": nest smaller parts into larger parts' holes</span>
-    <span class="n">pole_max</span><span class="o">=</span><span class="mi">48</span><span class="p">,</span>          <span class="c1"># collision-gradient fidelity (tighter packing)</span>
-    <span class="n">final_compact</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>      <span class="c1"># multi-directional post-pack compaction (reclaims interior voids)</span>
-    <span class="n">fit_mode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>           <span class="c1"># "fit one sheet": pack everything onto a single sheet</span>
-    <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-<span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">offset_g</span><span class="p">,</span> <span class="n">offset_s</span><span class="p">)</span>
+<span class="c1"># 2. solve on a background thread. For a tighter layout, use more iterations and several starts (n_starts)</span>
+<span class="n">handle</span><span class="p">:</span> <span class="n">collision_solve</span> <span class="o">=</span> <span class="n">opennest_collision</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">4000</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="n">SPACING</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
 
-<span class="c1"># 3. animate the ORIGINAL parts at the solved poses (so the real parts show the clearance gaps)</span>
-<span class="n">animate</span><span class="p">(</span><span class="n">handle</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">offset_s</span><span class="p">,</span> <span class="n">save</span><span class="o">=</span><span class="n">DATA</span> <span class="o">/</span> <span class="s2">"output"</span> <span class="o">/</span> <span class="s2">"04_collision_dataset.json"</span><span class="p">,</span> <span class="n">park</span><span class="o">=-</span><span class="mf">635.0</span><span class="p">)</span>
+<span class="c1"># 3. draw the best layout so far until the window is closed, then save it</span>
+<span class="n">animate</span><span class="p">(</span><span class="n">handle</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">,</span> <span class="n">save</span><span class="o">=</span><span class="n">DATA</span> <span class="o">/</span> <span class="s2">"output"</span> <span class="o">/</span> <span class="s2">"04_collision_dataset.json"</span><span class="p">,</span> <span class="n">park</span><span class="o">=-</span><span class="mf">635.0</span><span class="p">)</span>
 </code></pre></div>
 
 
@@ -1127,9 +1665,53 @@ poses so the real clearance gaps are visible.</p>
       
         <footer class="md-footer">
   
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../03_nfp_animated/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 03 Watch the NFP engine">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                03 Watch the NFP engine
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../05_attributes/" class="md-footer__link md-footer__link--next" aria-label="Next: 05 Attributes">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                05 Attributes
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Petras Vestartas
+    </div>
   
   
     Made with
@@ -1152,10 +1734,10 @@ poses so the real clearance gaps are visible.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.indexes", "navigation.top", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

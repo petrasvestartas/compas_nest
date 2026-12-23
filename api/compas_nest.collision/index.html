@@ -6,24 +6,26 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="2D irregular nesting (OpenNest) for COMPAS">
+        <meta name="description" content="2D nesting for COMPAS">
       
       
         <meta name="author" content="Petras Vestartas">
       
       
+        <link rel="canonical" href="https://petrasvestartas.github.io/compas_nest/api/compas_nest.collision/">
       
-        <link rel="prev" href="../compas_nest.datastructures/">
+      
+        <link rel="prev" href="../compas_nest.nfp/">
       
       
-        <link rel="next" href="../compas_nest.nfp/">
+        <link rel="next" href="../compas_nest.constructive/">
       
       
         
       
       
       <link rel="icon" href="../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -31,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -80,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#compas_nestcollision" class="md-skip">
+        <a href="#collision-engine" class="md-skip">
           Skip to content
         </a>
       
@@ -92,9 +94,7 @@
     
       
 
-  
-
-<header class="md-header md-header--shadow" data-md-component="header">
+<header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="compas_nest" class="md-header__button md-logo" aria-label="compas_nest" data-md-component="logo">
       
@@ -188,6 +188,8 @@
         </button>
       </nav>
       
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
     </form>
     <div class="md-search__output">
       <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
@@ -211,7 +213,7 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    GitHub
+    petrasvestartas/compas_nest
   </div>
 </a>
       </div>
@@ -224,6 +226,124 @@
       
       
         
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../changelog/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
           
         
       
@@ -238,8 +358,10 @@
                     
 
 
+  
 
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="compas_nest" class="md-nav__button md-logo" aria-label="compas_nest" data-md-component="logo">
       
@@ -256,7 +378,7 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    GitHub
+    petrasvestartas/compas_nest
   </div>
 </a>
     </div>
@@ -296,6 +418,66 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../installation/" class="md-nav__link">
         
@@ -313,6 +495,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration from 0.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -346,16 +592,24 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
       
-        
+      
         
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
@@ -381,7 +635,7 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
@@ -414,7 +668,7 @@
   <span class="md-ellipsis">
     
   
-    01 Collision
+    01 Collision engine
   
 
     
@@ -442,7 +696,7 @@
   <span class="md-ellipsis">
     
   
-    02 NFP + GA
+    02 NFP engine
   
 
     
@@ -470,7 +724,7 @@
   <span class="md-ellipsis">
     
   
-    03 Live animation (NFP)
+    03 Watch the NFP engine
   
 
     
@@ -498,7 +752,7 @@
   <span class="md-ellipsis">
     
   
-    04 Clearance offset
+    04 Watch the collision engine
   
 
     
@@ -554,7 +808,7 @@
   <span class="md-ellipsis">
     
   
-    06 Pack (array)
+    06 Pack by count
   
 
     
@@ -582,7 +836,7 @@
   <span class="md-ellipsis">
     
   
-    07 Pack (distance)
+    07 Pack by width
   
 
     
@@ -610,7 +864,119 @@
   <span class="md-ellipsis">
     
   
-    08 Text (font)
+    08 Text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/09_rotation_limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 Rotation limits per part
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/10_input_order/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Parts in a fixed order
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/11_constructive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Part-by-part engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/12_diagonal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Parts that only fit diagonally
   
 
     
@@ -662,11 +1028,20 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
       
         
+        
+      
+      
         
       
     
@@ -748,6 +1123,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.nfp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NFP engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -811,34 +1214,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#compas_nest.collision" class="md-nav__link">
+  <a href="#compas_nest.opennest_collision" class="md-nav__link">
     <span class="md-ellipsis">
       
-        collision
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;opennest_collision
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="collision">
+    <nav class="md-nav" aria-label=" opennest_collision">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve" class="md-nav__link">
+  <a href="#compas_nest.opennest_collision.start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        collision_solve
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="collision_solve">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.progress" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        progress
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;start
       
     </span>
   </a>
@@ -846,43 +1237,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.is_running" class="md-nav__link">
+  <a href="#compas_nest.opennest_collision.solve" class="md-nav__link">
     <span class="md-ellipsis">
       
-        is_running
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.cancel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        cancel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.wait" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        wait
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;solve
       
     </span>
   </a>
@@ -893,24 +1251,24 @@
     </nav>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.opennest_collision" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#compas_nest.collision_solve" class="md-nav__link">
     <span class="md-ellipsis">
       
-        opennest_collision
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;collision_solve
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="opennest_collision">
+    <nav class="md-nav" aria-label=" collision_solve">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#compas_nest.collision.opennest_collision.start" class="md-nav__link">
+  <a href="#compas_nest.collision_solve.is_running" class="md-nav__link">
     <span class="md-ellipsis">
       
-        start
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_running
       
     </span>
   </a>
@@ -918,18 +1276,46 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#compas_nest.collision.opennest_collision.solve" class="md-nav__link">
+  <a href="#compas_nest.collision_solve.cancel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        solve
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;cancel
       
     </span>
   </a>
   
 </li>
         
-      </ul>
-    </nav>
+          <li class="md-nav__item">
+  <a href="#compas_nest.collision_solve.wait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;wait
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compas_nest.collision_solve.progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;progress
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compas_nest.collision_solve.snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;snapshot
+      
+    </span>
+  </a>
   
 </li>
         
@@ -954,14 +1340,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../compas_nest.nfp/" class="md-nav__link">
+      <a href="../compas_nest.constructive/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    NFP engine
+    Part-by-part engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.handle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running solve
   
 
     
@@ -1017,7 +1431,7 @@
   <span class="md-ellipsis">
     
   
-    Offsetting
+    Offset
   
 
     
@@ -1045,7 +1459,7 @@
   <span class="md-ellipsis">
     
   
-    Pack (grid)
+    Pack
   
 
     
@@ -1073,7 +1487,7 @@
   <span class="md-ellipsis">
     
   
-    Text (font)
+    Text
   
 
     
@@ -1115,6 +1529,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dictionaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1124,6 +1566,94 @@
     
       
       
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -1148,22 +1678,23 @@
     </li>
   
 
-    
-      
-      
+              
+            
+              
+                
   
   
   
   
     <li class="md-nav__item">
-      <a href="../../changelog/" class="md-nav__link">
+      <a href="../../license/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Changelog
+    License
   
 
     
@@ -1172,6 +1703,14 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1203,34 +1742,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#compas_nest.collision" class="md-nav__link">
+  <a href="#compas_nest.opennest_collision" class="md-nav__link">
     <span class="md-ellipsis">
       
-        collision
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;opennest_collision
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="collision">
+    <nav class="md-nav" aria-label=" opennest_collision">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve" class="md-nav__link">
+  <a href="#compas_nest.opennest_collision.start" class="md-nav__link">
     <span class="md-ellipsis">
       
-        collision_solve
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="collision_solve">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.progress" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        progress
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;start
       
     </span>
   </a>
@@ -1238,43 +1765,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.is_running" class="md-nav__link">
+  <a href="#compas_nest.opennest_collision.solve" class="md-nav__link">
     <span class="md-ellipsis">
       
-        is_running
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.cancel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        cancel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.snapshot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        snapshot
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.collision_solve.wait" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        wait
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;solve
       
     </span>
   </a>
@@ -1285,24 +1779,24 @@
     </nav>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.collision.opennest_collision" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#compas_nest.collision_solve" class="md-nav__link">
     <span class="md-ellipsis">
       
-        opennest_collision
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;collision_solve
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="opennest_collision">
+    <nav class="md-nav" aria-label=" collision_solve">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#compas_nest.collision.opennest_collision.start" class="md-nav__link">
+  <a href="#compas_nest.collision_solve.is_running" class="md-nav__link">
     <span class="md-ellipsis">
       
-        start
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;is_running
       
     </span>
   </a>
@@ -1310,18 +1804,46 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#compas_nest.collision.opennest_collision.solve" class="md-nav__link">
+  <a href="#compas_nest.collision_solve.cancel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        solve
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;cancel
       
     </span>
   </a>
   
 </li>
         
-      </ul>
-    </nav>
+          <li class="md-nav__item">
+  <a href="#compas_nest.collision_solve.wait" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;wait
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compas_nest.collision_solve.progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;progress
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compas_nest.collision_solve.snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;snapshot
+      
+    </span>
+  </a>
   
 </li>
         
@@ -1350,344 +1872,28 @@
   
 
 
-<h1 id="compas_nestcollision">compas_nest.collision<a class="headerlink" href="#compas_nestcollision" title="Permanent link">&para;</a></h1>
+<h1 id="collision-engine">Collision engine<a class="headerlink" href="#collision-engine" title="Permanent link">&para;</a></h1>
 
 
-<div class="doc doc-object doc-module">
+<div class="doc doc-object doc-class">
 
 
 
-<h2 id="compas_nest.collision" class="doc doc-heading">
-            <code>compas_nest.collision</code>
+<h2 id="compas_nest.opennest_collision" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">opennest_collision</span>
 
 
-<a href="#compas_nest.collision" class="headerlink" title="Permanent link">&para;</a></h2>
+<a href="#compas_nest.opennest_collision" class="headerlink" title="Permanent link">&para;</a></h2>
+
 
     <div class="doc doc-contents first">
 
-        <p>opennest_collision — the physics / overlap-relaxation nesting engine.</p>
 
 
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-<div class="doc doc-object doc-class">
-
-
-
-<h3 id="compas_nest.collision.collision_solve" class="doc doc-heading">
-            <code>collision_solve</code>
-
-
-<a href="#compas_nest.collision.collision_solve" class="headerlink" title="Permanent link">&para;</a></h3>
-
-
-    <div class="doc doc-contents ">
-
-
-
-        <p>Handle to a collision solve running on a background thread.</p>
-<p>Returned by :meth:<code>opennest_collision.start</code>. Poll :meth:<code>snapshot</code> for the current best layout
-(e.g. from a viewer animation callback), check :meth:<code>is_running</code>, and call :meth:<code>wait</code> for the
-final result.</p>
-
-
-
-
-
-
-
-
-              <details class="mkdocstrings-source">
-                <summary>Source code in <code>compas_nest/collision.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">12</span>
-<span class="normal">13</span>
-<span class="normal">14</span>
-<span class="normal">15</span>
-<span class="normal">16</span>
-<span class="normal">17</span>
-<span class="normal">18</span>
-<span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span>
-<span class="normal">22</span>
-<span class="normal">23</span>
-<span class="normal">24</span>
-<span class="normal">25</span>
-<span class="normal">26</span>
-<span class="normal">27</span>
-<span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
-<span class="normal">31</span>
-<span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
-<span class="normal">44</span>
-<span class="normal">45</span>
-<span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span>
-<span class="normal">51</span>
-<span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">collision_solve</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Handle to a collision solve running on a background thread.</span>
-
-<span class="sd">    Returned by :meth:`opennest_collision.start`. Poll :meth:`snapshot` for the current best layout</span>
-<span class="sd">    (e.g. from a viewer animation callback), check :meth:`is_running`, and call :meth:`wait` for the</span>
-<span class="sd">    final result.</span>
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">sheet_origins</span><span class="p">,</span> <span class="n">origin_index</span><span class="p">,</span> <span class="n">n_instances</span><span class="p">,</span> <span class="n">thread</span><span class="p">,</span> <span class="n">box</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">geo</span> <span class="o">=</span> <span class="n">geo</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">sheet_origins</span> <span class="o">=</span> <span class="n">sheet_origins</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">origin_index</span> <span class="o">=</span> <span class="n">origin_index</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">n_instances</span> <span class="o">=</span> <span class="n">n_instances</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span> <span class="o">=</span> <span class="n">thread</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_box</span> <span class="o">=</span> <span class="n">box</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">progress</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""int : Relaxation rounds completed so far."""</span>
-        <span class="k">return</span> <span class="n">_nest_physics</span><span class="o">.</span><span class="n">progress</span><span class="p">()</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">is_running</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""bool : Whether the solve thread is still running."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">cancel</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Ask the solve to stop at the next round and return its best layout so far."""</span>
-        <span class="n">_nest_physics</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_build</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span><span class="p">):</span>
-        <span class="n">raw</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">origin_index</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">sheet_id</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">angle</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">tx</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">ty</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>
-            <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_instances</span><span class="p">)</span>
-        <span class="p">]</span>
-        <span class="k">return</span> <span class="n">nest_result</span><span class="o">.</span><span class="n">_from_engine</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">geo</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sheet_origins</span><span class="p">,</span> <span class="n">n_sheets</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">snapshot</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Build a :class:`compas_nest.nest_result` from the current mid-solve layout."""</span>
-        <span class="n">_placed</span><span class="p">,</span> <span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span> <span class="o">=</span> <span class="n">_nest_physics</span><span class="o">.</span><span class="n">poll_layout</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_instances</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">wait</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Block until the solve finishes and return the final :class:`compas_nest.nest_result`."""</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
-        <span class="n">_rc</span><span class="p">,</span> <span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_box</span><span class="p">[</span><span class="s2">"ret"</span><span class="p">]</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span><span class="p">)</span>
-</code></pre></div></td></tr></table></div>
-              </details>
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="compas_nest.collision.collision_solve.progress" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">progress</span><span class="p">()</span></code>
-
-<a href="#compas_nest.collision.collision_solve.progress" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>int : Relaxation rounds completed so far.</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>compas_nest/collision.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">progress</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""int : Relaxation rounds completed so far."""</span>
-    <span class="k">return</span> <span class="n">_nest_physics</span><span class="o">.</span><span class="n">progress</span><span class="p">()</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="compas_nest.collision.collision_solve.is_running" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">is_running</span><span class="p">()</span></code>
-
-<a href="#compas_nest.collision.collision_solve.is_running" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>bool : Whether the solve thread is still running.</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>compas_nest/collision.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">is_running</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""bool : Whether the solve thread is still running."""</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="o">.</span><span class="n">is_alive</span><span class="p">()</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="compas_nest.collision.collision_solve.cancel" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">cancel</span><span class="p">()</span></code>
-
-<a href="#compas_nest.collision.collision_solve.cancel" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Ask the solve to stop at the next round and return its best layout so far.</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>compas_nest/collision.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">36</span>
-<span class="normal">37</span>
-<span class="normal">38</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">cancel</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Ask the solve to stop at the next round and return its best layout so far."""</span>
-    <span class="n">_nest_physics</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="compas_nest.collision.collision_solve.snapshot" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">snapshot</span><span class="p">()</span></code>
-
-<a href="#compas_nest.collision.collision_solve.snapshot" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Build a :class:<code>compas_nest.nest_result</code> from the current mid-solve layout.</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>compas_nest/collision.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">47</span>
-<span class="normal">48</span>
-<span class="normal">49</span>
-<span class="normal">50</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">snapshot</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Build a :class:`compas_nest.nest_result` from the current mid-solve layout."""</span>
-    <span class="n">_placed</span><span class="p">,</span> <span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span> <span class="o">=</span> <span class="n">_nest_physics</span><span class="o">.</span><span class="n">poll_layout</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_instances</span><span class="p">)</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span><span class="p">)</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="compas_nest.collision.collision_solve.wait" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">wait</span><span class="p">()</span></code>
-
-<a href="#compas_nest.collision.collision_solve.wait" class="headerlink" title="Permanent link">&para;</a></h4>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Block until the solve finishes and return the final :class:<code>compas_nest.nest_result</code>.</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>compas_nest/collision.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">52</span>
-<span class="normal">53</span>
-<span class="normal">54</span>
-<span class="normal">55</span>
-<span class="normal">56</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">wait</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Block until the solve finishes and return the final :class:`compas_nest.nest_result`."""</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_thread</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
-    <span class="n">_rc</span><span class="p">,</span> <span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_box</span><span class="p">[</span><span class="s2">"ret"</span><span class="p">]</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build</span><span class="p">(</span><span class="n">tx</span><span class="p">,</span> <span class="n">ty</span><span class="p">,</span> <span class="n">angle</span><span class="p">,</span> <span class="n">sheet_id</span><span class="p">,</span> <span class="n">n_sheets</span><span class="p">)</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-class">
-
-
-
-<h3 id="compas_nest.collision.opennest_collision" class="doc doc-heading">
-            <code>opennest_collision</code>
-
-
-<a href="#compas_nest.collision.opennest_collision" class="headerlink" title="Permanent link">&para;</a></h3>
-
-
-    <div class="doc doc-contents ">
-
-
-
-        <p>Nest polylines (with holes) into sheets (with holes) using the collision/relaxation engine.</p>
-<p>Replicates the OpenNest <code>OpenNestCollision</code> Grasshopper component. The solve runs on a background
-thread while the calling thread prints live progress (relaxation rounds); <code>Ctrl-C</code> cancels and
-returns the best layout found so far.</p>
+        <p>Nest parts into sheets with the collision engine.</p>
+<p>The engine lets parts overlap and pushes them apart until they fit. It turns parts to any angle, fills holes in
+parts, and works with irregular sheets and sheets with holes. The Grasshopper component of the same engine is
+OpenNestCollision.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1710,7 +1916,8 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Relaxation-round budget (deterministic). ~4000 packs tight on one sheet; ~1 is a rough preview.</p>
+                <p>Rounds of pushing parts apart. About 4000 packs tightly, 1 gives a rough preview. The same number and seed
+give the same layout.</p>
               </div>
             </td>
             <td>
@@ -1726,7 +1933,8 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Discrete orientations sampled per part (more = tighter, slower).</p>
+                <p>Start angles tried per part. A part without its own limit can end at any angle in between. To limit the
+angles, use <code>rotations</code> of <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a>.</p>
               </div>
             </td>
             <td>
@@ -1742,7 +1950,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Minimum gap kept between parts and from holes.</p>
+                <p>Smallest distance between two parts.</p>
               </div>
             </td>
             <td>
@@ -1758,7 +1966,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Base RNG seed.</p>
+                <p>Random seed. Another seed gives another layout.</p>
               </div>
             </td>
             <td>
@@ -1774,7 +1982,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Multi-start: run this many seeds and keep the densest.</p>
+                <p>Number of runs with different seeds. The densest layout is kept.</p>
               </div>
             </td>
             <td>
@@ -1790,7 +1998,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>0 = ignore part holes, 1 = nest smaller parts into larger parts' holes.</p>
+                <p>0 = leave holes in parts empty, 1 = put small parts into them after the nest, 2 = before the nest.</p>
               </div>
             </td>
             <td>
@@ -1806,7 +2014,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Inscribed circles per part for collision tests (more = accurate, fewer = faster).</p>
+                <p>Circles inscribed in each part for the collision tests. More is more accurate, fewer is faster.</p>
               </div>
             </td>
             <td>
@@ -1822,7 +2030,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>0 = off, 1 = bottom-left post-pack slide, 2 = multi-direction.</p>
+                <p>Last step that moves parts closer together: 0 = off, 1 = down and left, 2 = in several directions.</p>
               </div>
             </td>
             <td>
@@ -1838,11 +2046,13 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>0 = place all parts on fewest sheets, 1 = single sheet, max fill.</p>
+                <p>0 = all parts on as few sheets as possible, one sheet after the other. 1 = fill one sheet, the other parts
+stay unplaced. 2 = all parts, all sheets at once to save one; needs equal sheets and at least 500
+iterations. 3 = all parts, first decide which large parts share a sheet; slower, uses <code>n_threads</code>.</p>
               </div>
             </td>
             <td>
-                  <code>1</code>
+                  <code>0</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -1854,7 +2064,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Cap on sheets used (0 = engine default of 6).</p>
+                <p>Use at most this many sheets. 0 = all sheets.</p>
               </div>
             </td>
             <td>
@@ -1870,7 +2080,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If &gt; 0, use a wall-clock budget instead of <code>iterations</code>.</p>
+                <p>Time limit in seconds, in place of <code>iterations</code>. 0 = no limit. Layouts then differ from run to run.</p>
               </div>
             </td>
             <td>
@@ -1886,7 +2096,7 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Geometry simplification tolerance (&lt;= 0 keeps the lean default).</p>
+                <p>Tolerance for simplifying outlines. 0 = the engine decides.</p>
               </div>
             </td>
             <td>
@@ -1902,11 +2112,43 @@ returns the best layout found so far.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Print progress to the terminal.</p>
+                <p>Print the progress.</p>
               </div>
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sheet_spacing</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Smallest distance from parts to the edge and the holes of a sheet. None = the same as <code>spacing</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>n_threads</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Threads for <code>fit_mode=3</code>. 0 = 4 threads.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
             </td>
           </tr>
       </tbody>
@@ -1919,329 +2161,6 @@ returns the best layout found so far.</p>
 
 
 
-              <details class="mkdocstrings-source">
-                <summary>Source code in <code>compas_nest/collision.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 59</span>
-<span class="normal"> 60</span>
-<span class="normal"> 61</span>
-<span class="normal"> 62</span>
-<span class="normal"> 63</span>
-<span class="normal"> 64</span>
-<span class="normal"> 65</span>
-<span class="normal"> 66</span>
-<span class="normal"> 67</span>
-<span class="normal"> 68</span>
-<span class="normal"> 69</span>
-<span class="normal"> 70</span>
-<span class="normal"> 71</span>
-<span class="normal"> 72</span>
-<span class="normal"> 73</span>
-<span class="normal"> 74</span>
-<span class="normal"> 75</span>
-<span class="normal"> 76</span>
-<span class="normal"> 77</span>
-<span class="normal"> 78</span>
-<span class="normal"> 79</span>
-<span class="normal"> 80</span>
-<span class="normal"> 81</span>
-<span class="normal"> 82</span>
-<span class="normal"> 83</span>
-<span class="normal"> 84</span>
-<span class="normal"> 85</span>
-<span class="normal"> 86</span>
-<span class="normal"> 87</span>
-<span class="normal"> 88</span>
-<span class="normal"> 89</span>
-<span class="normal"> 90</span>
-<span class="normal"> 91</span>
-<span class="normal"> 92</span>
-<span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span>
-<span class="normal">146</span>
-<span class="normal">147</span>
-<span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span>
-<span class="normal">181</span>
-<span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
-<span class="normal">185</span>
-<span class="normal">186</span>
-<span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span>
-<span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">opennest_collision</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Nest polylines (with holes) into sheets (with holes) using the collision/relaxation engine.</span>
-
-<span class="sd">    Replicates the OpenNest ``OpenNestCollision`` Grasshopper component. The solve runs on a background</span>
-<span class="sd">    thread while the calling thread prints live progress (relaxation rounds); ``Ctrl-C`` cancels and</span>
-<span class="sd">    returns the best layout found so far.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    iterations : int, optional</span>
-<span class="sd">        Relaxation-round budget (deterministic). ~4000 packs tight on one sheet; ~1 is a rough preview.</span>
-<span class="sd">    num_rotations : int, optional</span>
-<span class="sd">        Discrete orientations sampled per part (more = tighter, slower).</span>
-<span class="sd">    spacing : float, optional</span>
-<span class="sd">        Minimum gap kept between parts and from holes.</span>
-<span class="sd">    seed : int, optional</span>
-<span class="sd">        Base RNG seed.</span>
-<span class="sd">    n_starts : int, optional</span>
-<span class="sd">        Multi-start: run this many seeds and keep the densest.</span>
-<span class="sd">    part_holes_mode : int, optional</span>
-<span class="sd">        0 = ignore part holes, 1 = nest smaller parts into larger parts' holes.</span>
-<span class="sd">    pole_max : int, optional</span>
-<span class="sd">        Inscribed circles per part for collision tests (more = accurate, fewer = faster).</span>
-<span class="sd">    final_compact : int, optional</span>
-<span class="sd">        0 = off, 1 = bottom-left post-pack slide, 2 = multi-direction.</span>
-<span class="sd">    fit_mode : int, optional</span>
-<span class="sd">        0 = place all parts on fewest sheets, 1 = single sheet, max fill.</span>
-<span class="sd">    max_sheets : int, optional</span>
-<span class="sd">        Cap on sheets used (0 = engine default of 6).</span>
-<span class="sd">    time_budget_secs : float, optional</span>
-<span class="sd">        If &gt; 0, use a wall-clock budget instead of ``iterations``.</span>
-<span class="sd">    simplify_tolerance : float, optional</span>
-<span class="sd">        Geometry simplification tolerance (&lt;= 0 keeps the lean default).</span>
-<span class="sd">    verbose : bool, optional</span>
-<span class="sd">        Print progress to the terminal.</span>
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">iterations</span><span class="o">=</span><span class="mi">4000</span><span class="p">,</span>
-        <span class="n">num_rotations</span><span class="o">=</span><span class="mi">3600</span><span class="p">,</span>
-        <span class="n">spacing</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">seed</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
-        <span class="n">n_starts</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-        <span class="n">part_holes_mode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>  <span class="c1"># 1 = fill (nest into holes)</span>
-        <span class="n">pole_max</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span>
-        <span class="n">final_compact</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>  <span class="c1"># 2 = multi-direction compaction</span>
-        <span class="n">fit_mode</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>  <span class="c1"># 1 = one sheet, max fill</span>
-        <span class="n">max_sheets</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-        <span class="n">time_budget_secs</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">simplify_tolerance</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-        <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">iterations</span> <span class="o">=</span> <span class="n">iterations</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">num_rotations</span> <span class="o">=</span> <span class="n">num_rotations</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">spacing</span> <span class="o">=</span> <span class="n">spacing</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">seed</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">n_starts</span> <span class="o">=</span> <span class="n">n_starts</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">part_holes_mode</span> <span class="o">=</span> <span class="n">part_holes_mode</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">pole_max</span> <span class="o">=</span> <span class="n">pole_max</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">final_compact</span> <span class="o">=</span> <span class="n">final_compact</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">fit_mode</span> <span class="o">=</span> <span class="n">fit_mode</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">max_sheets</span> <span class="o">=</span> <span class="n">max_sheets</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">time_budget_secs</span> <span class="o">=</span> <span class="n">time_budget_secs</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">simplify_tolerance</span> <span class="o">=</span> <span class="n">simplify_tolerance</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span> <span class="o">=</span> <span class="n">verbose</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_params</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="n">p</span> <span class="o">=</span> <span class="n">_nest_physics</span><span class="o">.</span><span class="n">NpParams</span><span class="p">()</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">num_rotations</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_rotations</span><span class="p">))</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">spacing</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">spacing</span><span class="p">)</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">simplify_tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">simplify_tolerance</span><span class="p">)</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">n_starts</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_starts</span><span class="p">)</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">part_holes_mode</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">part_holes_mode</span><span class="p">)</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">pole_max</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pole_max</span><span class="p">)</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">final_compact</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">final_compact</span><span class="p">)</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">fit_mode</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fit_mode</span><span class="p">)</span>
-        <span class="n">p</span><span class="o">.</span><span class="n">max_sheets</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_sheets</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">time_budget_secs</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">p</span><span class="o">.</span><span class="n">iter_mode</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="n">p</span><span class="o">.</span><span class="n">time_budget_secs</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">time_budget_secs</span><span class="p">)</span>
-            <span class="n">p</span><span class="o">.</span><span class="n">iter_budget</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">p</span><span class="o">.</span><span class="n">iter_mode</span> <span class="o">=</span> <span class="mi">1</span>
-            <span class="n">p</span><span class="o">.</span><span class="n">iter_budget</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">iterations</span><span class="p">)</span>
-            <span class="n">p</span><span class="o">.</span><span class="n">time_budget_secs</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="k">return</span> <span class="n">p</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Launch the solve on a background thread and return immediately.</span>
-
-<span class="sd">        Use this for live/animated UIs: poll :meth:`collision_solve.snapshot` while</span>
-<span class="sd">        :meth:`collision_solve.is_running` is true, then call :meth:`collision_solve.wait`.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        geo : :class:`compas_nest.nest_geo`</span>
-<span class="sd">            Parts to nest. ``copies`` are expanded into separate instances (the instance order matches</span>
-<span class="sd">            the snapshot/result arrays).</span>
-<span class="sd">        sheets : :class:`compas_nest.nest_sheets`</span>
-<span class="sd">            Sheets to nest into.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        :class:`collision_solve`</span>
-<span class="sd">        """</span>
-        <span class="n">parts</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">_flatten_parts</span><span class="p">(</span><span class="n">expand_copies</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">sh</span> <span class="o">=</span> <span class="n">sheets</span><span class="o">.</span><span class="n">to_arrays</span><span class="p">()</span>
-        <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">()</span>
-        <span class="c1"># The engine tiles sheet 0 up to max_sheets; cap to the sheets we actually provide so it</span>
-        <span class="c1"># never returns a sheet_id without a matching origin.</span>
-        <span class="n">n_sheets</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sheets</span><span class="o">.</span><span class="n">sheets</span><span class="p">)</span>
-        <span class="n">params</span><span class="o">.</span><span class="n">max_sheets</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_sheets</span><span class="p">,</span> <span class="n">n_sheets</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_sheets</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">n_sheets</span>
-
-        <span class="n">box</span> <span class="o">=</span> <span class="p">{}</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">():</span>
-            <span class="n">box</span><span class="p">[</span><span class="s2">"ret"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_nest_physics</span><span class="o">.</span><span class="n">nest</span><span class="p">(</span>
-                <span class="n">parts</span><span class="p">[</span><span class="s2">"vertex_counts"</span><span class="p">],</span> <span class="n">parts</span><span class="p">[</span><span class="s2">"xy"</span><span class="p">],</span>
-                <span class="n">sh</span><span class="p">[</span><span class="s2">"vertex_counts"</span><span class="p">],</span> <span class="n">sh</span><span class="p">[</span><span class="s2">"xy"</span><span class="p">],</span>
-                <span class="n">sh</span><span class="p">[</span><span class="s2">"hole_counts"</span><span class="p">],</span> <span class="n">sh</span><span class="p">[</span><span class="s2">"hole_vertex_counts"</span><span class="p">],</span> <span class="n">sh</span><span class="p">[</span><span class="s2">"hole_xy"</span><span class="p">],</span>
-                <span class="n">parts</span><span class="p">[</span><span class="s2">"hole_counts"</span><span class="p">],</span> <span class="n">parts</span><span class="p">[</span><span class="s2">"hole_vertex_counts"</span><span class="p">],</span> <span class="n">parts</span><span class="p">[</span><span class="s2">"hole_xy"</span><span class="p">],</span>
-                <span class="n">params</span><span class="p">,</span>
-                <span class="n">parts</span><span class="p">[</span><span class="s2">"rotations"</span><span class="p">],</span>   <span class="c1"># per-part rotation overrides (0 = global)</span>
-            <span class="p">)</span>
-
-        <span class="n">_nest_physics</span><span class="o">.</span><span class="n">cancel_reset</span><span class="p">()</span>
-        <span class="n">thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">work</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-        <span class="k">return</span> <span class="n">collision_solve</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">sh</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">],</span> <span class="n">parts</span><span class="p">[</span><span class="s2">"origin_index"</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="s2">"vertex_counts"</span><span class="p">]),</span> <span class="n">thread</span><span class="p">,</span> <span class="n">box</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Run the nest, blocking until done (prints progress when ``verbose``).</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        geo : :class:`compas_nest.nest_geo`</span>
-<span class="sd">            Parts to nest. ``copies`` are expanded into separate instances.</span>
-<span class="sd">        sheets : :class:`compas_nest.nest_sheets`</span>
-<span class="sd">            Sheets to nest into.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        :class:`compas_nest.nest_result`</span>
-<span class="sd">        """</span>
-        <span class="n">handle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="k">while</span> <span class="n">handle</span><span class="o">.</span><span class="n">is_running</span><span class="p">():</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
-                    <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\r</span><span class="s2">[opennest_collision] </span><span class="si">{}</span><span class="s2"> / ~</span><span class="si">{}</span><span class="s2"> rounds  (Ctrl-C = stop)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">handle</span><span class="o">.</span><span class="n">progress</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">iterations</span><span class="p">))</span>
-                    <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
-                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
-            <span class="n">handle</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">handle</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
-            <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-            <span class="nb">print</span><span class="p">(</span><span class="s2">"[opennest_collision] placed </span><span class="si">{}</span><span class="s2">/</span><span class="si">{}</span><span class="s2"> instances on </span><span class="si">{}</span><span class="s2"> sheet(s)."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">placed</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">placements</span><span class="p">),</span> <span class="n">result</span><span class="o">.</span><span class="n">n_sheets</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">result</span>
-</code></pre></div></td></tr></table></div>
-              </details>
 
 
 
@@ -2259,17 +2178,17 @@ returns the best layout found so far.</p>
 <div class="doc doc-object doc-function">
 
 
-<h4 id="compas_nest.collision.opennest_collision.start" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">start</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span></code>
+<h3 id="compas_nest.opennest_collision.start" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">start</span>
 
-<a href="#compas_nest.collision.opennest_collision.start" class="headerlink" title="Permanent link">&para;</a></h4>
 
+<a href="#compas_nest.opennest_collision.start" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">start</span><span class="p">(</span><span class="n">geo</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_geo (compas_nest.datastructures.nest_geo)" href="../compas_nest.datastructures/#compas_nest.nest_geo">nest_geo</a></span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            collision_solve (compas_nest.collision.collision_solve)" href="#compas_nest.collision_solve">collision_solve</a></span>
+</code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Launch the solve on a background thread and return immediately.</p>
-<p>Use this for live/animated UIs: poll :meth:<code>collision_solve.snapshot</code> while
-:meth:<code>collision_solve.is_running</code> is true, then call :meth:<code>collision_solve.wait</code>.</p>
+        <p>Start the solve on a background thread and return at once.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2288,12 +2207,11 @@ returns the best layout found so far.</p>
                 <code>geo</code>
             </td>
             <td>
-                  <code>:class:`compas_nest.nest_geo`</code>
+                  <code><a class="autorefs autorefs-internal" title="            nest_geo (compas_nest.datastructures.nest_geo)" href="../compas_nest.datastructures/#compas_nest.nest_geo">nest_geo</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Parts to nest. <code>copies</code> are expanded into separate instances (the instance order matches
-the snapshot/result arrays).</p>
+                <p>Parts to nest.</p>
               </div>
             </td>
             <td>
@@ -2305,7 +2223,7 @@ the snapshot/result arrays).</p>
                 <code>sheets</code>
             </td>
             <td>
-                  <code>:class:`compas_nest.nest_sheets`</code>
+                  <code><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2331,7 +2249,7 @@ the snapshot/result arrays).</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code>class:`collision_solve`</code>
+                  <code><a class="autorefs autorefs-internal" title="            collision_solve (compas_nest.collision.collision_solve)" href="#compas_nest.collision_solve">collision_solve</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2343,93 +2261,6 @@ the snapshot/result arrays).</p>
     </table>
 
 
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>compas_nest/collision.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">148</span>
-<span class="normal">149</span>
-<span class="normal">150</span>
-<span class="normal">151</span>
-<span class="normal">152</span>
-<span class="normal">153</span>
-<span class="normal">154</span>
-<span class="normal">155</span>
-<span class="normal">156</span>
-<span class="normal">157</span>
-<span class="normal">158</span>
-<span class="normal">159</span>
-<span class="normal">160</span>
-<span class="normal">161</span>
-<span class="normal">162</span>
-<span class="normal">163</span>
-<span class="normal">164</span>
-<span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
-<span class="normal">168</span>
-<span class="normal">169</span>
-<span class="normal">170</span>
-<span class="normal">171</span>
-<span class="normal">172</span>
-<span class="normal">173</span>
-<span class="normal">174</span>
-<span class="normal">175</span>
-<span class="normal">176</span>
-<span class="normal">177</span>
-<span class="normal">178</span>
-<span class="normal">179</span>
-<span class="normal">180</span>
-<span class="normal">181</span>
-<span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
-<span class="normal">185</span>
-<span class="normal">186</span>
-<span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Launch the solve on a background thread and return immediately.</span>
-
-<span class="sd">    Use this for live/animated UIs: poll :meth:`collision_solve.snapshot` while</span>
-<span class="sd">    :meth:`collision_solve.is_running` is true, then call :meth:`collision_solve.wait`.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    geo : :class:`compas_nest.nest_geo`</span>
-<span class="sd">        Parts to nest. ``copies`` are expanded into separate instances (the instance order matches</span>
-<span class="sd">        the snapshot/result arrays).</span>
-<span class="sd">    sheets : :class:`compas_nest.nest_sheets`</span>
-<span class="sd">        Sheets to nest into.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    :class:`collision_solve`</span>
-<span class="sd">    """</span>
-    <span class="n">parts</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">_flatten_parts</span><span class="p">(</span><span class="n">expand_copies</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">sh</span> <span class="o">=</span> <span class="n">sheets</span><span class="o">.</span><span class="n">to_arrays</span><span class="p">()</span>
-    <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_params</span><span class="p">()</span>
-    <span class="c1"># The engine tiles sheet 0 up to max_sheets; cap to the sheets we actually provide so it</span>
-    <span class="c1"># never returns a sheet_id without a matching origin.</span>
-    <span class="n">n_sheets</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sheets</span><span class="o">.</span><span class="n">sheets</span><span class="p">)</span>
-    <span class="n">params</span><span class="o">.</span><span class="n">max_sheets</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_sheets</span><span class="p">,</span> <span class="n">n_sheets</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_sheets</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">n_sheets</span>
-
-    <span class="n">box</span> <span class="o">=</span> <span class="p">{}</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">work</span><span class="p">():</span>
-        <span class="n">box</span><span class="p">[</span><span class="s2">"ret"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_nest_physics</span><span class="o">.</span><span class="n">nest</span><span class="p">(</span>
-            <span class="n">parts</span><span class="p">[</span><span class="s2">"vertex_counts"</span><span class="p">],</span> <span class="n">parts</span><span class="p">[</span><span class="s2">"xy"</span><span class="p">],</span>
-            <span class="n">sh</span><span class="p">[</span><span class="s2">"vertex_counts"</span><span class="p">],</span> <span class="n">sh</span><span class="p">[</span><span class="s2">"xy"</span><span class="p">],</span>
-            <span class="n">sh</span><span class="p">[</span><span class="s2">"hole_counts"</span><span class="p">],</span> <span class="n">sh</span><span class="p">[</span><span class="s2">"hole_vertex_counts"</span><span class="p">],</span> <span class="n">sh</span><span class="p">[</span><span class="s2">"hole_xy"</span><span class="p">],</span>
-            <span class="n">parts</span><span class="p">[</span><span class="s2">"hole_counts"</span><span class="p">],</span> <span class="n">parts</span><span class="p">[</span><span class="s2">"hole_vertex_counts"</span><span class="p">],</span> <span class="n">parts</span><span class="p">[</span><span class="s2">"hole_xy"</span><span class="p">],</span>
-            <span class="n">params</span><span class="p">,</span>
-            <span class="n">parts</span><span class="p">[</span><span class="s2">"rotations"</span><span class="p">],</span>   <span class="c1"># per-part rotation overrides (0 = global)</span>
-        <span class="p">)</span>
-
-    <span class="n">_nest_physics</span><span class="o">.</span><span class="n">cancel_reset</span><span class="p">()</span>
-    <span class="n">thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">work</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">collision_solve</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">sh</span><span class="p">[</span><span class="s2">"origins"</span><span class="p">],</span> <span class="n">parts</span><span class="p">[</span><span class="s2">"origin_index"</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="s2">"vertex_counts"</span><span class="p">]),</span> <span class="n">thread</span><span class="p">,</span> <span class="n">box</span><span class="p">)</span>
-</code></pre></div></td></tr></table></div>
-            </details>
     </div>
 
 </div>
@@ -2437,15 +2268,17 @@ the snapshot/result arrays).</p>
 <div class="doc doc-object doc-function">
 
 
-<h4 id="compas_nest.collision.opennest_collision.solve" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">solve</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span></code>
+<h3 id="compas_nest.opennest_collision.solve" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">solve</span>
 
-<a href="#compas_nest.collision.opennest_collision.solve" class="headerlink" title="Permanent link">&para;</a></h4>
 
+<a href="#compas_nest.opennest_collision.solve" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">solve</span><span class="p">(</span><span class="n">geo</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_geo (compas_nest.datastructures.nest_geo)" href="../compas_nest.datastructures/#compas_nest.nest_geo">nest_geo</a></span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span>
+</code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Run the nest, blocking until done (prints progress when <code>verbose</code>).</p>
+        <p>Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2464,11 +2297,11 @@ the snapshot/result arrays).</p>
                 <code>geo</code>
             </td>
             <td>
-                  <code>:class:`compas_nest.nest_geo`</code>
+                  <code><a class="autorefs autorefs-internal" title="            nest_geo (compas_nest.datastructures.nest_geo)" href="../compas_nest.datastructures/#compas_nest.nest_geo">nest_geo</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Parts to nest. <code>copies</code> are expanded into separate instances.</p>
+                <p>Parts to nest.</p>
               </div>
             </td>
             <td>
@@ -2480,7 +2313,7 @@ the snapshot/result arrays).</p>
                 <code>sheets</code>
             </td>
             <td>
-                  <code>:class:`compas_nest.nest_sheets`</code>
+                  <code><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2506,7 +2339,7 @@ the snapshot/result arrays).</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code>class:`compas_nest.nest_result`</code>
+                  <code><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2518,65 +2351,6 @@ the snapshot/result arrays).</p>
     </table>
 
 
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>compas_nest/collision.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">191</span>
-<span class="normal">192</span>
-<span class="normal">193</span>
-<span class="normal">194</span>
-<span class="normal">195</span>
-<span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span>
-<span class="normal">199</span>
-<span class="normal">200</span>
-<span class="normal">201</span>
-<span class="normal">202</span>
-<span class="normal">203</span>
-<span class="normal">204</span>
-<span class="normal">205</span>
-<span class="normal">206</span>
-<span class="normal">207</span>
-<span class="normal">208</span>
-<span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span>
-<span class="normal">212</span>
-<span class="normal">213</span>
-<span class="normal">214</span>
-<span class="normal">215</span>
-<span class="normal">216</span>
-<span class="normal">217</span>
-<span class="normal">218</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Run the nest, blocking until done (prints progress when ``verbose``).</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    geo : :class:`compas_nest.nest_geo`</span>
-<span class="sd">        Parts to nest. ``copies`` are expanded into separate instances.</span>
-<span class="sd">    sheets : :class:`compas_nest.nest_sheets`</span>
-<span class="sd">        Sheets to nest into.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    :class:`compas_nest.nest_result`</span>
-<span class="sd">    """</span>
-    <span class="n">handle</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="k">while</span> <span class="n">handle</span><span class="o">.</span><span class="n">is_running</span><span class="p">():</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
-                <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\r</span><span class="s2">[opennest_collision] </span><span class="si">{}</span><span class="s2"> / ~</span><span class="si">{}</span><span class="s2"> rounds  (Ctrl-C = stop)"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">handle</span><span class="o">.</span><span class="n">progress</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">iterations</span><span class="p">))</span>
-                <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
-            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
-    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
-        <span class="n">handle</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">handle</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">verbose</span><span class="p">:</span>
-        <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
-        <span class="nb">print</span><span class="p">(</span><span class="s2">"[opennest_collision] placed </span><span class="si">{}</span><span class="s2">/</span><span class="si">{}</span><span class="s2"> instances on </span><span class="si">{}</span><span class="s2"> sheet(s)."</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">placed</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">placements</span><span class="p">),</span> <span class="n">result</span><span class="o">.</span><span class="n">n_sheets</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">result</span>
-</code></pre></div></td></tr></table></div>
-            </details>
     </div>
 
 </div>
@@ -2589,6 +2363,260 @@ the snapshot/result arrays).</p>
 
 </div>
 
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="compas_nest.collision_solve" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">collision_solve</span>
+
+
+<a href="#compas_nest.collision_solve" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="            live_handle (compas_nest.handle.live_handle)" href="../compas_nest.handle/#compas_nest.handle.live_handle">live_handle</a></code></p>
+
+
+
+        <p>A running solve of the collision engine, from <a class="autorefs autorefs-internal" title="            start" href="#compas_nest.opennest_collision.start">opennest_collision.start</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="compas_nest.collision_solve.is_running" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">is_running</span>
+
+
+<a href="#compas_nest.collision_solve.is_running" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">is_running</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="bool">bool</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Whether the solve is still running.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="compas_nest.collision_solve.cancel" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">cancel</span>
+
+
+<a href="#compas_nest.collision_solve.cancel" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">cancel</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Ask the solve to stop soon. <code>wait</code> then returns the best layout found so far.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="compas_nest.collision_solve.wait" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">wait</span>
+
+
+<a href="#compas_nest.collision_solve.wait" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">wait</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Block until the solve has ended.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the engine cannot use the parts, sheets or settings.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="compas_nest.collision_solve.progress" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">progress</span>
+
+
+<a href="#compas_nest.collision_solve.progress" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">progress</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Rounds (collision engine) or generations (NFP engine) completed so far.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="compas_nest.collision_solve.snapshot" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">snapshot</span>
+
+
+<a href="#compas_nest.collision_solve.snapshot" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">snapshot</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The best layout so far, or the final one once the solve has ended.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
 
 
 
@@ -2627,9 +2655,53 @@ the snapshot/result arrays).</p>
       
         <footer class="md-footer">
   
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../compas_nest.nfp/" class="md-footer__link md-footer__link--prev" aria-label="Previous: NFP engine">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                NFP engine
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../compas_nest.constructive/" class="md-footer__link md-footer__link--next" aria-label="Next: Part-by-part engine">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Part-by-part engine
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Petras Vestartas
+    </div>
   
   
     Made with
@@ -2652,10 +2724,10 @@ the snapshot/result arrays).</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.indexes", "navigation.top", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

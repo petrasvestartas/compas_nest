@@ -6,11 +6,13 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="2D irregular nesting (OpenNest) for COMPAS">
+        <meta name="description" content="2D nesting for COMPAS">
       
       
         <meta name="author" content="Petras Vestartas">
       
+      
+        <link rel="canonical" href="https://petrasvestartas.github.io/compas_nest/api/compas_nest.text/">
       
       
         <link rel="prev" href="../compas_nest.pack/">
@@ -23,18 +25,18 @@
       
       
       <link rel="icon" href="../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
-        <title>Text (font) - compas_nest</title>
+        <title>Text - compas_nest</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -55,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -80,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#compas_nesttext" class="md-skip">
+        <a href="#text" class="md-skip">
           Skip to content
         </a>
       
@@ -92,9 +94,7 @@
     
       
 
-  
-
-<header class="md-header md-header--shadow" data-md-component="header">
+<header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="compas_nest" class="md-header__button md-logo" aria-label="compas_nest" data-md-component="logo">
       
@@ -115,7 +115,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Text (font)
+              Text
             
           </span>
         </div>
@@ -188,6 +188,8 @@
         </button>
       </nav>
       
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
     </form>
     <div class="md-search__output">
       <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
@@ -211,7 +213,7 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    GitHub
+    petrasvestartas/compas_nest
   </div>
 </a>
       </div>
@@ -224,6 +226,124 @@
       
       
         
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../changelog/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
           
         
       
@@ -238,8 +358,10 @@
                     
 
 
+  
 
-<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="compas_nest" class="md-nav__button md-logo" aria-label="compas_nest" data-md-component="logo">
       
@@ -256,7 +378,7 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    GitHub
+    petrasvestartas/compas_nest
   </div>
 </a>
     </div>
@@ -296,6 +418,66 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../../installation/" class="md-nav__link">
         
@@ -313,6 +495,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Migration from 0.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -346,16 +592,24 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
       
-        
+      
         
       
     
     
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
@@ -381,7 +635,7 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
@@ -414,7 +668,7 @@
   <span class="md-ellipsis">
     
   
-    01 Collision
+    01 Collision engine
   
 
     
@@ -442,7 +696,7 @@
   <span class="md-ellipsis">
     
   
-    02 NFP + GA
+    02 NFP engine
   
 
     
@@ -470,7 +724,7 @@
   <span class="md-ellipsis">
     
   
-    03 Live animation (NFP)
+    03 Watch the NFP engine
   
 
     
@@ -498,7 +752,7 @@
   <span class="md-ellipsis">
     
   
-    04 Clearance offset
+    04 Watch the collision engine
   
 
     
@@ -554,7 +808,7 @@
   <span class="md-ellipsis">
     
   
-    06 Pack (array)
+    06 Pack by count
   
 
     
@@ -582,7 +836,7 @@
   <span class="md-ellipsis">
     
   
-    07 Pack (distance)
+    07 Pack by width
   
 
     
@@ -610,7 +864,119 @@
   <span class="md-ellipsis">
     
   
-    08 Text (font)
+    08 Text
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/09_rotation_limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 Rotation limits per part
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/10_input_order/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 Parts in a fixed order
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/11_constructive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 Part-by-part engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/12_diagonal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 Parts that only fit diagonally
   
 
     
@@ -662,11 +1028,20 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
       
         
+        
+      
+      
         
       
     
@@ -751,6 +1126,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compas_nest.nfp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NFP engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../compas_nest.collision/" class="md-nav__link">
         
   
@@ -779,14 +1182,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../compas_nest.nfp/" class="md-nav__link">
+      <a href="../compas_nest.constructive/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    NFP engine
+    Part-by-part engine
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.handle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running solve
   
 
     
@@ -842,7 +1273,7 @@
   <span class="md-ellipsis">
     
   
-    Offsetting
+    Offset
   
 
     
@@ -870,7 +1301,7 @@
   <span class="md-ellipsis">
     
   
-    Pack (grid)
+    Pack
   
 
     
@@ -907,7 +1338,7 @@
   <span class="md-ellipsis">
     
   
-    Text (font)
+    Text
   
 
     
@@ -925,7 +1356,7 @@
   <span class="md-ellipsis">
     
   
-    Text (font)
+    Text
   
 
     
@@ -951,30 +1382,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#compas_nest.text" class="md-nav__link">
+  <a href="#compas_nest.text_to_polylines" class="md-nav__link">
     <span class="md-ellipsis">
       
-        text
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;text_to_polylines
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="text">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.text.text_to_polylines" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        text_to_polylines
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1015,6 +1429,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dictionaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1024,6 +1466,94 @@
     
       
       
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
   
   
   
@@ -1048,22 +1578,23 @@
     </li>
   
 
-    
-      
-      
+              
+            
+              
+                
   
   
   
   
     <li class="md-nav__item">
-      <a href="../../changelog/" class="md-nav__link">
+      <a href="../../license/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Changelog
+    License
   
 
     
@@ -1072,6 +1603,14 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1103,30 +1642,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#compas_nest.text" class="md-nav__link">
+  <a href="#compas_nest.text_to_polylines" class="md-nav__link">
     <span class="md-ellipsis">
       
-        text
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;text_to_polylines
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="text">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#compas_nest.text.text_to_polylines" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        text_to_polylines
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1150,63 +1672,24 @@
   
 
 
-<h1 id="compas_nesttext">compas_nest.text<a class="headerlink" href="#compas_nesttext" title="Permanent link">&para;</a></h1>
-
-
-<div class="doc doc-object doc-module">
-
-
-
-<h2 id="compas_nest.text" class="doc doc-heading">
-            <code>compas_nest.text</code>
-
-
-<a href="#compas_nest.text" class="headerlink" title="Permanent link">&para;</a></h2>
-
-    <div class="doc doc-contents first">
-
-        <p>Text to single-stroke polylines, using the OpenNest XML engraving fonts.</p>
-<p>Ports the OpenNest single-line font (<code>fonts/regular.xml</code> / <code>fonts/bold.xml</code>): each glyph is a set
-of stroke paths of straight segments and bulge-arcs, normalised to a 0..1 em. :func:<code>text_to_polylines</code>
-renders a string to a list of :class:<code>compas.geometry.Polyline</code> (arcs sampled to segments), scaled by
-<code>height</code> and laid out left to right. Handy for sheet-number labels on a nested layout.</p>
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
+<h1 id="text">Text<a class="headerlink" href="#text" title="Permanent link">&para;</a></h1>
 
 
 <div class="doc doc-object doc-function">
 
 
-<h3 id="compas_nest.text.text_to_polylines" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">text_to_polylines</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">font</span><span class="o">=</span><span class="s1">'regular'</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="n">H_SPACING</span><span class="p">)</span></code>
-
-<a href="#compas_nest.text.text_to_polylines" class="headerlink" title="Permanent link">&para;</a></h3>
+<h2 id="compas_nest.text_to_polylines" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">text_to_polylines</span>
 
 
-    <div class="doc doc-contents ">
+<a href="#compas_nest.text_to_polylines" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">text_to_polylines</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="n"><span title="str">str</span></span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">font</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'regular'</span><span class="p">,</span> <span class="n">frame</span><span class="p">:</span> <span class="n"><span title="compas.geometry.Frame">Frame</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">spacing</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="n"><span title="compas_nest.text.H_SPACING">H_SPACING</span></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="list">list</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">]</span>
+</code></pre></div>
 
-        <p>Render <code>text</code> to a list of single-stroke :class:<code>compas.geometry.Polyline</code>.</p>
-<p>The text is laid out on the XY plane with the first line's baseline-left at the origin, then
-oriented/placed onto <code>frame</code> — so you can drop a label anywhere (e.g. on a nested sheet) with
-any orientation. <code>frame</code> axes also scale: use a frame with unit axes to keep <code>height</code> as the
-cap height.</p>
+    <div class="doc doc-contents first">
+
+        <p>Turn text into single-stroke polylines, for example for part numbers.</p>
+<p>Arcs are divided into straight segments.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1229,7 +1712,7 @@ cap height.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The string (supports multiple lines separated by newlines).</p>
+                <p>The text. It may have several lines. Characters that the font does not have are drawn as a box.</p>
               </div>
             </td>
             <td>
@@ -1245,7 +1728,7 @@ cap height.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Cap height (em) the glyphs are scaled to.</p>
+                <p>Height of capital letters.</p>
               </div>
             </td>
             <td>
@@ -1261,7 +1744,7 @@ cap height.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Packaged font name: <code>"regular"</code> or <code>"bold"</code>.</p>
+                <p>"regular" or "bold".</p>
               </div>
             </td>
             <td>
@@ -1273,12 +1756,12 @@ cap height.</p>
                 <code>frame</code>
             </td>
             <td>
-                  <code>:class:`compas.geometry.Frame`</code>
+                  <code><span title="compas.geometry.Frame">Frame</span> | None</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Where to place/orient the text. Its origin is the text origin, its x-axis the reading
-direction and y-axis "up". Defaults to the world XY frame.</p>
+                <p>Position and direction of the text: the origin is the lower left corner of the first line, the x-axis is the
+reading direction. None = the world XY frame.</p>
               </div>
             </td>
             <td>
@@ -1294,7 +1777,7 @@ direction and y-axis "up". Defaults to the world XY frame.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Extra gap between glyphs, in em.</p>
+                <p>Gap between letters as a fraction of the height.</p>
               </div>
             </td>
             <td>
@@ -1316,7 +1799,7 @@ direction and y-axis "up". Defaults to the world XY frame.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code>list[:class:`compas.geometry.Polyline`]</code>
+                  <code><span title="list">list</span>[<span title="compas.geometry.Polyline">Polyline</span>]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -1327,115 +1810,6 @@ direction and y-axis "up". Defaults to the world XY frame.</p>
       </tbody>
     </table>
 
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>compas_nest/text.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
-<span class="normal"> 96</span>
-<span class="normal"> 97</span>
-<span class="normal"> 98</span>
-<span class="normal"> 99</span>
-<span class="normal">100</span>
-<span class="normal">101</span>
-<span class="normal">102</span>
-<span class="normal">103</span>
-<span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span>
-<span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">text_to_polylines</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">font</span><span class="o">=</span><span class="s2">"regular"</span><span class="p">,</span> <span class="n">frame</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="n">H_SPACING</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Render ``text`` to a list of single-stroke :class:`compas.geometry.Polyline`.</span>
-
-<span class="sd">    The text is laid out on the XY plane with the first line's baseline-left at the origin, then</span>
-<span class="sd">    oriented/placed onto ``frame`` — so you can drop a label anywhere (e.g. on a nested sheet) with</span>
-<span class="sd">    any orientation. ``frame`` axes also scale: use a frame with unit axes to keep ``height`` as the</span>
-<span class="sd">    cap height.</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    text : str</span>
-<span class="sd">        The string (supports multiple lines separated by newlines).</span>
-<span class="sd">    height : float, optional</span>
-<span class="sd">        Cap height (em) the glyphs are scaled to.</span>
-<span class="sd">    font : str, optional</span>
-<span class="sd">        Packaged font name: ``"regular"`` or ``"bold"``.</span>
-<span class="sd">    frame : :class:`compas.geometry.Frame`, optional</span>
-<span class="sd">        Where to place/orient the text. Its origin is the text origin, its x-axis the reading</span>
-<span class="sd">        direction and y-axis "up". Defaults to the world XY frame.</span>
-<span class="sd">    spacing : float, optional</span>
-<span class="sd">        Extra gap between glyphs, in em.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    list[:class:`compas.geometry.Polyline`]</span>
-<span class="sd">        One polyline per stroke.</span>
-<span class="sd">    """</span>
-    <span class="n">glyphs</span> <span class="o">=</span> <span class="n">_font</span><span class="p">(</span><span class="n">font</span><span class="p">)</span>
-    <span class="n">fallback</span> <span class="o">=</span> <span class="n">glyphs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"</span><span class="se">\0</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">line_i</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)):</span>
-        <span class="n">x</span> <span class="o">=</span> <span class="mf">0.0</span>
-        <span class="n">y</span> <span class="o">=</span> <span class="o">-</span><span class="n">line_i</span> <span class="o">*</span> <span class="n">V_SPACING</span> <span class="o">*</span> <span class="n">height</span>
-        <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
-            <span class="n">glyph</span> <span class="o">=</span> <span class="n">glyphs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span> <span class="n">fallback</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">glyph</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">x</span> <span class="o">+=</span> <span class="p">(</span><span class="mf">0.5</span> <span class="o">+</span> <span class="n">spacing</span><span class="p">)</span> <span class="o">*</span> <span class="n">height</span>
-                <span class="k">continue</span>
-            <span class="n">x</span> <span class="o">-=</span> <span class="n">glyph</span><span class="p">[</span><span class="s2">"start"</span><span class="p">]</span> <span class="o">*</span> <span class="n">height</span>  <span class="c1"># account for the glyph's left bearing</span>
-            <span class="k">for</span> <span class="n">stroke</span> <span class="ow">in</span> <span class="n">glyph</span><span class="p">[</span><span class="s2">"strokes"</span><span class="p">]:</span>
-                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Polyline</span><span class="p">([[</span><span class="n">x</span> <span class="o">+</span> <span class="n">px</span> <span class="o">*</span> <span class="n">height</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="n">py</span> <span class="o">*</span> <span class="n">height</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">]</span> <span class="k">for</span> <span class="p">(</span><span class="n">px</span><span class="p">,</span> <span class="n">py</span><span class="p">)</span> <span class="ow">in</span> <span class="n">stroke</span><span class="p">]))</span>
-            <span class="n">x</span> <span class="o">+=</span> <span class="n">glyph</span><span class="p">[</span><span class="s2">"end"</span><span class="p">]</span> <span class="o">*</span> <span class="n">height</span> <span class="o">+</span> <span class="n">spacing</span> <span class="o">*</span> <span class="n">height</span>
-
-    <span class="k">if</span> <span class="n">frame</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">compas.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transformation</span>
-
-        <span class="n">matrix</span> <span class="o">=</span> <span class="n">Transformation</span><span class="o">.</span><span class="n">from_frame</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-        <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="n">pl</span><span class="o">.</span><span class="n">transformed</span><span class="p">(</span><span class="n">matrix</span><span class="p">)</span> <span class="k">for</span> <span class="n">pl</span> <span class="ow">in</span> <span class="n">out</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">out</span>
-</code></pre></div></td></tr></table></div>
-            </details>
-    </div>
-
-</div>
-
-
-
-  </div>
 
     </div>
 
@@ -1470,9 +1844,53 @@ direction and y-axis "up". Defaults to the world XY frame.</p>
       
         <footer class="md-footer">
   
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../compas_nest.pack/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Pack">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Pack
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../compas_nest.viewer/" class="md-footer__link md-footer__link--next" aria-label="Next: Viewer">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Viewer
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
       <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Petras Vestartas
+    </div>
   
   
     Made with
@@ -1495,10 +1913,10 @@ direction and y-axis "up". Defaults to the world XY frame.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.indexes", "navigation.top", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
