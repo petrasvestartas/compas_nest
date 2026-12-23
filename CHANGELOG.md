@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [0.5.0] 2026-12-23
 
 ### Added
 
@@ -18,6 +18,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Changed
 
 * `compas_nest.viewer`: the layout fills the view again when the window changes, until you move the view, and stays clear of the axes. Shared cutting lines are pink.
+* The engines are the current ones of OpenNest (after 2.106). Pairs and the tidy finish of `opennest` no longer cost placed parts when time is short.
 
 ### Fixed
 
