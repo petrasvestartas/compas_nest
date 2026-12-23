@@ -8,6 +8,7 @@ from compas.scene import Scene
 from compas_nest import nest_geo
 from compas_nest import nest_sheets
 from compas_nest import opennest
+from compas_nest import text_to_polylines
 from compas_nest.viewer import add_result
 from compas_nest.viewer import show
 
@@ -27,11 +28,11 @@ for part in job["parts"]:
 width, height = job["sheets"][0][2]
 sheets = nest_sheets.from_size(width, height, count=4)
 
-# above the solver chooses the order, below it keeps the list
+# one row for every way to treat the order
 scene = Scene()
-for i, keep in enumerate([False, True]):
+for i, order in enumerate(["off", "loose", "strict"]):
     solver = opennest(
-        input_order=keep,
+        input_order=order,
         generations=20,
         smart_rotations=True,
         spacing=job["spacing"],
@@ -41,4 +42,7 @@ for i, keep in enumerate([False, True]):
     group = add_result(scene, result, sheets)
     move = Translation.from_vector([0, -1.2 * height * i, 0])
     group.transformation = move
+    for line in text_to_polylines(order, height=60):
+        line = line.translated([-300, height / 2 - 30, 0])
+        scene.add(line, parent=group, color=(0, 0, 0))
 show(scene)

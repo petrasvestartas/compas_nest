@@ -9,6 +9,7 @@ from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import edge_spacing
 from .handle import live_handle
+from .handle import part_order
 from .handle import run_to_end
 from .result import nest_result
 
@@ -87,10 +88,10 @@ class opennest:
     verbose
         Print the progress.
     input_order
-        Place parts in the order you added them, all copies of one part together. Only rotation and position are
-        optimised. A later part may still fill a gap on an earlier sheet, so sheets do not strictly follow the
-        order. A part that fits nowhere is left out and the next one is tried. Usually packs less tightly. False =
-        the engine chooses the order.
+        Place parts in the order you added them, all copies of one part together. "off" or False = the engine
+        chooses the order. "loose" or True = a later part may still fill a gap on an earlier sheet. "strict" = no
+        part goes to an earlier sheet than the part before it. A part that fits nowhere is left out and the next one
+        is tried. Usually packs less tightly.
     stagnation
         Stop when all parts are placed and this many generations brought no improvement. 0 = never.
     smart_rotations
@@ -137,7 +138,7 @@ class opennest:
         max_sheets: int = 0,
         verbose: bool = True,
         *,
-        input_order: bool = False,
+        input_order: bool | str = False,
         stagnation: int = 30,
         smart_rotations: bool = False,
         rotation_tilt: float = 0.0,
@@ -204,7 +205,7 @@ class opennest:
 
     def _options(self) -> Any:
         o = _nfp_nest.NfpOptions()
-        o.inputOrder = int(bool(self.input_order))
+        o.inputOrder = part_order(self.input_order)
         o.simplifiedSearch = int(bool(self.simplified_search))
         o.extendedSearch = int(bool(self.extended_search))
         o.skipHoles = int(not self.use_holes)

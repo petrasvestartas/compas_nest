@@ -11,7 +11,9 @@ from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .result import nest_result
 
-__all__ = ["edge_spacing", "live_handle", "run_to_end", "solve_handle"]
+__all__ = ["edge_spacing", "live_handle", "part_order", "run_to_end", "solve_handle"]
+
+ORDERS = {"off": 0, "loose": 1, "strict": 2}
 
 
 class solve_handle:
@@ -125,6 +127,15 @@ def run_to_end(handle: solve_handle, name: str, status: Callable[[], str] | None
     if status:
         print("\n[{}] placed {} of {} parts on {} sheet(s).".format(name, len(result.placed), len(result.placements), result.n_sheets))
     return result
+
+
+def part_order(value: bool | str) -> int:
+    """`input_order` of a solver as the number the engines use: 0 = off, 1 = loose, 2 = strict."""
+    if isinstance(value, bool):
+        return int(value)
+    if value not in ORDERS:
+        raise ValueError("input_order must be 'off', 'loose', 'strict', True or False, not {!r}".format(value))
+    return ORDERS[value]
 
 
 def edge_spacing(spacing: float, sheet_spacing: float | None) -> dict[str, Any]:

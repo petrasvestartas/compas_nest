@@ -11,12 +11,14 @@ from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import edge_spacing
 from .handle import live_handle
+from .handle import part_order
 from .handle import run_to_end
 from .result import nest_result
 
 __all__ = ["constructive_solve", "opennest_constructive"]
 
 STRIP: dict[str | None, int] = {None: 0, "x": 2048, "y": 4096}
+ORDER = (0, 131072, 262144)  # off, loose, strict
 LAYOUT_SEARCH = 8192
 ALIGN_ROTATIONS = 16384
 SIMPLE_CONTACTS = 32768  # searches with simplified outlines, checks with the exact ones: about 3 times faster
@@ -83,7 +85,11 @@ class opennest_constructive:
         Print the result.
     tidy
         When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
-        leaves out more parts. False = the layout as the search left it.
+        leaves out more parts. False = the layout as the search left it. Not used with `input_order`.
+    input_order
+        Place parts in the order you added them, all copies of one part together. "off" or False = the engine
+        chooses the order. "loose" or True = a later part may still fill a gap on an earlier sheet. "strict" = no
+        part goes to an earlier sheet than the part before it. `layout_search` has no effect then.
 
     """
 
@@ -105,6 +111,7 @@ class opennest_constructive:
         verbose: bool = True,
         *,
         tidy: bool = True,
+        input_order: bool | str = False,
     ) -> None:
         self.time_budget_secs = time_budget_secs
         self.rotations = rotations
@@ -121,6 +128,7 @@ class opennest_constructive:
         self.align_rotations = align_rotations
         self.verbose = verbose
         self.tidy = tidy
+        self.input_order = input_order
 
     def _params(self) -> Any:
         if self.strip not in STRIP:
@@ -133,7 +141,13 @@ class opennest_constructive:
         p.seed = int(self.seed)
         p.rotations = int(self.rotations)
         p.time_limit = max(0.0, float(self.time_budget_secs))
-        p.flags = SIMPLE_CONTACTS | STRIP[self.strip] | (LAYOUT_SEARCH if self.layout_search else 0) | (ALIGN_ROTATIONS if self.align_rotations else 0)
+        p.flags = (
+            SIMPLE_CONTACTS
+            | STRIP[self.strip]
+            | ORDER[part_order(self.input_order)]
+            | (LAYOUT_SEARCH if self.layout_search else 0)
+            | (ALIGN_ROTATIONS if self.align_rotations else 0)
+        )
         return p
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> constructive_solve:
@@ -159,7 +173,7 @@ class opennest_constructive:
         job = _constructive.Job(**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing))
         params = self._params()
         angles = [math.radians(a) for a in self.angles or []]
-        mirror, tidy = bool(self.mirror), bool(self.tidy)
+        mirror, tidy = bool(self.mirror), bool(self.tidy) and part_order(self.input_order) == 0  # tidying mixes the order
         handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, tidy)})
         handle._job = job
         return handle

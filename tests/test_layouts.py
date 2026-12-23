@@ -247,6 +247,35 @@ def test_input_order_goes_on_after_a_part_that_does_not_fit():
     assert [p["sheet_id"] for p in result.placements] == [-1, 0, 0]
 
 
+@pytest.mark.parametrize("solver", [opennest, opennest_constructive])
+@pytest.mark.parametrize("order, sheet_ids", [("loose", [0, 1, 0]), (True, [0, 1, 0]), ("strict", [0, 1, 1])])
+def test_input_order_loose_and_strict(solver, order, sheet_ids):
+    # The second part needs a new sheet. The third one fits beside the first: loose goes back, strict does not.
+    geo = nest_geo()
+    for width in (60, 70, 30):
+        geo.add_part(ring((0, 0), (width, 0), (width, 18), (0, 20)), rotations=1)
+    sheets = nest_sheets.from_size(105, 21, count=3)
+    result = solver(input_order=order, time_budget_secs=2, verbose=False).solve(geo, sheets)
+    assert [p["sheet_id"] for p in result.placements] == sheet_ids
+    check(result, sheets)
+
+
+@pytest.mark.parametrize("solver", [opennest, opennest_constructive])
+def test_input_order_strict_never_goes_back(solver, parts):
+    sheets = nest_sheets.from_size(70, 60, count=12)
+    result = solver(input_order="strict", spacing=1, time_budget_secs=2, verbose=False).solve(parts, sheets)
+    sheet_ids = [p["sheet_id"] for p in result.placements]
+    assert sheet_ids == sorted(sheet_ids) and -1 not in sheet_ids
+    check(result, sheets, 1.0)
+
+
+@pytest.mark.parametrize("solver", [opennest, opennest_constructive])
+@pytest.mark.parametrize("order", ["Strict", "keep", 2, None])
+def test_input_order_rejects_other_words(solver, order, parts, stock):
+    with pytest.raises(ValueError, match="input_order must be"):
+        solver(input_order=order, verbose=False).solve(parts, nest_sheets.from_size(150, 110))
+
+
 @pytest.mark.parametrize("placement_type", [0, 1, 2, 3])
 def test_placement_types(parts, stock, placement_type):
     result = opennest(generations=2, placement_type=placement_type, spacing=1, verbose=False).solve(parts, stock)
@@ -525,9 +554,10 @@ def test_tidy_keeps_given_angles(straight_parts, angles, mirror):
     check(result, sheets)
 
 
-def test_input_order_is_not_tidied(straight_parts):
+@pytest.mark.parametrize("order", ["loose", "strict"])
+def test_input_order_is_not_tidied(straight_parts, order):
     sheets = nest_sheets.from_size(160, 120, count=5)
-    tidy, plain = (opennest(input_order=True, generations=2, tidy=on, verbose=False).solve(straight_parts, sheets) for on in (True, False))
+    tidy, plain = (opennest(input_order=order, generations=2, tidy=on, verbose=False).solve(straight_parts, sheets) for on in (True, False))
     assert tidy.placements == plain.placements
 
 

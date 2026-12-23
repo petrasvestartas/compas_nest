@@ -12,6 +12,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 * Nine more examples: first nest, three solvers side by side, panels of a mesh, parts in holes, offcuts, grain, labels with cutting lines, snapshots,
   timber joints of compas_wood.
   Every example page shows the script in VS Code beside its result in COMPAS Desktop.
+* `input_order` takes "off", "loose" and "strict", in `opennest` and new in `opennest_constructive`. With "strict" no part goes to an earlier sheet
+  than the part before it. True is still "loose", False is "off".
 
 ### Changed
 

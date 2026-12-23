@@ -4,7 +4,7 @@ hide: [toc]
 
 # Parts in a given order
 
-The numbers are the order of the list. Above the solver chooses, below `input_order=True` keeps the list.
+The numbers are the order of the list. `off`: the solver chooses. `loose`: a later part may fill a gap on an earlier sheet. `strict`: it may not.
 
 [![Parts in a given order: the script in VS Code and its result in COMPAS Desktop](../images/10_input_order.png){ .wide loading=lazy }![Parts in a given order](../images/10_input_order_tall.png){ .tall loading=lazy }](../images/10_input_order.png)
 
@@ -15,4 +15,4 @@ The numbers are the order of the list. Above the solver chooses, below `input_or
 ```
 
 ??? note "More"
-    A new sheet is only started when the next part in the list fits on no earlier sheet. A later part may still fill a gap on an earlier sheet: it saves material.
+    `opennest_constructive` has the same three words.

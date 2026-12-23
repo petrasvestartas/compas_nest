@@ -17,7 +17,7 @@ into the holes of larger ones, and sheets can have any outline. The solvers are 
 | Angles | Steps, for example 8 per turn | Any angle | Steps, or a list of angles |
 | Sheets | Any outline, holes | Any outline, holes | Equal upright rectangles, with equal holes |
 | Overlaps | None | Rare; `result.overlaps` counts them | None |
-| Keeps the order of the parts | `input_order=True` | No | No |
+| Keeps the order of the parts | `input_order="loose"` or `"strict"` | No | `input_order="loose"` or `"strict"` |
 | Mirrored parts | No | No | `mirror=True` |
 | Shows layouts while it runs | Yes | Yes | No |
 | Grasshopper component | OpenNest2 | OpenNestCollision | OpenNestConstructive |
