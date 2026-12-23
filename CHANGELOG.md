@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.3.3] 2026-12-23
+
 ### Changed
 
 * `opennest_collision` and `opennest_constructive`: outlines grown by the spacing have far fewer points, and parts end up between 1 and 1.02 times the
