@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] 2026-12-23
+
+### Added
+
+* `cut_lines` turns parts that touch into cutting lines in which every shared line comes once, joined to as few polylines
+  as possible. It takes the result of any solver, or polylines, and returns a `cut_result` with the lines, the length and
+  the number of starts before and after. With `sheets`, lines on the sheet edge are left out.
+* `add_cut_lines` in `compas_nest.viewer` shows the shared lines on the parts, or the cutting lines alone.
+* Example 13: cut lines.
+
+### Changed
+
+* The engines are the current ones of OpenNest (4fd43d0).
+
 ## [0.2.2] 2026-12-23
 
 ### Changed
