@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://petrasvestartas.github.io/compas_nest/examples/13_cut_lines/">
       
       
-        <link rel="prev" href="../12_diagonal/">
+        <link rel="prev" href="../22_labels_and_cuts/">
       
       
         <link rel="next" href="../14_tidy/">
@@ -29,7 +29,7 @@
     
     
       
-        <title>13 Cut lines - compas_nest</title>
+        <title>Cutting lines - compas_nest</title>
       
     
     
@@ -57,6 +57,8 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -82,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#13-cut-lines" class="md-skip">
+        <a href="#cutting-lines" class="md-skip">
           Skip to content
         </a>
       
@@ -115,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              13 Cut lines
+              Cutting lines
             
           </span>
         </div>
@@ -351,6 +353,8 @@
         <div class="md-main__inner md-grid">
           
             
+              
+                
               
               <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
                 <div class="md-sidebar__scrollwrap">
@@ -590,24 +594,6 @@
       
         
       
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
-        
-      
     
     
     
@@ -671,6 +657,129 @@
   
   
   
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16_first_nest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First nest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17_three_solvers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Three solvers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
       <a href="../01_collision_viewer/" class="md-nav__link">
         
@@ -679,7 +788,7 @@
   <span class="md-ellipsis">
     
   
-    01 Collision engine
+    Any angle
   
 
     
@@ -707,231 +816,7 @@
   <span class="md-ellipsis">
     
   
-    02 NFP engine
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../03_nfp_animated/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    03 Watch the NFP engine
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../04_collision_dataset/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    04 Watch the collision engine
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../05_attributes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    05 Attributes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../06_pack_array/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    06 Pack by count
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../07_pack_distance/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    07 Pack by width
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../08_text/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    08 Text
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../09_rotation_limits/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    09 Rotation limits per part
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../10_input_order/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    10 Parts in a fixed order
+    Steps of 45 degrees
   
 
     
@@ -959,7 +844,226 @@
   <span class="md-ellipsis">
     
   
-    11 Part-by-part engine
+    Mirrored parts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parts and sheets
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parts and sheets
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19_nest_in_holes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parts in holes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20_offcuts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offcuts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21_grain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09_rotation_limits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rotation limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10_input_order/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parts in a given order
   
 
     
@@ -987,7 +1091,198 @@
   <span class="md-ellipsis">
     
   
-    12 Parts that only fit diagonally
+    Longer than the sheet
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18_mesh_panels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Panels of a mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Marks and cutting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Marks and cutting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_attributes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drill points and marks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15_labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Labels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22_labels_and_cuts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Labels and cutting lines
   
 
     
@@ -1024,7 +1319,7 @@
   <span class="md-ellipsis">
     
   
-    13 Cut lines
+    Cutting lines
   
 
     
@@ -1053,7 +1348,7 @@
   <span class="md-ellipsis">
     
   
-    14 Tidy layouts
+    Tidy layouts
   
 
     
@@ -1074,14 +1369,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../15_labels/" class="md-nav__link">
+      <a href="../08_text/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    15 Labels
+    Text
   
 
     
@@ -1090,6 +1385,389 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch the solver
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Watch the solver
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_nfp_animated/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch opennest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_collision_dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Watch opennest_collision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../23_snapshots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Snapshots
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rows
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_pack_array/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rows by count
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_pack_distance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rows by width
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    With compas_wood
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    With compas_wood
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../24_timber_joints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Timber joints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1725,7 +2403,9 @@
             
             
               
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -1749,104 +2429,82 @@
               <article class="md-content__inner md-typeset">
                 
                   
+  
+
 
 
   
   
 
 
-<h1 id="13-cut-lines">13 · Cut lines<a class="headerlink" href="#13-cut-lines" title="Permanent link">&para;</a></h1>
-<p>Parts that touch share edges. Cut one by one, every shared edge is cut twice. <a href="../../api/compas_nest.cutting/"><code>cut_lines</code></a>
-returns polylines in which it comes once, joined so that the laser starts as few times as possible. Here that saves 46 %
-of the cutting length: 1358 instead of 2499, and 16 starts instead of 22.</p>
-<ul>
-<li>Nest with <code>spacing=0</code>, and with <code>sheet_spacing=0</code> to use the sheet edge as well. <code>rotations=4</code> suits parts with right
-  angles.</li>
-<li><code>opennest</code> places parts so that they really touch. <code>opennest_collision</code> leaves small gaps: use
-  <code>cut_lines(result, tolerance=0.5)</code> for outlines in millimetres.</li>
-<li>Two parts can share an edge, so sharing saves at most half of the length. The rest here comes from the sheet edge.
-  Curved parts rarely share anything.</li>
-<li>With <code>sheets=...</code>, lines on the edge of a sheet are left out. Do that only if the sheet edge is good enough as the edge
-  of a part.</li>
-</ul>
-<div class="admonition warning">
-<p class="admonition-title">Before you cut</p>
-<ul>
-<li>A cut has a width, the kerf. On a shared line each part loses half of it, and the machine cannot compensate for that.
-  For exact sizes, nest with a distance and cut every part on its own.</li>
-<li>Parts can move when they are cut loose, and the next cut on a shared line is then wrong. Use tabs, or hold the sheet
-  down.</li>
-</ul>
-</div>
-<p>On the left the parts with the shared lines in orange, on the right only what is cut:</p>
-<p><img alt="Parts with shared lines, and the cut lines alone" src="../../images/13_cut_lines.png" /></p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas.data</span><span class="w"> </span><span class="kn">import</span> <span class="n">json_dump</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polyline</span>
+<h1 id="cutting-lines">Cutting lines<a class="headerlink" href="#cutting-lines" title="Permanent link">&para;</a></h1>
+<p><a href="../../api/compas_nest.cutting/"><code>cut_lines</code></a> cuts an edge that two parts share only once. Pink on the left: the shared edges.</p>
+<p><a href="../../images/13_cut_lines.png"><img alt="Cutting lines: the script in VS Code and its result in COMPAS Desktop" class="wide" loading="lazy" src="../../images/13_cut_lines.png" /><img alt="Cutting lines" class="tall" loading="lazy" src="../../images/13_cut_lines_tall.png" /></a></p>
+<p><a class="md-button" download="13_cut_lines.py" href="../../files/13_cut_lines.py">Download the script</a></p>
+<div class="highlight"><span class="filename">13_cut_lines.py</span><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">compas.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polyline</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Translation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas.scene</span><span class="w"> </span><span class="kn">import</span> <span class="n">Scene</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">cut_lines</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">cut_result</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">nest_geo</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">nest_result</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">nest_sheets</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">opennest</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest.viewer</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_cut_lines</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest.viewer</span><span class="w"> </span><span class="kn">import</span> <span class="n">show</span>
 
-<span class="n">OUTPUT</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"data"</span> <span class="o">/</span> <span class="s2">"output"</span> <span class="o">/</span> <span class="s2">"13_cut_lines.json"</span>
-<span class="n">WIDTH</span><span class="p">,</span> <span class="n">HEIGHT</span> <span class="o">=</span> <span class="mf">130.0</span><span class="p">,</span> <span class="mf">150.0</span>
 
-<span class="c1"># 1. parts with long straight edges: rectangles, triangles, trapezoids and squares</span>
-<span class="n">geo</span><span class="p">:</span> <span class="n">nest_geo</span> <span class="o">=</span> <span class="n">nest_geo</span><span class="p">()</span>
-<span class="n">geo</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">Polyline</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="n">geo</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">Polyline</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
-<span class="n">geo</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">Polyline</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<span class="n">geo</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">Polyline</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">outline</span><span class="p">(</span><span class="o">*</span><span class="n">points</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">Polyline</span><span class="p">([[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="n">points</span><span class="p">,</span> <span class="n">points</span><span class="p">[</span><span class="mi">0</span><span class="p">]]])</span>
 
-<span class="n">sheets</span><span class="p">:</span> <span class="n">nest_sheets</span> <span class="o">=</span> <span class="n">nest_sheets</span><span class="o">.</span><span class="n">from_size</span><span class="p">(</span><span class="n">WIDTH</span><span class="p">,</span> <span class="n">HEIGHT</span><span class="p">)</span>
 
-<span class="c1"># 2. nest without a distance, so that the parts touch</span>
-<span class="n">result</span><span class="p">:</span> <span class="n">nest_result</span> <span class="o">=</span> <span class="n">opennest</span><span class="p">(</span><span class="n">generations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">rotations</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">placement_type</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">sheet_spacing</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">geo</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
+<span class="n">parts</span> <span class="o">=</span> <span class="n">nest_geo</span><span class="p">()</span>
+<span class="n">parts</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">outline</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">parts</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">outline</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">)),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+<span class="n">parts</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">outline</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">parts</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">outline</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">sheets</span> <span class="o">=</span> <span class="n">nest_sheets</span><span class="o">.</span><span class="n">from_size</span><span class="p">(</span><span class="mi">130</span><span class="p">,</span> <span class="mi">150</span><span class="p">)</span>
 
-<span class="c1"># 3. every shared line once, and nothing on the edge of the sheet</span>
-<span class="n">cut</span><span class="p">:</span> <span class="n">cut_result</span> <span class="o">=</span> <span class="n">cut_lines</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">sheets</span><span class="o">=</span><span class="n">sheets</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"length: </span><span class="si">{:.0f}</span><span class="s2"> instead of </span><span class="si">{:.0f}</span><span class="s2">, </span><span class="si">{:.0%}</span><span class="s2"> saved"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cut</span><span class="o">.</span><span class="n">length_after</span><span class="p">,</span> <span class="n">cut</span><span class="o">.</span><span class="n">length_before</span><span class="p">,</span> <span class="n">cut</span><span class="o">.</span><span class="n">saved</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"of that on the sheet edge: </span><span class="si">{:.0f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cut</span><span class="o">.</span><span class="n">sheet_edge</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"starts: </span><span class="si">{}</span><span class="s2"> instead of </span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cut</span><span class="o">.</span><span class="n">starts_after</span><span class="p">,</span> <span class="n">cut</span><span class="o">.</span><span class="n">starts_before</span><span class="p">))</span>
+<span class="c1"># without a distance the parts touch</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">opennest</span><span class="p">(</span><span class="n">generations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">rotations</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
 
-<span class="c1"># 4. show in COMPAS Desktop: on the left the parts with the shared lines, on the right what is cut</span>
-<span class="n">scene</span><span class="p">:</span> <span class="n">Scene</span> <span class="o">=</span> <span class="n">Scene</span><span class="p">(</span><span class="s2">"Cut lines"</span><span class="p">)</span>
-<span class="n">add_cut_lines</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">cut</span><span class="p">,</span> <span class="n">result</span><span class="o">=</span><span class="n">result</span><span class="p">,</span> <span class="n">sheets</span><span class="o">=</span><span class="n">sheets</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Parts and shared lines"</span><span class="p">)</span>
-<span class="n">alone</span> <span class="o">=</span> <span class="n">add_cut_lines</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">cut</span><span class="p">,</span> <span class="n">sheets</span><span class="o">=</span><span class="n">sheets</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">"Cut lines alone"</span><span class="p">)</span>
-<span class="n">alone</span><span class="o">.</span><span class="n">transformation</span> <span class="o">=</span> <span class="n">Translation</span><span class="o">.</span><span class="n">from_vector</span><span class="p">([</span><span class="n">WIDTH</span> <span class="o">*</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">])</span>
+<span class="n">cuts</span> <span class="o">=</span> <span class="n">cut_lines</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">sheets</span><span class="o">=</span><span class="n">sheets</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.0%}</span><span class="s2"> less to cut"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cuts</span><span class="o">.</span><span class="n">saved</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"starts"</span><span class="p">,</span> <span class="n">cuts</span><span class="o">.</span><span class="n">starts_after</span><span class="p">,</span> <span class="s2">"instead of"</span><span class="p">,</span> <span class="n">cuts</span><span class="o">.</span><span class="n">starts_before</span><span class="p">)</span>
+
+<span class="n">scene</span> <span class="o">=</span> <span class="n">Scene</span><span class="p">()</span>
+<span class="n">add_cut_lines</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">cuts</span><span class="p">,</span> <span class="n">result</span><span class="o">=</span><span class="n">result</span><span class="p">,</span> <span class="n">sheets</span><span class="o">=</span><span class="n">sheets</span><span class="p">)</span>
+<span class="n">right</span> <span class="o">=</span> <span class="n">add_cut_lines</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">cuts</span><span class="p">,</span> <span class="n">sheets</span><span class="o">=</span><span class="n">sheets</span><span class="p">)</span>
+<span class="n">right</span><span class="o">.</span><span class="n">transformation</span> <span class="o">=</span> <span class="n">Translation</span><span class="o">.</span><span class="n">from_vector</span><span class="p">([</span><span class="mi">143</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <span class="n">show</span><span class="p">(</span><span class="n">scene</span><span class="p">)</span>
-
-<span class="c1"># 5. save the cutting lines to a COMPAS JSON file</span>
-<span class="n">OUTPUT</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">json_dump</span><span class="p">(</span><span class="n">cut</span><span class="p">,</span> <span class="n">OUTPUT</span><span class="p">)</span>
 </code></pre></div>
-<p><code>cut_lines</code> also takes polylines from anywhere else. Closed ones are outlines and holes, open ones are lines to cut:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">compas.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polyline</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">cut_lines</span>
-
-<span class="n">squares</span> <span class="o">=</span> <span class="p">[</span><span class="n">Polyline</span><span class="p">([[</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span> <span class="o">+</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span> <span class="o">+</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span>
-<span class="n">cut</span> <span class="o">=</span> <span class="n">cut_lines</span><span class="p">(</span><span class="n">squares</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">cut</span><span class="o">.</span><span class="n">length_before</span><span class="p">,</span> <span class="n">cut</span><span class="o">.</span><span class="n">length_after</span><span class="p">)</span>  <span class="c1"># 120.0 100.0</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">cut</span><span class="o">.</span><span class="n">starts_before</span><span class="p">,</span> <span class="n">cut</span><span class="o">.</span><span class="n">starts_after</span><span class="p">)</span>  <span class="c1"># 3 2</span>
-</code></pre></div>
-
-
-
-
-
+<ul>
+<li>Nest with <code>spacing=0</code>, and with <code>sheet_spacing=0</code> to use the sheet edge as well.</li>
+<li><code>opennest</code> places parts so that they really touch. <code>opennest_collision</code> leaves small gaps: use
+  <code>cut_lines(result, tolerance=0.5)</code> for outlines in millimetres.</li>
+<li>With <code>sheets=...</code>, lines on the edge of a sheet are left out. Do that only if the sheet edge is good enough as the edge
+  of a part.</li>
+<li><code>cut_lines</code> also takes polylines from anywhere else.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Before you cut</p>
+<p>A cut has a width, the kerf. On a shared line each part loses half of it: for exact sizes, nest with a distance. Parts can
+move when they are cut loose, so use tabs or hold the sheet down.</p>
+</div>
 
 
 
 
+
+
+
+  
+  
+
+
+
+
+  
 
 
 
@@ -1870,10 +2528,12 @@ of the cutting length: 1358 instead of 2499, and 16 starts instead of 22.</p>
   
     
       
+        
+      
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../12_diagonal/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 12 Parts that only fit diagonally">
+          <a href="../22_labels_and_cuts/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Labels and cutting lines">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1883,20 +2543,20 @@ of the cutting length: 1358 instead of 2499, and 16 starts instead of 22.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                12 Parts that only fit diagonally
+                Labels and cutting lines
               </div>
             </div>
           </a>
         
         
           
-          <a href="../14_tidy/" class="md-footer__link md-footer__link--next" aria-label="Next: 14 Tidy layouts">
+          <a href="../14_tidy/" class="md-footer__link md-footer__link--next" aria-label="Next: Tidy layouts">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                14 Tidy layouts
+                Tidy layouts
               </div>
             </div>
             <div class="md-footer__button md-icon">

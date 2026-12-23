@@ -1,0 +1,11 @@
+/* the picture of an example: side by side, or upright on a phone */
+.md-typeset img.tall { display: none; }
+@media (max-width: 44.9em) {
+  .md-typeset img.tall { display: block; }
+  .md-typeset img.wide { display: none; }
+}
+
+.md-typeset .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: 1.2rem; }
+.md-typeset .gallery p { margin: 0 0 .4rem; }
+.md-typeset .gallery img { display: block; width: 100%; background: #fff; border: 1px solid #ddd; }
+.md-typeset .gallery img:hover { border-color: #d81b60; }
