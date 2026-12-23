@@ -1,6 +1,7 @@
 """Every script in the examples folder runs, without a viewer."""
 
 import runpy
+import time
 from pathlib import Path
 
 import pytest
@@ -17,8 +18,9 @@ def test_example(script, tmp_path, monkeypatch):
     shown = []
 
     def animate(handle, geo, sheets, **settings):
+        time.sleep(0.5)  # until the engine has cleared the layout of the solve before
         while handle.is_running() and not handle.snapshot().placed:
-            pass
+            time.sleep(0.05)
         handle.cancel()
         assert handle.wait().placed
         shown.append(sheets)
