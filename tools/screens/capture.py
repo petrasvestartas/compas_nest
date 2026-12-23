@@ -39,13 +39,14 @@ SCALE = 2  # pixels per point
 PORT = 9333
 WAIT = {"03": 40, "04": 80}  # seconds until the picture, where the viewer shows a running solve
 LINE = 21  # height of a line of code
+BARS = 258  # height of VS Code without the lines of code, when the terminal has five lines
 
 
 def places(layout: str, lines: int) -> tuple:
     """Size of the display in points, and the places of VS Code and the viewer: x, y, width, height."""
     if layout == "wide":
         return (1840, 960), (0, 0, 800, 960), (800, 0, 1040, 960)
-    code = 240 + LINE * min(lines, 40)  # upright, for phones: VS Code is as high as the script
+    code = BARS + LINE * min(lines, 40)  # upright, for phones: VS Code is as high as the script
     return (760, code + 600), (0, 0, 760, code), (0, code, 760, 600)
 
 
@@ -200,7 +201,7 @@ class Code:
         log = open(STATE / "code.log", "w")
         self.process = subprocess.Popen(command, env=env, stdout=log, stderr=log, start_new_session=True)
         self.count = 0
-        self.socket = websocket.create_connection(self._address(), suppress_origin=True, timeout=30)
+        self.socket = websocket.create_connection(self._address(), suppress_origin=True, timeout=120)
 
     @staticmethod
     def folders() -> list[str]:
@@ -309,8 +310,8 @@ def capture(script: Path, layout: str, keep: bool) -> None:
         code.wait("document.querySelector('.statusbar').textContent.includes('.venv')")
         time.sleep(3)
         code.command("View: Close Primary Side Bar")
-        room = (screen.editor[3] - 240) // LINE
-        code.scroll(max(0, min(len(text) - room, imports)))  # a long script starts below its imports
+        hidden = max(0, len(text) - (screen.editor[3] - BARS) // LINE)
+        code.scroll(hidden if hidden <= imports + 2 else imports)  # a long script starts below its imports
         code.command("Terminal: Create New Terminal")
         code.wait("!!document.querySelector('.terminal-wrapper.active .xterm')")
         code.terminal_height(150)

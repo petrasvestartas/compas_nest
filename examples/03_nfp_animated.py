@@ -18,7 +18,7 @@ sheets = nest_sheets.from_size(510, 635, count=2)
 solver = opennest(
     generations=1000,
     spacing=1,
-    seed=7,
+    seed=1,
     try_all_rotations=False,
     stagnation=200,
 )

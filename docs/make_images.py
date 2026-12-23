@@ -22,10 +22,8 @@ from compas_desktop import Viewer
 from PIL import Image
 from PIL import ImageChops
 from PySide6.QtCore import QBuffer
-from PySide6.QtCore import Qt
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QDockWidget
-from PySide6.QtWidgets import QTreeWidget
 from PySide6.QtWidgets import QWidget
 
 import compas_nest.viewer
@@ -33,7 +31,6 @@ import compas_nest.viewer
 ROOT = Path(__file__).parent.parent
 SIZE = (1600, 1000)
 GIF_SIZE = (1440, 900)
-SIDEBAR = 230  # width of the scene tree
 ANIMATED = {"03": 120, "04": 300}  # recorded until the solve ends, or for this many seconds
 FRAMES = 21  # of a recording
 
@@ -49,21 +46,12 @@ def grab(viewer: Viewer) -> Image.Image:
 
 
 def arrange(viewer: Viewer) -> None:
-    """Give the layout the room: a narrow sidebar with only the groups open that fit it."""
+    """Give the layout the whole window."""
     viewer.window.resize(*SIZE)
-    docks = [dock for dock in viewer.window.findChildren(QDockWidget) if dock.isVisible()]
-    viewer.window.resizeDocks(docks, [SIDEBAR] * len(docks), Qt.Orientation.Horizontal)
+    for dock in viewer.window.findChildren(QDockWidget):
+        dock.hide()
     for axes in viewer.window.findChildren(QWidget, "viewport.worldOrientation"):
         axes.hide()  # it would cover a corner of the layout
-    collapse(viewer)
-
-
-def collapse(viewer: Viewer) -> None:
-    """Close the groups in the scene tree, except the first level."""
-    for tree in viewer.window.findChildren(QTreeWidget):
-        if tree.topLevelItemCount():
-            tree.collapseAll()
-            tree.expandToDepth(0)
 
 
 def show_and_record(viewer: Viewer) -> None:
@@ -74,8 +62,7 @@ def show_and_record(viewer: Viewer) -> None:
 
     def step() -> None:
         ended = not handles[0].is_running() or time.monotonic() > end
-        if handles[0].snapshot().placed:
-            collapse(viewer)  # a new layout opens them again
+        if time.monotonic() > start + 1.5 and handles[0].snapshot().placed:  # by then the window has its size
             frame = grab(viewer).resize(GIF_SIZE, Image.Resampling.LANCZOS)
             if not frames or ImageChops.difference(frame, frames[-1]).getbbox():
                 frames.append(frame)
@@ -108,8 +95,17 @@ if __name__ == "__main__":
     animate = compas_nest.viewer.animate
 
     def animate_and_keep(handle, *args, **kwargs) -> None:
-        """Remember the solve, to know when it ends."""
+        """Remember the solve, to know when it ends, and show no layout with fewer parts than the one before."""
         handles.append(handle)
+        snapshot, best = handle.snapshot, [None]
+
+        def fuller():
+            layout = snapshot()
+            if best[0] is None or len(layout.placed) >= len(best[0].placed):
+                best[0] = layout
+            return best[0]
+
+        handle.snapshot = fuller
         animate(handle, *args, **kwargs)
 
     compas_nest.viewer.animate = animate_and_keep
