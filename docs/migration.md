@@ -69,7 +69,7 @@ an angle at which it fits. In 0.1 it was left out. If only the steps are allowed
 
 ## Viewer
 
-[`animate`][compas_nest.viewer.animate] now uses COMPAS Desktop instead of compas_viewer, and fills the parts in one colour per kind. See
+[`animate`][compas_nest.viewer.animate] now uses COMPAS Desktop instead of compas_viewer. See
 [Installation](installation.md#the-viewer).
 
 ## Removed

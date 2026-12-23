@@ -1,6 +1,5 @@
 from pathlib import Path
 
-from compas.colors import Color
 from compas.data import json_dump
 from compas.geometry import Frame
 from compas.geometry import Polyline
@@ -23,10 +22,10 @@ bold: list[Polyline] = text_to_polylines("bold font", height=10.0, font="bold", 
 # 3. show the text in COMPAS Desktop
 scene: Scene = Scene("Text")
 text = scene.add_group("Text")
-for name, lines, color in (("regular", strokes, EDGE_COLOR), ("bold", bold, Color.from_hex("#0072B2"))):
+for name, lines in (("regular", strokes), ("bold", bold)):
     group = scene.add_group(name, parent=text)
     for i, stroke in enumerate(lines):
-        scene.add(stroke, parent=group, name="stroke {}".format(i + 1), color=color, linewidth=3)
+        scene.add(stroke, parent=group, name="stroke {}".format(i + 1), color=EDGE_COLOR, linewidth=3)
 show(scene)
 
 # 4. save the polylines to JSON

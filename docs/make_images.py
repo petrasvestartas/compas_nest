@@ -33,7 +33,7 @@ SIZE = (1600, 1000)
 GIF_SIZE = (1440, 900)
 SIDEBAR = 230  # width of the scene tree
 ANIMATED = {"03": 120, "04": 300}  # recorded until the solve ends, or for this many seconds
-FRAMES = 24  # of a recording
+FRAMES = 21  # of a recording
 
 show = Viewer.show
 

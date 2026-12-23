@@ -117,7 +117,7 @@ def test_scene_groups(result):
     # needs no viewer
     from compas.scene import Scene
 
-    from compas_nest.viewer import PART_COLORS
+    from compas_nest.viewer import PART_COLOR
     from compas_nest.viewer import add_result
 
     scene = Scene("Test")
@@ -127,7 +127,7 @@ def test_scene_groups(result):
     parts = nest.children[1].children
     assert [part.name for part in parts] == ["Part 1"] * 3
     assert [child.name for child in parts[0].children] == ["Part 1 attribute"] * 2
-    assert parts[0].color == PART_COLORS[0]
+    assert parts[0].color == PART_COLOR
     assert len(parts[0].item.boundaries) == 2  # outline and hole: one face
 
 
@@ -142,6 +142,16 @@ def test_scene_outlines_only(result):
     objects = [node for node in nest.descendants if getattr(node, "item", None) is not None]
     assert any(isinstance(node.item, Polyline) for node in objects)
     assert all(node.color == EDGE_COLOR for node in objects if isinstance(node.item, Polyline))
+
+
+def test_scene_part_color(result):
+    from compas.colors import Color
+    from compas.scene import Scene
+
+    from compas_nest.viewer import add_result
+
+    parts = add_result(Scene("Test"), result, color=Color.red()).children[0].children
+    assert {part.color.hex for part in parts} == {Color.red().hex}
 
 
 def test_scene_with_holes_that_touch():

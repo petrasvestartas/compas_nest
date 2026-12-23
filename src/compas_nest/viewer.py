@@ -5,7 +5,6 @@
 
 import math
 import os
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 from typing import Any
 
@@ -22,16 +21,13 @@ from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import live_handle
 from .result import nest_result
-from .types import PlacedPart
 
 if TYPE_CHECKING:
     from compas_desktop import Viewer  # type: ignore
 
-__all__ = ["EDGE_COLOR", "PART_COLORS", "SHEET_COLOR", "add_result", "animate", "show"]
+__all__ = ["EDGE_COLOR", "PART_COLOR", "SHEET_COLOR", "add_result", "animate", "show"]
 
-PartColor = Color | Callable[[PlacedPart], Color] | None
-
-PART_COLORS = [Color.from_hex(c) for c in ("#8ECAE6", "#F4978E", "#95D5B2", "#FFD166", "#B8B8FF", "#F7B267", "#A7C957")]
+PART_COLOR = Color.from_hex("#8ECAE6")
 SHEET_COLOR = Color.from_hex("#EDEDED")
 EDGE_COLOR = Color.from_hex("#2B2D42")
 
@@ -71,20 +67,12 @@ def _add_sheets(scene: Scene, parent: Any, sheets: nest_sheets, count: int | Non
     return group
 
 
-def _part_color(color: PartColor, part: PlacedPart, fill: bool) -> Color:
-    if color is None:
-        if not fill:
-            return EDGE_COLOR
-        return PART_COLORS[part["part_index"] % len(PART_COLORS)]
-    return color if isinstance(color, Color) else color(part)
-
-
 def add_result(
     scene: Scene,
     result: nest_result,
     sheets: nest_sheets | None = None,
     name: str = "Nest",
-    color: PartColor = None,
+    color: Color | None = None,
     fill: bool = True,
 ) -> Any:
     """Add a layout to a scene: one group for the sheets, and one group of parts per sheet.
@@ -102,8 +90,7 @@ def add_result(
     name
         Name of the group around everything.
     color
-        Color of the parts, or a function that gives the color of a placed part. None = one color per kind of part
-        (`PART_COLORS`), or dark outlines without `fill`.
+        Color of all parts. None = `PART_COLOR`, or dark outlines without `fill`.
     fill
         Fill the parts and sheets. False = only outlines.
 
@@ -113,6 +100,7 @@ def add_result(
         The group around everything. Set its `transformation` to move the layout.
 
     """
+    color = color or (PART_COLOR if fill else EDGE_COLOR)
     nest = scene.add_group(name)
     placed = result.placed_polylines()
     if sheets is not None:
@@ -121,7 +109,7 @@ def add_result(
         parts = scene.add_group("Parts on sheet {}".format(group["sheet_id"] + 1), parent=nest)
         for part in group["parts"]:
             label = "Part {}".format(part["part_index"] + 1)
-            region = _add_region(scene, parts, label, part["outline"], part["holes"], _part_color(color, part, fill), fill, 1.0)
+            region = _add_region(scene, parts, label, part["outline"], part["holes"], color, fill, 1.0)
             for attribute in part["attributes"]:
                 scene.add(attribute, parent=region, name="{} attribute".format(label), color=EDGE_COLOR)
     return nest
@@ -191,6 +179,7 @@ def animate(
     sheets: nest_sheets,
     save: str | os.PathLike[str] | None = None,
     park: float = -80.0,
+    color: Color | None = None,
 ) -> None:
     """Show a running solve in COMPAS Desktop until the window is closed. Closing the window ends the solve.
 
@@ -210,6 +199,8 @@ def animate(
         to it.
     park
         Distance in y at which parts are drawn that have no place yet. The first view shows only the sheets.
+    color
+        Color of all parts. None = `PART_COLOR`.
 
     """
     scene = Scene("Nest")
@@ -220,8 +211,7 @@ def animate(
     parts = []
     for i, part in enumerate(geo.parts):
         for _ in range(max(1, int(part.get("copies", 1)))):
-            color = PART_COLORS[i % len(PART_COLORS)]
-            parts.append(_add_region(scene, parent, "Part {}".format(i + 1), part["outline"], part.get("holes", []), color, True, 1.0))
+            parts.append(_add_region(scene, parent, "Part {}".format(i + 1), part["outline"], part.get("holes", []), color or PART_COLOR, True, 1.0))
     parked = Translation.from_vector([0.0, park, 0.0])
 
     def update() -> None:
