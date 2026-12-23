@@ -298,8 +298,8 @@ private:
     double gap = 0.0;
 };
 
-// The layout of an engine that has ended, for as long as the tidy finish works on it.
-class Finished
+// A layout that the solving thread and the threads that look at it share.
+class Shared
 {
 public:
     void set(std::vector<Pose> poses) { const std::lock_guard<std::mutex> lock(mutex); at = std::move(poses); }

@@ -95,17 +95,8 @@ if __name__ == "__main__":
     animate = compas_nest.viewer.animate
 
     def animate_and_keep(handle, *args, **kwargs) -> None:
-        """Remember the solve, to know when it ends, and show no layout with fewer parts than the one before."""
+        """Remember the solve, to know when it ends."""
         handles.append(handle)
-        snapshot, best = handle.snapshot, [None]
-
-        def fuller():
-            layout = snapshot()
-            if best[0] is None or len(layout.placed) >= len(best[0].placed):
-                best[0] = layout
-            return best[0]
-
-        handle.snapshot = fuller
         animate(handle, *args, **kwargs)
 
     compas_nest.viewer.animate = animate_and_keep

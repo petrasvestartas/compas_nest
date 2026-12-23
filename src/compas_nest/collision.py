@@ -36,8 +36,8 @@ class opennest_collision:
         Rounds of pushing parts apart. About 4000 packs tightly, 1 gives a rough preview. The same number and seed
         give the same layout.
     num_rotations
-        Start angles tried per part. A part without its own limit can end at any angle in between. To limit the
-        angles, use `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part].
+        Number of start angles; parts end at any angle. 1 = parts are not turned. To limit the angles of a part, use
+        `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part].
     spacing
         Smallest distance between two parts.
     seed

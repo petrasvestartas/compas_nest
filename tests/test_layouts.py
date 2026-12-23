@@ -581,6 +581,9 @@ def test_tidy_keeps_holes_empty_when_asked():
     assert not any(other.within(frame) for other in others)
 
 
+SOLVERS = [opennest, opennest_collision, opennest_constructive]
+
+
 @pytest.mark.parametrize("solver", solvers())
 def test_layout_does_not_disappear_while_it_is_tidied(solver, straight_parts):
     handle = solver(spacing=1.0).start(straight_parts, nest_sheets.from_size(160, 120, count=5))
@@ -592,3 +595,50 @@ def test_layout_does_not_disappear_while_it_is_tidied(solver, straight_parts):
     first = next((i for i, placed in enumerate(seen) if placed), len(seen))
     assert 0 not in seen[first:]
     assert handle.wait().placed
+
+
+@pytest.mark.parametrize("solver", SOLVERS)
+def test_layout_does_not_disappear_when_the_engine_ends(solver):
+    geo = nest_geo()
+    geo.add_part(rect(30, 20), copies=12)
+    settings = {opennest: {"generations": 2}, opennest_collision: {"iterations": 60}, opennest_constructive: {"restarts": 1}}[solver]
+    for _ in range(60):
+        handle = solver(verbose=False, **settings).start(geo, nest_sheets.from_size(100, 100, count=2))
+        shown = False
+        while handle.is_running():  # no pause: the moment is short
+            placed = any(sheet >= 0 for sheet in handle._job.layout()[1])
+            assert placed or not shown
+            shown = placed
+        assert handle.wait().placed
+
+
+def test_collision_without_rotations(straight_parts):
+    solver = opennest_collision(num_rotations=1, iterations=600, verbose=False)
+    sheets = nest_sheets.from_size(160, 120, count=8)
+    result = solver.solve(straight_parts, sheets)
+    assert result.placed and all(is_step(math.degrees(p["angle"]), 1) for p in result.placed)
+    check(result, sheets)
+
+
+def test_snapshot_is_not_the_one_of_the_solve_before(parts, stock):
+    before = opennest(generations=2, verbose=False).solve(parts, stock)
+    assert len(before.placed) == 16
+    geo = nest_geo()
+    for i in range(16):
+        geo.add_part(blob(i, 400))  # no part fits
+    for _ in range(5):
+        handle = opennest(generations=2, verbose=False).start(geo, stock)
+        while handle.is_running():
+            assert not handle.snapshot().placed
+        assert not handle.wait().placed
+
+
+def test_snapshot_of_collision_keeps_earlier_sheets(straight_parts):
+    handle = opennest_collision(iterations=4000, verbose=False).start(straight_parts, nest_sheets.from_size(160, 120, count=8))
+    last = 0
+    while handle.is_running():
+        used = {p["sheet_id"] for p in handle.snapshot().placed}
+        assert not used or 0 in used
+        last = max(last, *used, 0)
+        time.sleep(0.02)
+    assert last >= 2

@@ -9,6 +9,7 @@
 #include <nanobind/stl/vector.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <stdexcept>
 #include <string>
@@ -50,6 +51,10 @@ public:
 
     auto run(NfpParams p, NfpOptions options)
     {
+        // The engine keeps the layout of the solve before until the next one begins. A call without parts drops it.
+        nfp_nest_ex(0, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, 0, nullptr, nullptr, nullptr, nullptr,
+                    nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        begun = true;
         p.spacing = enlarged * spacing;
         p.sheetSpacing = enlarged * engine_sheet_spacing;
         options.structSize = static_cast<int>(sizeof options);
@@ -94,7 +99,7 @@ public:
         std::vector<double> tx(n), ty(n), angle(n);
         std::vector<int> sheet(n, -1), part(n, -1);
         int used = 0;
-        if (nfp_poll_layout(n, tx.data(), ty.data(), angle.data(), sheet.data(), part.data(), &used) <= 0)
+        if (!begun || nfp_poll_layout(n, tx.data(), ty.data(), angle.data(), sheet.data(), part.data(), &used) <= 0)
             std::fill(sheet.begin(), sheet.end(), -1);
         return read(tx, ty, angle, sheet);
     }
@@ -131,6 +136,7 @@ private:
     regions::Job job;
     regions::Flat parts, sheets;
     double spacing, engine_sheet_spacing, enlarged = 1.0;
+    std::atomic<bool> begun{false};
 };
 
 NB_MODULE(_nfp_nest, m)

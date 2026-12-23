@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+* `opennest_collision(num_rotations=1)` does not turn parts.
+
+### Fixed
+
+* `snapshot` right after `start` could show the layout of the solve before, and `opennest_collision` left out the parts of earlier sheets.
+* `snapshot` could be empty for a moment when the engine of `opennest_collision` or `opennest_constructive` had just ended.
+
 ## [0.5.0] 2026-12-23
 
 ### Added

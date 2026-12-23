@@ -54,6 +54,7 @@ public:
     auto run(NpParams p, bool tidy)
     {
         stop = false;
+        shown.set({});
         const int n = static_cast<int>(part_of.size()), sheet_count = static_cast<int>(sheets.counts.size());
         // 0 means six sheets to the engine, and more than there are would give sheets that do not exist
         p.max_sheets = p.max_sheets > 0 ? std::min(p.max_sheets, sheet_count) : sheet_count;
@@ -67,10 +68,10 @@ public:
                                  tx.data(), ty.data(), angle.data(), sheet.data(), &used);
         if (code != 0) throw std::runtime_error("the collision engine could not use the outlines (code " + std::to_string(code) + ")");
         std::vector<regions::Pose> at = poses(tx, ty, angle, sheet);
+        finished.set(at);
         if (tidy && !stop)
         {
-            finished.set(at);
-            job.tidy(at, 0, p.part_holes_mode != 0, stop);
+            job.tidy(at, p.num_rotations == 1 ? 1 : 0, p.part_holes_mode != 0, stop);
         }
         return read(at);
     }
@@ -81,12 +82,15 @@ public:
         std::vector<double> tx(n), ty(n), angle(n);
         std::vector<int> sheet(n, -1);
         int used = 0;
-        if (np_poll_layout(n, tx.data(), ty.data(), angle.data(), sheet.data(), &used) <= 0)
+        if (np_poll_layout(n, tx.data(), ty.data(), angle.data(), sheet.data(), &used) > 0)
         {
-            const std::vector<regions::Pose> at = finished.get();
-            if (!at.empty()) return read(at);
-            std::fill(sheet.begin(), sheet.end(), -1);
+            const std::vector<regions::Pose> at = poses(tx, ty, angle, sheet);
+            shown.set(at);
+            return read(at);
         }
+        for (const std::vector<regions::Pose> &at : {finished.get(), shown.get()})
+            if (!at.empty()) return read(at);
+        std::fill(sheet.begin(), sheet.end(), -1);
         return read(poses(tx, ty, angle, sheet));
     }
 
@@ -110,7 +114,8 @@ private:
     regions::Flat parts, sheets;        // parts: one entry per copy
     std::vector<int> part_of, limits;   // per copy
     double enlarged = 1.0;
-    regions::Finished finished;
+    regions::Shared finished;           // of the engine, while the tidy finish works on it
+    mutable regions::Shared shown;      // last one with parts that layout() gave: the engine ends before `finished` is set
 };
 
 NB_MODULE(_nest_physics, m)

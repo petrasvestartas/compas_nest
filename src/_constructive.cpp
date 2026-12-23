@@ -9,7 +9,6 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
-#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -61,6 +60,7 @@ public:
     auto run(NcParams p, const std::vector<double> &angles, bool mirror, bool tidy)
     {
         stop = false;
+        shown.set({});
         const int part_count = static_cast<int>(job.parts.size()), n = job.instance_count();
         std::vector<double> allowed;
         std::vector<int> starts, counts;
@@ -92,16 +92,25 @@ public:
         if (code < 0) throw std::invalid_argument(nc_last_error());
 
         std::vector<regions::Pose> found = poses(at);
+        finished.set(found);
         if (tidy && !stop)
         {
-            finished.set(found);
             job.tidy(found, angles.empty() ? std::max(1, p.rotations) : equal_steps(angles), true, stop);
         }
         return read(found);
     }
 
     // best layout of the running solve; before the first one every copy is without a sheet
-    auto layout() const
+    auto layout() const { return read(current()); }
+
+    int placed() const
+    {
+        const std::vector<regions::Pose> at = current();
+        return static_cast<int>(std::count_if(at.begin(), at.end(), [](const regions::Pose &pose) { return pose.sheet >= 0; }));
+    }
+
+private:
+    std::vector<regions::Pose> current() const
     {
         std::vector<NcPlacement> at(job.instance_count());
         size_t k = 0;
@@ -112,20 +121,16 @@ public:
                 at[k].copy = c;
                 at[k].sheet = -1;
             }
-        const std::vector<regions::Pose> done = finished.get();
-        if (nc_poll(at.data(), static_cast<int>(at.size()), nullptr) <= 0 && !done.empty()) return read(done);
-        return read(poses(at));
+        if (nc_poll(at.data(), static_cast<int>(at.size()), nullptr) > 0)
+        {
+            shown.set(poses(at));
+            return poses(at);
+        }
+        for (const std::vector<regions::Pose> &last : {finished.get(), shown.get()})
+            if (!last.empty()) return last;
+        return poses(at);
     }
 
-    int placed() const
-    {
-        const int running = nc_poll(nullptr, std::numeric_limits<int>::max(), nullptr);
-        if (running > 0) return running;
-        const std::vector<regions::Pose> done = finished.get();
-        return static_cast<int>(std::count_if(done.begin(), done.end(), [](const regions::Pose &pose) { return pose.sheet >= 0; }));
-    }
-
-private:
     static std::vector<regions::Pose> poses(const std::vector<NcPlacement> &at)
     {
         std::vector<regions::Pose> out;
@@ -175,7 +180,8 @@ private:
     regions::Job job;
     std::vector<double> xy;
     std::vector<int> ring_starts, ring_sizes, ring_parts, ring_holes;
-    regions::Finished finished;
+    regions::Shared finished;           // of the engine, while the tidy finish works on it
+    mutable regions::Shared shown;      // last one with parts that layout() gave: the engine ends before `finished` is set
 };
 
 NB_MODULE(_constructive, m)
