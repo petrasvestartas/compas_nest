@@ -106,6 +106,11 @@ class opennest:
         drawn. Meant for parts with many points; it does not help with simple parts.
     extended_search
         Wider genetic search: each part also carries its own placement rule, and whole parts are moved in the order.
+    tidy
+        When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
+        leaves out more parts. False = the layout as the search left it.
+        Here some equal parts are also joined in pairs before the search, which takes about 10 % more time. Not used
+        with `input_order` and `mode=0`.
 
     """
 
@@ -139,6 +144,7 @@ class opennest:
         exact_voids: bool = False,
         simplified_search: bool = False,
         extended_search: bool = False,
+        tidy: bool = True,
     ) -> None:
         self.generations = generations
         self.rotations = rotations
@@ -167,6 +173,7 @@ class opennest:
         self.exact_voids = exact_voids
         self.simplified_search = simplified_search
         self.extended_search = extended_search
+        self.tidy = tidy
 
     def _params(self) -> Any:
         if self.placement_type not in (0, 1, 2, 3):
@@ -201,6 +208,7 @@ class opennest:
         o.simplifiedSearch = int(bool(self.simplified_search))
         o.extendedSearch = int(bool(self.extended_search))
         o.skipHoles = int(not self.use_holes)
+        o.tidy = o.blocks = int(bool(self.tidy))
         return o
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> nfp_solve:

@@ -9,6 +9,7 @@ import pytest
 from compas.geometry import Polyline
 from shapely.geometry import Polygon
 
+from compas_nest import cut_lines
 from compas_nest import nest_geo
 from compas_nest import nest_sheets
 from compas_nest import offset_geo
@@ -458,3 +459,95 @@ def test_use_holes_off_keeps_holes_free():
         result = opennest(spacing=2, seed=1, generations=3, use_holes=use_holes).solve(geo, sheets)
         frame, small = sorted((polygon(p["outline"]) for g in result.placed_polylines() for p in g["parts"]), key=lambda x: -x.area)
         assert small.within(frame) == use_holes
+
+
+def shared_length(result):
+    """Length of the edges that placed parts have in common."""
+    cut = cut_lines(result, tolerance=0.02)
+    return cut.length_before - cut.length_after
+
+
+@pytest.fixture
+def straight_parts():
+    """Parts with straight edges on several sheets."""
+    geo = nest_geo()
+    geo.add_part(ring((0, 0), (60, 0), (0, 40)), copies=14)  # right triangles
+    geo.add_part(ring(*L_SHAPE), copies=8)
+    geo.add_part(ring((0, 0), (50, 0), (40, 20), (10, 20), at=(900, 40)), copies=6)
+    geo.add_part(rect(30, 18), copies=6)
+    return geo
+
+
+@pytest.mark.parametrize("solver", solvers())
+@pytest.mark.parametrize("unit", [1, 0.001])
+@pytest.mark.parametrize("spacing, edge", [(0, None), (2, None), (2, 5), (4, 0), (6, 0), (0, 3)])
+def test_tidy(solver, straight_parts, spacing, edge, unit):
+    geo, sheets = nest_geo(), nest_sheets()
+    for part in straight_parts.parts:
+        geo.add_part(part["outline"].scaled(unit), copies=part["copies"])
+    for x in (0, 250, 500, 750, 1000):
+        sheets.add_sheet(rect(160, 120, x, 30).scaled(unit), holes=[rect(20, 14, x + 60, 90).scaled(unit)])
+    edge = edge if edge is None else edge * unit
+    tidy, plain = (solver(spacing=spacing * unit, sheet_spacing=edge, tidy=on).solve(geo, sheets) for on in (True, False))
+    for result in (tidy, plain):
+        check(result, sheets, spacing * unit, edge, tolerance=2e-3 * unit)
+    assert len(tidy.placed) >= len(plain.placed)
+    assert tidy.n_sheets <= plain.n_sheets
+    assert tidy.placements != plain.placements
+
+
+@pytest.mark.parametrize("solver", solvers()[1:])
+def test_tidy_parts_share_more_edges(solver, straight_parts):
+    sheets = nest_sheets.from_size(160, 120, count=5)
+    tidy, plain = (solver(tidy=on).solve(straight_parts, sheets) for on in (True, False))
+    assert shared_length(tidy) > shared_length(plain)
+    # the same search came before: every copy is still on its sheet
+    assert [p["sheet_id"] for p in tidy.placements] == [p["sheet_id"] for p in plain.placements]
+
+
+@pytest.mark.parametrize("solver", solvers())
+@pytest.mark.parametrize("limit", [1, 2, 4, 6])
+def test_tidy_keeps_rotation_limits(solver, straight_parts, limit):
+    for part in straight_parts.parts:
+        part["rotations"] = limit
+    sheets = nest_sheets.from_size(160, 120, count=5)
+    result = solver(spacing=1.0).solve(straight_parts, sheets)
+    assert all(is_step(math.degrees(p["angle"]), limit) for p in result.placed)
+    check(result, sheets, 1.0)
+
+
+@pytest.mark.parametrize("angles", [[10, 190], [0, 30], [5, 95, 185, 275]])
+@pytest.mark.parametrize("mirror", [False, True])
+def test_tidy_keeps_given_angles(straight_parts, angles, mirror):
+    sheets = nest_sheets.from_size(160, 120, count=6)
+    result = opennest_constructive(angles=angles, mirror=mirror, time_budget_secs=0, restarts=1, verbose=False).solve(straight_parts, sheets)
+    assert {round(math.degrees(p["angle"]), 4) % 360 for p in result.placed} <= set(angles)
+    check(result, sheets)
+
+
+def test_input_order_is_not_tidied(straight_parts):
+    sheets = nest_sheets.from_size(160, 120, count=5)
+    tidy, plain = (opennest(input_order=True, generations=2, tidy=on, verbose=False).solve(straight_parts, sheets) for on in (True, False))
+    assert tidy.placements == plain.placements
+
+
+def test_tidy_keeps_holes_empty_when_asked():
+    geo = nest_geo()
+    geo.add_part(rect(100, 100), holes=[rect(70, 70, 15, 15)])
+    geo.add_part(rect(30, 20), copies=5)
+    result = opennest_collision(iterations=600, part_holes_mode=0, verbose=False).solve(geo, nest_sheets.from_size(400, 110))
+    frame, *others = sorted((polygon(p["outline"]) for p in result.placed_polylines()[0]["parts"]), key=lambda shape: -shape.area)
+    assert not any(other.within(frame) for other in others)
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_layout_does_not_disappear_while_it_is_tidied(solver, straight_parts):
+    handle = solver(spacing=1.0).start(straight_parts, nest_sheets.from_size(160, 120, count=5))
+    seen = []
+    while handle.is_running():
+        seen.append(len(handle.snapshot().placed))
+        time.sleep(0.001)
+    seen = seen[seen.index(0) :] if 0 in seen else seen  # a moment earlier it may be the layout of the solve before
+    first = next((i for i, placed in enumerate(seen) if placed), len(seen))
+    assert 0 not in seen[first:]
+    assert handle.wait().placed

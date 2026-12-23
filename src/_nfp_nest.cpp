@@ -1,5 +1,5 @@
 // nanobind binding of the NFP engine (external/nest/src/opennest_cpp/src/capi/nfp_nest_capi.h), and of the
-// geometry helpers in the same library: grid layout, offset, engraving text, cutting lines.
+// geometry helpers in the same library: grid layout, offset, engraving text, cutting lines, labels.
 //
 // run() releases the GIL, so that other Python threads can call progress(), fitness(), layout() and cancel().
 #include <nanobind/nanobind.h>
@@ -9,6 +9,7 @@
 #include <nanobind/stl/vector.h>
 
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -16,6 +17,7 @@
 
 #include "capi/nfp_nest_capi.h"
 #include "cut_lines.h"
+#include "part_labels.h"
 #include "regions.hpp"
 
 namespace nb = nanobind;
@@ -51,6 +53,11 @@ public:
         p.spacing = enlarged * spacing;
         p.sheetSpacing = enlarged * engine_sheet_spacing;
         options.structSize = static_cast<int>(sizeof options);
+        // OpenNest 2.103: with less than half the spacing at the sheet edge, the tidy finish lets parts run over corners
+        // that point into the sheet.
+        if (2.0 * engine_sheet_spacing < spacing)
+            for (const regions::Region &s : job.sheets)
+                if (!s.holes.empty() || !on_core::frame_keepouts(static_cast<int>(s.outer.size() / 2), s.outer.data()).empty()) options.tidy = 0;
         // With exact outlines the engine only uses the curve tolerance to drop points closer than 1 % of it to a
         // straight line. That is a fixed length, too much for parts drawn in metres, so tie it to the smallest part.
         if (p.exactNfp)
@@ -160,7 +167,9 @@ NB_MODULE(_nfp_nest, m)
         .def_rw("inputOrder", &NfpOptions::inputOrder)
         .def_rw("simplifiedSearch", &NfpOptions::simplifiedSearch)
         .def_rw("extendedSearch", &NfpOptions::extendedSearch)
-        .def_rw("skipHoles", &NfpOptions::skipHoles);
+        .def_rw("skipHoles", &NfpOptions::skipHoles)
+        .def_rw("tidy", &NfpOptions::tidy)
+        .def_rw("blocks", &NfpOptions::blocks);
 
     // layout() returns (part, sheet, angle, tx, ty, mirrored, n_sheets), one entry per copy; run() that and the fitness.
     nb::class_<NfpJob>(m, "Job")
@@ -274,4 +283,43 @@ NB_MODULE(_nfp_nest, m)
         },
         "sizes"_a, "xy"_a, "kinds"_a, "sheets"_a, "tolerance"_a, "order"_a, nb::call_guard<nb::gil_scoped_release>(),
         "Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet.");
+
+    // place_labels(...) -> per move (x, y, angle, height): middle of the text box, reading direction in radians, text
+    // height; height 0 = no room. Then the text height that was wanted and the smallest one.
+    m.def(
+        "place_labels",
+        [](const std::vector<int> &line_counts, const std::vector<int> &sizes, const std::vector<double> &xy, const std::vector<int> &kinds,
+           const std::vector<double> &boxes, double height, double min_height, const std::vector<int> &moved_parts, const std::vector<double> &moves)
+        {
+            size_t lines = 0, points = 0;
+            for (int n : line_counts) lines += static_cast<size_t>(std::max(n, 0));
+            for (int n : sizes) points += static_cast<size_t>(std::max(n, 0));
+            if (lines != sizes.size() || kinds.size() != sizes.size() || xy.size() != 2 * points || boxes.size() != 2 * line_counts.size() ||
+                moves.size() != 6 * moved_parts.size())
+                throw std::invalid_argument("place_labels: array sizes do not match");
+            std::vector<on_core::LabelPart> parts(line_counts.size());
+            size_t line = 0, at = 0;
+            for (size_t i = 0; i < parts.size(); i++)
+                for (int k = 0; k < line_counts[i]; k++, line++)
+                {
+                    const size_t to = at + 2 * static_cast<size_t>(std::max(sizes[line], 0));
+                    (kinds[line] == 0 ? parts[i].rings : parts[i].markings).emplace_back(xy.begin() + at, xy.begin() + to);
+                    at = to;
+                }
+            if (!(height > 0.0)) height = on_core::label_height(parts);
+            min_height = min_height > 0.0 ? std::min(min_height, height) : height / 4;
+            std::vector<on_core::Label> labels;
+            for (size_t i = 0; i < parts.size(); i++)
+                labels.push_back(on_core::place_label(parts[i], {boxes[2 * i], boxes[2 * i + 1]}, height, min_height));
+            std::vector<std::tuple<double, double, double, double>> out;
+            for (size_t k = 0; k < moved_parts.size(); k++)
+            {
+                const double *m = &moves[6 * k];
+                const on_core::Label l = on_core::move_label(labels.at(moved_parts[k]), m[0], m[1], m[2], m[3], m[4], m[5]);
+                out.emplace_back(l.x, l.y, std::atan2(l.dy, l.dx), l.state == on_core::LabelState::Inside ? l.height : 0.0);
+            }
+            return std::make_tuple(out, height, min_height);
+        },
+        "line_counts"_a, "sizes"_a, "xy"_a, "kinds"_a, "boxes"_a, "height"_a, "min_height"_a, "moved_parts"_a, "moves"_a,
+        "A place for a text inside every part, moved with its copies. Kinds: 0 outline or hole, 1 line to keep clear of.");
 }

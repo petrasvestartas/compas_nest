@@ -3,11 +3,12 @@
 from typing import NotRequired
 from typing import TypedDict
 
+from compas.geometry import Frame
 from compas.geometry import Geometry
 from compas.geometry import Polyline
 from compas.geometry import Transformation
 
-__all__ = ["Part", "PlacedPart", "PlacedSheet", "Placement", "Sheet"]
+__all__ = ["Label", "Part", "PlacedPart", "PlacedSheet", "Placement", "Sheet"]
 
 
 class Part(TypedDict):
@@ -53,3 +54,16 @@ class PlacedSheet(TypedDict):
 
     sheet_id: int
     parts: list[PlacedPart]
+
+
+class Label(TypedDict):
+    """A text on a nested part, see [part_labels][compas_nest.part_labels]."""
+
+    part_index: int
+    copy: int
+    sheet_id: int
+    text: str
+    frame: Frame
+    angle: float
+    height: float
+    polylines: list[Polyline]

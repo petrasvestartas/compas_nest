@@ -8,6 +8,7 @@
 #include <nanobind/stl/vector.h>
 
 #include <algorithm>
+#include <atomic>
 #include <stdexcept>
 #include <vector>
 
@@ -17,6 +18,8 @@
 namespace nb = nanobind;
 using namespace nb::literals;
 using regions::ptr;
+
+static std::atomic<bool> stop{false};   // cancel() ends the tidy finish too
 
 class CollisionJob
 {
@@ -48,8 +51,9 @@ public:
         enlarged = regions::enlarge(parts, sheets);
     }
 
-    auto run(NpParams p)
+    auto run(NpParams p, bool tidy)
     {
+        stop = false;
         const int n = static_cast<int>(part_of.size()), sheet_count = static_cast<int>(sheets.counts.size());
         // 0 means six sheets to the engine, and more than there are would give sheets that do not exist
         p.max_sheets = p.max_sheets > 0 ? std::min(p.max_sheets, sheet_count) : sheet_count;
@@ -62,7 +66,13 @@ public:
                                  ptr(parts.hole_counts), ptr(parts.hole_sizes), ptr(parts.hole_xy), &p,
                                  tx.data(), ty.data(), angle.data(), sheet.data(), &used);
         if (code != 0) throw std::runtime_error("the collision engine could not use the outlines (code " + std::to_string(code) + ")");
-        return read(tx, ty, angle, sheet);
+        std::vector<regions::Pose> at = poses(tx, ty, angle, sheet);
+        if (tidy && !stop)
+        {
+            finished.set(at);
+            job.tidy(at, 0, p.part_holes_mode != 0, stop);
+        }
+        return read(at);
     }
 
     auto layout() const
@@ -72,16 +82,27 @@ public:
         std::vector<int> sheet(n, -1);
         int used = 0;
         if (np_poll_layout(n, tx.data(), ty.data(), angle.data(), sheet.data(), &used) <= 0)
+        {
+            const std::vector<regions::Pose> at = finished.get();
+            if (!at.empty()) return read(at);
             std::fill(sheet.begin(), sheet.end(), -1);
-        return read(tx, ty, angle, sheet);
+        }
+        return read(poses(tx, ty, angle, sheet));
     }
 
 private:
-    decltype(regions::Layout().tuple()) read(const std::vector<double> &tx, const std::vector<double> &ty,
-                                             const std::vector<double> &angle, const std::vector<int> &sheet) const
+    std::vector<regions::Pose> poses(const std::vector<double> &tx, const std::vector<double> &ty,
+                                     const std::vector<double> &angle, const std::vector<int> &sheet) const
+    {
+        std::vector<regions::Pose> at;
+        for (size_t i = 0; i < part_of.size(); i++) at.push_back({part_of[i], sheet[i], false, angle[i], tx[i] / enlarged, ty[i] / enlarged});
+        return at;
+    }
+
+    decltype(regions::Layout().tuple()) read(const std::vector<regions::Pose> &at) const
     {
         regions::Layout out;
-        for (size_t i = 0; i < part_of.size(); i++) job.place(out, part_of[i], sheet[i], angle[i], tx[i] / enlarged, ty[i] / enlarged);
+        for (const regions::Pose &pose : at) job.place(out, pose);
         return out.tuple();
     }
 
@@ -89,6 +110,7 @@ private:
     regions::Flat parts, sheets;        // parts: one entry per copy
     std::vector<int> part_of, limits;   // per copy
     double enlarged = 1.0;
+    regions::Finished finished;
 };
 
 NB_MODULE(_nest_physics, m)
@@ -120,11 +142,11 @@ NB_MODULE(_nest_physics, m)
              "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
              "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a,
              "spacing"_a, "sheet_spacing"_a)
-        .def("run", &CollisionJob::run, "params"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("run", &CollisionJob::run, "params"_a, "tidy"_a, nb::call_guard<nb::gil_scoped_release>())
         .def("layout", &CollisionJob::layout, "Best layout of the running solve.");
 
     m.def("progress", &np_progress, "Relaxation rounds completed so far.");
-    m.def("cancel", &np_cancel, "Ask the running solve to stop at the next round.");
+    m.def("cancel", [] { stop = true; np_cancel(); }, "Ask the running solve to stop at the next round.");
     m.def("quality", [] {
         int overlaps = 0, outside = 0, unplaced = 0, cancelled = 0, demoted = 0;
         np_last_quality(&overlaps, &outside, &unplaced, &cancelled, &demoted);

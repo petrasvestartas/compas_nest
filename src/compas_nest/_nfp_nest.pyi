@@ -111,6 +111,14 @@ class NfpOptions:
     def skipHoles(self) -> int: ...
     @skipHoles.setter
     def skipHoles(self, arg: int, /) -> None: ...
+    @property
+    def tidy(self) -> int: ...
+    @tidy.setter
+    def tidy(self, arg: int, /) -> None: ...
+    @property
+    def blocks(self) -> int: ...
+    @blocks.setter
+    def blocks(self, arg: int, /) -> None: ...
 
 class Job:
     def __init__(
@@ -162,3 +170,16 @@ def cut_lines(
     sizes: list[int], xy: list[float], kinds: list[int], sheets: list[int], tolerance: float, order: bool
 ) -> tuple[list[int], list[int], list[int], list[int], tuple[float, float, float, float, float], int]:
     """Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet."""
+
+def place_labels(
+    line_counts: Sequence[int],
+    sizes: Sequence[int],
+    xy: Sequence[float],
+    kinds: Sequence[int],
+    boxes: Sequence[float],
+    height: float,
+    min_height: float,
+    moved_parts: Sequence[int],
+    moves: Sequence[float],
+) -> tuple[list[tuple[float, float, float, float]], float, float]:
+    """A place for a text inside every part, moved with its copies. Kinds: 0 outline or hole, 1 line to keep clear of."""

@@ -6,8 +6,10 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <limits>
+#include <mutex>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -18,12 +20,14 @@
 #include "clearance.h"
 #include "ring_math.h"
 #include "sheet_layout.h"
+#include "tidy_layout.h"
 
 namespace regions {
 
 using Ring = std::vector<double>;
 struct Region { Ring outer; std::vector<Ring> holes; };
 struct Point { double x = 0.0, y = 0.0; };
+using Pose = on_core::TidyCopy;   // where the engine puts a copy of a moved part on a moved sheet; group = part
 
 inline const int *ptr(const std::vector<int> &v) { return v.empty() ? nullptr : v.data(); }
 inline const double *ptr(const std::vector<double> &v) { return v.empty() ? nullptr : v.data(); }
@@ -216,11 +220,13 @@ public:
             throw std::invalid_argument("one number of copies and one rotation limit per part are needed");
         for (const Region &p : parts) firsts.push_back({p.outer[0], p.outer[1]});
         corners.assign(sheets.size(), {});
+        drawn = parts;
     }
 
     // Clearance of the engines that do not know spacing themselves.
     void apply_clearance(double spacing, double edge)
     {
+        gap = spacing;
         for (size_t i = 0; i < parts.size(); i++) grow_part(parts[i], spacing, "part " + std::to_string(i));
         for (size_t i = 0; i < sheets.size(); i++) inset_sheet(sheets[i], spacing, edge, "sheet " + std::to_string(i));
     }
@@ -228,7 +234,8 @@ public:
     // Moves every part to its first point and every sheet to its lower left corner.
     void localise()
     {
-        for (size_t i = 0; i < parts.size(); i++) move(parts[i], {-firsts[i].x, -firsts[i].y});
+        for (size_t i = 0; i < parts.size(); i++)
+            for (Region *r : {&parts[i], &drawn[i]}) move(*r, {-firsts[i].x, -firsts[i].y});
         for (size_t i = 0; i < sheets.size(); i++)
         {
             corners[i] = box(sheets[i].outer).first;
@@ -261,8 +268,46 @@ public:
         out.ty.push_back(ty + corners[sheet].y - (s * f.x + c * f.y));
     }
 
+    void place(Layout &out, const Pose &at) const { place(out, at.group, at.sheet, at.angle, at.tx, at.ty, at.mirrored); }
+
+    // The tidy finish of the OpenNest core for engines that have none: loose parts edge to edge, equal parts in pairs.
+    // steps: equal steps by which parts without their own limit may turn, 0 = any angle. fill_holes: parts may move
+    // into the holes of others.
+    void tidy(std::vector<Pose> &at, int steps, bool fill_holes, const std::atomic<bool> &stop) const
+    {
+        const auto rings = [](const Region &r, bool holes) {
+            std::vector<Ring> all{r.outer};
+            if (holes) all.insert(all.end(), r.holes.begin(), r.holes.end());
+            return all;
+        };
+        std::vector<on_core::TidyGroup> shapes;
+        for (size_t i = 0; i < drawn.size(); i++)
+            shapes.push_back({rings(drawn[i], fill_holes), rotations[i] > 0 ? rotations[i] : steps});
+        std::vector<on_core::TidySheet> on;
+        for (const Region &s : sheets) on.push_back({rings(s, true)});
+        on_core::TidySettings settings;
+        settings.gap = gap;
+        settings.edge_gap = 0.5 * gap;   // the sheets already have the rest of the edge distance taken off
+        settings.stopped = [&stop] { return stop.load(); };
+        on_core::tidy_layout(shapes, on, at, settings);
+    }
+
 private:
     std::vector<Point> firsts, corners;
+    std::vector<Region> drawn;   // the parts without clearance
+    double gap = 0.0;
+};
+
+// The layout of an engine that has ended, for as long as the tidy finish works on it.
+class Finished
+{
+public:
+    void set(std::vector<Pose> poses) { const std::lock_guard<std::mutex> lock(mutex); at = std::move(poses); }
+    std::vector<Pose> get() const { const std::lock_guard<std::mutex> lock(mutex); return at; }
+
+private:
+    mutable std::mutex mutex;
+    std::vector<Pose> at;
 };
 
 } // namespace regions

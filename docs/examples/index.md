@@ -16,6 +16,8 @@ geometry to `data/output/`: JSON with everything, OBJ with outlines and holes.
 11. [Part-by-part engine](11_constructive.md): given angles and mirrored parts
 12. [Parts that only fit diagonally](12_diagonal.md): a part that is longer than the sheet
 13. [Cut lines](13_cut_lines.md): cut the shared lines of touching parts only once
+14. [Tidy layouts](14_tidy.md): the same nest without and with the tidy finish
+15. [Labels](15_labels.md): a name on every nested part
 
 In COMPAS Desktop, the tree on the right has a group for the sheets and one for the parts of each sheet. Click a part in
 the tree or in the drawing to select it.

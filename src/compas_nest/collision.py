@@ -66,6 +66,9 @@ class opennest_collision:
         Smallest distance from parts to the edge and the holes of a sheet. None = the same as `spacing`.
     n_threads
         Threads for `fit_mode=3`. 0 = 4 threads.
+    tidy
+        When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
+        leaves out more parts. False = the layout as the search left it.
 
     """
 
@@ -87,6 +90,7 @@ class opennest_collision:
         *,
         sheet_spacing: float | None = None,
         n_threads: int = 0,
+        tidy: bool = True,
     ) -> None:
         self.iterations = iterations
         self.num_rotations = num_rotations
@@ -103,6 +107,7 @@ class opennest_collision:
         self.verbose = verbose
         self.sheet_spacing = sheet_spacing
         self.n_threads = n_threads
+        self.tidy = tidy
 
     def _params(self) -> Any:
         p = _nest_physics.NpParams()
@@ -137,10 +142,10 @@ class opennest_collision:
 
         """
         job = _nest_physics.Job(**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing))
-        params = self._params()
+        params, tidy = self._params(), bool(self.tidy)
 
         def run() -> dict[str, Any]:
-            layout = job.run(params)
+            layout = job.run(params, tidy)
             overlaps, _, _ = _nest_physics.quality()
             return {"layout": layout, "overlaps": overlaps}
 

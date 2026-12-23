@@ -36,7 +36,7 @@ class constructive_solve(live_handle):
         int
 
         """
-        return _constructive.placed() if self.is_running() else len(self.wait().placed)
+        return self._job.placed() if self.is_running() else len(self.wait().placed)
 
 
 class opennest_constructive:
@@ -81,6 +81,9 @@ class opennest_constructive:
         not for parts with their own limit.
     verbose
         Print the result.
+    tidy
+        When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
+        leaves out more parts. False = the layout as the search left it.
 
     """
 
@@ -100,6 +103,8 @@ class opennest_constructive:
         strip: str | None = None,
         align_rotations: bool = False,
         verbose: bool = True,
+        *,
+        tidy: bool = True,
     ) -> None:
         self.time_budget_secs = time_budget_secs
         self.rotations = rotations
@@ -115,6 +120,7 @@ class opennest_constructive:
         self.strip = strip
         self.align_rotations = align_rotations
         self.verbose = verbose
+        self.tidy = tidy
 
     def _params(self) -> Any:
         if self.strip not in STRIP:
@@ -153,8 +159,8 @@ class opennest_constructive:
         job = _constructive.Job(**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing))
         params = self._params()
         angles = [math.radians(a) for a in self.angles or []]
-        mirror = bool(self.mirror)
-        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror)})
+        mirror, tidy = bool(self.mirror), bool(self.tidy)
+        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, tidy)})
         handle._job = job
         return handle
 

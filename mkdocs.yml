@@ -67,6 +67,8 @@ nav:
       - 11 Part-by-part engine: examples/11_constructive.md
       - 12 Parts that only fit diagonally: examples/12_diagonal.md
       - 13 Cut lines: examples/13_cut_lines.md
+      - 14 Tidy layouts: examples/14_tidy.md
+      - 15 Labels: examples/15_labels.md
   - API Reference:
       - api/index.md
       - Data structures: api/compas_nest.datastructures.md
@@ -78,6 +80,7 @@ nav:
       - Offset: api/compas_nest.offset.md
       - Pack: api/compas_nest.pack.md
       - Cutting lines: api/compas_nest.cutting.md
+      - Labels: api/compas_nest.labels.md
       - Text: api/compas_nest.text.md
       - Viewer: api/compas_nest.viewer.md
       - Dictionaries: api/compas_nest.types.md

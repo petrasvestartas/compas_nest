@@ -5,6 +5,7 @@
 
 import math
 import os
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 from typing import Any
 
@@ -23,6 +24,7 @@ from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import live_handle
 from .result import nest_result
+from .types import Label
 
 if TYPE_CHECKING:
     from compas_desktop import Viewer  # type: ignore
@@ -77,6 +79,7 @@ def add_result(
     name: str = "Nest",
     color: Color | None = None,
     fill: bool = True,
+    labels: Sequence[Label] | None = None,
 ) -> Any:
     """Add a layout to a scene: one group for the sheets, and one group of parts per sheet.
 
@@ -97,6 +100,8 @@ def add_result(
         `fill` everything has the color of the parts.
     fill
         Fill the parts and sheets. False = only outlines.
+    labels
+        Names or numbers to write on the parts, from [part_labels][compas_nest.part_labels]. White like the edges.
 
     Returns
     -------
@@ -118,6 +123,14 @@ def add_result(
                 mark = EDGE_COLOR if fill else color
                 line = {"linecolor": mark, "linewidth": 2.0} if isinstance(attribute, (Line, Polyline)) else {}
                 scene.add(attribute, parent=region, name="{} attribute".format(label), color=mark, **line)
+    if labels:
+        texts = scene.add_group("Labels", parent=nest)
+        size = max(_size(part["outline"]) for group in placed for part in group["parts"])
+        texts.transformation = Translation.from_vector([0.0, 0.0, 1e-3 * size])  # a little above the parts
+        for text in labels:
+            for stroke in text["polylines"]:
+                mark = EDGE_COLOR if fill else color
+                scene.add(stroke, parent=texts, name=text["text"], color=mark, linecolor=mark, linewidth=2.0)
     return nest
 
 

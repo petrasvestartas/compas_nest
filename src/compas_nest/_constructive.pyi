@@ -63,12 +63,11 @@ class Job:
         spacing: float,
         sheet_spacing: float,
     ) -> None: ...
-    def run(self, params: NcParams, angles: Sequence[float], mirror: bool) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
+    def run(self, params: NcParams, angles: Sequence[float], mirror: bool, tidy: bool) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
     def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
-
-def placed() -> int:
-    """Copies placed in the best layout of the running solve."""
+    def placed(self) -> int:
+        """Copies placed in the best layout of the running solve."""
 
 def cancel() -> None:
     """Ask the running solve to stop."""

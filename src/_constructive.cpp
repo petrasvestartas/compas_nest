@@ -7,6 +7,7 @@
 #include <nanobind/stl/vector.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -18,6 +19,20 @@
 namespace nb = nanobind;
 using namespace nb::literals;
 using regions::ptr;
+
+static std::atomic<bool> stop{false};   // cancel() ends the tidy finish too
+constexpr double TURN = 2.0 * 3.14159265358979323846;
+
+// The most equal steps of a full turn that lead from every allowed angle to an allowed angle. 1 = no turn does.
+static int equal_steps(const std::vector<double> &angles)
+{
+    const auto allowed = [&angles](double a) {
+        return std::any_of(angles.begin(), angles.end(), [a](double b) { return std::fabs(std::remainder(a - b, TURN)) < 1e-9; });
+    };
+    for (int n = static_cast<int>(angles.size()); n > 1; n--)
+        if (std::all_of(angles.begin(), angles.end(), [&](double a) { return allowed(a + TURN / n); })) return n;
+    return 1;
+}
 
 class ConstructiveJob
 {
@@ -43,16 +58,16 @@ public:
     }
 
     // angles: allowed angles of parts without their own limit, radians; empty = p.rotations equal steps
-    auto run(NcParams p, const std::vector<double> &angles, bool mirror) const
+    auto run(NcParams p, const std::vector<double> &angles, bool mirror, bool tidy)
     {
-        const double turn = 2.0 * 3.14159265358979323846;
+        stop = false;
         const int part_count = static_cast<int>(job.parts.size()), n = job.instance_count();
         std::vector<double> allowed;
         std::vector<int> starts, counts;
         for (int limit : job.rotations)
         {
             starts.push_back(static_cast<int>(allowed.size()));
-            if (limit > 0) for (int k = 0; k < limit; k++) allowed.push_back(turn * k / limit);
+            if (limit > 0) for (int k = 0; k < limit; k++) allowed.push_back(TURN * k / limit);
             else allowed.insert(allowed.end(), angles.begin(), angles.end());
             counts.push_back(static_cast<int>(allowed.size()) - starts.back());
         }
@@ -76,7 +91,13 @@ public:
                                   static_cast<int>(allowed.size()), hi.x, hi.y, &p, at.data(), n, &stats);
         if (code < 0) throw std::invalid_argument(nc_last_error());
 
-        return read(at);
+        std::vector<regions::Pose> found = poses(at);
+        if (tidy && !stop)
+        {
+            finished.set(found);
+            job.tidy(found, angles.empty() ? std::max(1, p.rotations) : equal_steps(angles), true, stop);
+        }
+        return read(found);
     }
 
     // best layout of the running solve; before the first one every copy is without a sheet
@@ -91,18 +112,34 @@ public:
                 at[k].copy = c;
                 at[k].sheet = -1;
             }
-        nc_poll(at.data(), static_cast<int>(at.size()), nullptr);
-        return read(at);
+        const std::vector<regions::Pose> done = finished.get();
+        if (nc_poll(at.data(), static_cast<int>(at.size()), nullptr) <= 0 && !done.empty()) return read(done);
+        return read(poses(at));
+    }
+
+    int placed() const
+    {
+        const int running = nc_poll(nullptr, std::numeric_limits<int>::max(), nullptr);
+        if (running > 0) return running;
+        const std::vector<regions::Pose> done = finished.get();
+        return static_cast<int>(std::count_if(done.begin(), done.end(), [](const regions::Pose &pose) { return pose.sheet >= 0; }));
     }
 
 private:
-    decltype(regions::Layout().tuple()) read(const std::vector<NcPlacement> &at) const
+    static std::vector<regions::Pose> poses(const std::vector<NcPlacement> &at)
+    {
+        std::vector<regions::Pose> out;
+        for (const NcPlacement &q : at) out.push_back({q.part, q.sheet, q.mirrored != 0, q.angle, q.tx, q.ty});
+        return out;
+    }
+
+    decltype(regions::Layout().tuple()) read(const std::vector<regions::Pose> &at) const
     {
         regions::Layout out;
-        for (const NcPlacement &q : at)
+        for (const regions::Pose &pose : at)
         {
-            job.place(out, q.part, q.sheet, q.angle, q.tx, q.ty, q.mirrored != 0);
-            out.mirrored.push_back(q.mirrored);
+            job.place(out, pose);
+            out.mirrored.push_back(pose.mirrored ? 1 : 0);
         }
         return out.tuple();
     }
@@ -138,6 +175,7 @@ private:
     regions::Job job;
     std::vector<double> xy;
     std::vector<int> ring_starts, ring_sizes, ring_parts, ring_holes;
+    regions::Finished finished;
 };
 
 NB_MODULE(_constructive, m)
@@ -166,9 +204,9 @@ NB_MODULE(_constructive, m)
              "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
              "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a,
              "spacing"_a, "sheet_spacing"_a)
-        .def("run", &ConstructiveJob::run, "params"_a, "angles"_a, "mirror"_a, nb::call_guard<nb::gil_scoped_release>())
-        .def("layout", &ConstructiveJob::layout, "Best layout of the running solve.");
+        .def("run", &ConstructiveJob::run, "params"_a, "angles"_a, "mirror"_a, "tidy"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("layout", &ConstructiveJob::layout, "Best layout of the running solve.")
+        .def("placed", &ConstructiveJob::placed, "Copies placed in the best layout of the running solve.");
 
-    m.def("placed", [] { return nc_poll(nullptr, std::numeric_limits<int>::max(), nullptr); }, "Copies placed in the best layout of the running solve.");
-    m.def("cancel", &nc_cancel, "Ask the running solve to stop.");
+    m.def("cancel", [] { stop = true; nc_cancel(); }, "Ask the running solve to stop.");
 }

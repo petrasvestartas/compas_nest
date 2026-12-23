@@ -59,7 +59,8 @@ add_library(nest_geometry STATIC
     "${NFP_DIR}/src/clipper2/clipper.rectclip.cpp"
     "${CORE_DIR}/clearance.cpp"
     "${CORE_DIR}/ring_math.cpp"
-    "${CORE_DIR}/sheet_layout.cpp")
+    "${CORE_DIR}/sheet_layout.cpp"
+    "${CORE_DIR}/tidy_layout.cpp")
 set_target_properties(nest_geometry PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
 target_include_directories(nest_geometry PUBLIC "${NFP_DIR}/src" "${CORE_DIR}")
 if(MSVC)
@@ -86,7 +87,7 @@ endfunction()
 nest_module(_nest_physics "${PHYSICS_DIR}/nest_physics_capi.cpp")
 target_include_directories(_nest_physics PRIVATE "${PHYSICS_DIR}")
 
-# NFP engine with genetic algorithm, and the cutting lines of its library
+# NFP engine with genetic algorithm, and the cutting lines and labels of its library
 nest_module(_nfp_nest
     "${NFP_DIR}/src/capi/nfp_nest_capi.cpp"
     "${NFP_DIR}/src/GeometryUtil.cpp"
@@ -95,7 +96,8 @@ nest_module(_nfp_nest
     "${NFP_DIR}/src/GeneticAlgorithm.cpp"
     "${NFP_DIR}/src/NestingEngine.cpp"
     "${NFP_DIR}/src/NestingContext.cpp"
-    "${CORE_DIR}/cut_lines.cpp")
+    "${CORE_DIR}/cut_lines.cpp"
+    "${CORE_DIR}/part_labels.cpp")
 target_include_directories(_nfp_nest PRIVATE "${NFP_DIR}/third_party/boost_min")
 
 # Part-by-part engine
