@@ -6,7 +6,7 @@ from compas.geometry import Polyline
 from compas.scene import Scene
 
 from compas_nest import text_to_polylines
-from compas_nest.viewer import EDGE_COLOR
+from compas_nest.viewer import PART_COLOR
 from compas_nest.viewer import show
 
 OUTPUT: Path = Path(__file__).parent.parent / "data" / "output" / "08_text.json"
@@ -25,7 +25,7 @@ text = scene.add_group("Text")
 for name, lines in (("regular", strokes), ("bold", bold)):
     group = scene.add_group(name, parent=text)
     for i, stroke in enumerate(lines):
-        scene.add(stroke, parent=group, name="stroke {}".format(i + 1), color=EDGE_COLOR, linewidth=3)
+        scene.add(stroke, parent=group, name="stroke {}".format(i + 1), color=PART_COLOR, linecolor=PART_COLOR, linewidth=3)
 show(scene)
 
 # 4. save the polylines to JSON

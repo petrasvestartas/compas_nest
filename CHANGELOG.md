@@ -5,12 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.1] 2026-12-23
+## [0.2.2] 2026-12-23
 
 ### Changed
 
-* `compas_nest.viewer` draws all parts in one colour and all sheets in one colour. `PART_COLORS` is gone, use
-  `PART_COLOR`.
+* `compas_nest.viewer` draws all parts black with white edges, on light grey sheets with a black outline. Geometry attached
+  to parts is white. `PART_COLORS` is gone, use `PART_COLOR`.
 * `color` of `add_result` is one colour for all parts. It no longer accepts a function.
 
 ### Added

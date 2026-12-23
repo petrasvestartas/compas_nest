@@ -135,13 +135,13 @@ def test_scene_outlines_only(result):
     from compas.geometry import Polyline
     from compas.scene import Scene
 
-    from compas_nest.viewer import EDGE_COLOR
+    from compas_nest.viewer import PART_COLOR
     from compas_nest.viewer import add_result
 
     nest = add_result(Scene("Test"), result, nest_sheets.from_size(100, 50), fill=False)
     objects = [node for node in nest.descendants if getattr(node, "item", None) is not None]
     assert any(isinstance(node.item, Polyline) for node in objects)
-    assert all(node.color == EDGE_COLOR for node in objects if isinstance(node.item, Polyline))
+    assert all(node.color == PART_COLOR for node in objects if isinstance(node.item, Polyline))
 
 
 def test_scene_part_color(result):

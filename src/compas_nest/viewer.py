@@ -11,6 +11,7 @@ from typing import Any
 import compas.scene
 from compas.colors import Color
 from compas.geometry import Box
+from compas.geometry import Line
 from compas.geometry import PlanarRegion
 from compas.geometry import Polygon
 from compas.geometry import Polyline
@@ -27,19 +28,19 @@ if TYPE_CHECKING:
 
 __all__ = ["EDGE_COLOR", "PART_COLOR", "SHEET_COLOR", "add_result", "animate", "show"]
 
-PART_COLOR = Color.from_hex("#8ECAE6")
-SHEET_COLOR = Color.from_hex("#EDEDED")
-EDGE_COLOR = Color.from_hex("#2B2D42")
+PART_COLOR = Color.from_hex("#010101")  # also for the edges of sheets
+SHEET_COLOR = Color.from_hex("#F2F2F2")
+EDGE_COLOR = Color.from_hex("#FFFFFF")  # edges of the parts, and geometry attached to them
 
 
-def _add_region(scene: Scene, parent: Any, name: str, outline: Polyline, holes: list[Polyline], color: Color, fill: bool, width: float) -> Any:
+def _add_region(scene: Scene, parent: Any, name: str, outline: Polyline, holes: list[Polyline], color: Color, fill: bool, width: float, edge: Color = EDGE_COLOR) -> Any:
     if not fill:
         group = scene.add_group(name, parent=parent)
         for i, loop in enumerate([outline, *holes]):
-            scene.add(loop, parent=group, name="hole {}".format(i) if i else "outline", color=color, linewidth=width)
+            scene.add(loop, parent=group, name="hole {}".format(i) if i else "outline", color=color, linecolor=color, linewidth=width)
         return group
     # COMPAS 3.0.0 on PyPI has no settings for the edges of a region, the version of COMPAS Desktop does
-    edges = {"boundarycolor": EDGE_COLOR, "boundarywidth": width} if hasattr(compas.scene, "PlanarRegionObject") else {}
+    edges = {"boundarycolor": edge, "boundarywidth": width} if hasattr(compas.scene, "PlanarRegionObject") else {}
     loops = [hole.points[:-1] for hole in holes]
     region = PlanarRegion(outline.points[:-1], holes=loops)
     try:
@@ -61,7 +62,7 @@ def _size(outline: Polyline) -> float:
 def _add_sheets(scene: Scene, parent: Any, sheets: nest_sheets, count: int | None, fill: bool) -> Any:
     group = scene.add_group("Sheets", parent=parent)
     for i, sheet in enumerate(sheets.sheets[:count]):
-        region = _add_region(scene, group, "Sheet {}".format(i + 1), sheet["outline"], sheet.get("holes", []), SHEET_COLOR if fill else EDGE_COLOR, fill, 2.0)
+        region = _add_region(scene, group, "Sheet {}".format(i + 1), sheet["outline"], sheet.get("holes", []), SHEET_COLOR if fill else PART_COLOR, fill, 2.0, PART_COLOR)
         if fill:  # a little below the parts, or both faces would be drawn at the same depth
             region.transformation = Translation.from_vector([0.0, 0.0, -5e-4 * _size(sheet["outline"])])
     return group
@@ -90,7 +91,8 @@ def add_result(
     name
         Name of the group around everything.
     color
-        Color of all parts. None = `PART_COLOR`, or dark outlines without `fill`.
+        Color of all parts. None = black, `PART_COLOR`. Edges and attached geometry are white, `EDGE_COLOR`. Without
+        `fill` everything has the color of the parts.
     fill
         Fill the parts and sheets. False = only outlines.
 
@@ -100,7 +102,7 @@ def add_result(
         The group around everything. Set its `transformation` to move the layout.
 
     """
-    color = color or (PART_COLOR if fill else EDGE_COLOR)
+    color = color or PART_COLOR
     nest = scene.add_group(name)
     placed = result.placed_polylines()
     if sheets is not None:
@@ -111,7 +113,9 @@ def add_result(
             label = "Part {}".format(part["part_index"] + 1)
             region = _add_region(scene, parts, label, part["outline"], part["holes"], color, fill, 1.0)
             for attribute in part["attributes"]:
-                scene.add(attribute, parent=region, name="{} attribute".format(label), color=EDGE_COLOR)
+                mark = EDGE_COLOR if fill else color
+                line = {"linecolor": mark, "linewidth": 2.0} if isinstance(attribute, (Line, Polyline)) else {}
+                scene.add(attribute, parent=region, name="{} attribute".format(label), color=mark, **line)
     return nest
 
 
@@ -200,7 +204,7 @@ def animate(
     park
         Distance in y at which parts are drawn that have no place yet. The first view shows only the sheets.
     color
-        Color of all parts. None = `PART_COLOR`.
+        Color of all parts. None = black, `PART_COLOR`.
 
     """
     scene = Scene("Nest")
