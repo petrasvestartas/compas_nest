@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.4.0] 2026-12-23
+
 ### Added
 
 * `part_labels` finds a place for a name or number inside every nested part, and returns frame, angle, height and strokes.
@@ -14,9 +16,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
-* All three solvers finish with a tidy layout: loose parts edge to edge, equal parts in pairs, never more sheets or parts left out.
-  `opennest` also joins equal parts in pairs before the search. Layouts differ from before; `tidy=False` gives the old ones.
-* The engines are the current ones of OpenNest (32d8156, OpenNest 2.103).
+* All three solvers finish with a tidy layout: loose parts edge to edge, equal parts in pairs. The finish never needs more sheets.
+  `opennest` also joins equal parts in pairs before the search; with `time_budget_secs` this takes a sixth of the time. Layouts differ from before; `tidy=False` gives the old ones.
+* The engines are the current ones of OpenNest (OpenNest 2.103).
 
 ## [0.3.3] 2026-12-23
 
