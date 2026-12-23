@@ -600,6 +600,8 @@
       
         
       
+        
+      
     
     
     
@@ -990,6 +992,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/13_cut_lines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13 Cut lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1010,6 +1040,8 @@
       
         
           
+        
+      
         
       
         
@@ -1322,6 +1354,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compas_nest.cutting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cutting lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../compas_nest.text/" class="md-nav__link">
         
   
@@ -1414,6 +1474,17 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_result
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compas_nest.viewer.add_cut_lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_cut_lines
       
     </span>
   </a>
@@ -1675,6 +1746,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#compas_nest.viewer.add_cut_lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;add_cut_lines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#compas_nest.viewer.show" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1894,6 +1976,145 @@
             <td>
               <div class="doc-md-description">
                 <p>The group around everything. Set its <code>transformation</code> to move the layout.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="compas_nest.viewer.add_cut_lines" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">add_cut_lines</span>
+
+
+<a href="#compas_nest.viewer.add_cut_lines" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_cut_lines</span><span class="p">(</span><span class="n">scene</span><span class="p">:</span> <span class="n"><span title="compas.scene.Scene">Scene</span></span><span class="p">,</span> <span class="n">cut</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            cut_result (compas_nest.cutting.cut_result)" href="../compas_nest.cutting/#compas_nest.cut_result">cut_result</a></span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'Cut lines'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Any">Any</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Add cutting lines to a scene: the shared lines on top of the parts, or the cutting lines alone.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>scene</code>
+            </td>
+            <td>
+                  <code><span title="compas.scene.Scene">Scene</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The scene.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cut</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            cut_result (compas_nest.cutting.cut_result)" href="../compas_nest.cutting/#compas_nest.cut_result">cut_result</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What <a class="autorefs autorefs-internal" title="            cut_lines" href="../compas_nest.cutting/#compas_nest.cut_lines">cut_lines</a> returned.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>result</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The layout that was cut. The parts are drawn black, and the lines that they share orange, <code>CUT_COLOR</code>. None = no
+parts, and all cutting lines are drawn orange.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sheets</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sheets to draw. Only those in use are drawn.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Name of the group around everything.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;Cut lines&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>Group</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The group around everything. Set its <code>transformation</code> to move it.</p>
               </div>
             </td>
           </tr>
