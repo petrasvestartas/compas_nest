@@ -602,6 +602,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1020,6 +1024,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/14_tidy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14 Tidy layouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/15_labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15 Labels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1040,6 +1100,8 @@
       
         
           
+        
+      
         
       
         
@@ -1362,6 +1424,34 @@
     
   
     Cutting lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.labels/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Labels
   
 
     
@@ -1839,7 +1929,7 @@
 
 
 <a href="#compas_nest.viewer.add_result" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_result</span><span class="p">(</span><span class="n">scene</span><span class="p">:</span> <span class="n"><span title="compas.scene.Scene">Scene</span></span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'Nest'</span><span class="p">,</span> <span class="n">color</span><span class="p">:</span> <span class="n"><span title="compas.colors.Color">Color</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">fill</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Any">Any</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_result</span><span class="p">(</span><span class="n">scene</span><span class="p">:</span> <span class="n"><span title="compas.scene.Scene">Scene</span></span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'Nest'</span><span class="p">,</span> <span class="n">color</span><span class="p">:</span> <span class="n"><span title="compas.colors.Color">Color</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">fill</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">labels</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="            Label (compas_nest.types.Label)" href="../compas_nest.types/#compas_nest.types.Label">Label</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Any">Any</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -1954,6 +2044,22 @@
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>labels</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="            Label (compas_nest.types.Label)" href="../compas_nest.types/#compas_nest.types.Label">Label</a>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Names or numbers to write on the parts, from <a class="autorefs autorefs-internal" title="            part_labels" href="../compas_nest.labels/#compas_nest.part_labels">part_labels</a>. White like the edges.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
       </tbody>

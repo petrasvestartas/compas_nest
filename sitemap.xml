@@ -53,6 +53,10 @@
          <lastmod>2026-12-23</lastmod>
     </url>
     <url>
+         <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.labels/</loc>
+         <lastmod>2026-12-23</lastmod>
+    </url>
+    <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.nfp/</loc>
          <lastmod>2026-12-23</lastmod>
     </url>
@@ -134,6 +138,14 @@
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/13_cut_lines/</loc>
+         <lastmod>2026-12-23</lastmod>
+    </url>
+    <url>
+         <loc>https://petrasvestartas.github.io/compas_nest/examples/14_tidy/</loc>
+         <lastmod>2026-12-23</lastmod>
+    </url>
+    <url>
+         <loc>https://petrasvestartas.github.io/compas_nest/examples/15_labels/</loc>
          <lastmod>2026-12-23</lastmod>
     </url>
 </urlset>
