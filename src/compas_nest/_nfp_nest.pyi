@@ -153,3 +153,8 @@ def offset(xy: Sequence[float], distance: float) -> list[float]:
 
 def text_strokes(text: str, height: float, bold: bool, spacing: float) -> tuple[list[int], list[float]]:
     """Single-stroke engraving text at the origin."""
+
+def cut_lines(
+    sizes: list[int], xy: list[float], kinds: list[int], sheets: list[int], tolerance: float, order: bool
+) -> tuple[list[int], list[int], list[int], list[int], tuple[float, float, float, float, float], int]:
+    """Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet."""

@@ -29,6 +29,8 @@ from .constructive import constructive_solve  # noqa: E402
 from .constructive import opennest_constructive  # noqa: E402
 from .nfp import nfp_solve  # noqa: E402
 from .nfp import opennest  # noqa: E402
+from .cutting import cut_lines  # noqa: E402
+from .cutting import cut_result  # noqa: E402
 from .offset import offset_geo  # noqa: E402
 from .offset import offset_polyline  # noqa: E402
 from .offset import offset_sheets  # noqa: E402
@@ -49,6 +51,8 @@ __all__ = [
     "nfp_solve",
     "opennest_constructive",
     "constructive_solve",
+    "cut_lines",
+    "cut_result",
     "offset_polyline",
     "offset_geo",
     "offset_sheets",

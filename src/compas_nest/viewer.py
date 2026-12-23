@@ -18,6 +18,7 @@ from compas.geometry import Polyline
 from compas.geometry import Translation
 from compas.scene import Scene
 
+from .cutting import cut_result
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import live_handle
@@ -26,11 +27,12 @@ from .result import nest_result
 if TYPE_CHECKING:
     from compas_desktop import Viewer  # type: ignore
 
-__all__ = ["EDGE_COLOR", "PART_COLOR", "SHEET_COLOR", "add_result", "animate", "show"]
+__all__ = ["CUT_COLOR", "EDGE_COLOR", "PART_COLOR", "SHEET_COLOR", "add_cut_lines", "add_result", "animate", "show"]
 
 PART_COLOR = Color.from_hex("#010101")  # also for the edges of sheets
 SHEET_COLOR = Color.from_hex("#F2F2F2")
 EDGE_COLOR = Color.from_hex("#FFFFFF")  # edges of the parts, and geometry attached to them
+CUT_COLOR = Color.from_hex("#FF4B1F")
 
 
 def _add_region(scene: Scene, parent: Any, name: str, outline: Polyline, holes: list[Polyline], color: Color, fill: bool, width: float, edge: Color = EDGE_COLOR) -> Any:
@@ -117,6 +119,52 @@ def add_result(
                 line = {"linecolor": mark, "linewidth": 2.0} if isinstance(attribute, (Line, Polyline)) else {}
                 scene.add(attribute, parent=region, name="{} attribute".format(label), color=mark, **line)
     return nest
+
+
+def add_cut_lines(
+    scene: Scene,
+    cut: cut_result,
+    result: nest_result | None = None,
+    sheets: nest_sheets | None = None,
+    name: str = "Cut lines",
+) -> Any:
+    """Add cutting lines to a scene: the shared lines on top of the parts, or the cutting lines alone.
+
+    Parameters
+    ----------
+    scene
+        The scene.
+    cut
+        What [cut_lines][compas_nest.cut_lines] returned.
+    result
+        The layout that was cut. The parts are drawn black, and the lines that they share orange, `CUT_COLOR`. None = no
+        parts, and all cutting lines are drawn orange.
+    sheets
+        The sheets to draw. Only those in use are drawn.
+    name
+        Name of the group around everything.
+
+    Returns
+    -------
+    Group
+        The group around everything. Set its `transformation` to move it.
+
+    """
+    lines: list[Any] = list(cut.polylines)
+    if result is not None:
+        group = add_result(scene, result, sheets, name=name)
+        lines = list(cut.shared)
+    else:
+        group = scene.add_group(name)
+        if sheets is not None:
+            _add_sheets(scene, group, sheets, max(cut.sheet_ids, default=-1) + 1, True)
+    children = scene.add_group("Shared lines" if result is not None else "Lines", parent=group)
+    points = [point for line in lines for point in (line.start, line.end)]
+    if points:  # a little above the parts
+        children.transformation = Translation.from_vector([0.0, 0.0, 5e-4 * _size(Polyline(points))])
+    for i, line in enumerate(lines):
+        scene.add(line, parent=children, name="Line {}".format(i + 1), color=CUT_COLOR, linecolor=CUT_COLOR, linewidth=3.0)
+    return group
 
 
 def _viewer(scene: Scene, focus: Any = None) -> "Viewer":

@@ -85,7 +85,7 @@ endfunction()
 nest_module(_nest_physics "${PHYSICS_DIR}/nest_physics_capi.cpp")
 target_include_directories(_nest_physics PRIVATE "${PHYSICS_DIR}")
 
-# NFP engine with genetic algorithm
+# NFP engine with genetic algorithm, and the cutting lines of its library
 nest_module(_nfp_nest
     "${NFP_DIR}/src/capi/nfp_nest_capi.cpp"
     "${NFP_DIR}/src/GeometryUtil.cpp"
@@ -93,7 +93,8 @@ nest_module(_nfp_nest
     "${NFP_DIR}/src/NfpWorker.cpp"
     "${NFP_DIR}/src/GeneticAlgorithm.cpp"
     "${NFP_DIR}/src/NestingEngine.cpp"
-    "${NFP_DIR}/src/NestingContext.cpp")
+    "${NFP_DIR}/src/NestingContext.cpp"
+    "${CORE_DIR}/cut_lines.cpp")
 target_include_directories(_nfp_nest PRIVATE "${NFP_DIR}/third_party/boost_min")
 
 # Part-by-part engine

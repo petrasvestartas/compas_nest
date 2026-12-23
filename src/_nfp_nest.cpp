@@ -1,5 +1,5 @@
 // nanobind binding of the NFP engine (external/nest/src/opennest_cpp/src/capi/nfp_nest_capi.h), and of the
-// geometry helpers in the same library: grid layout, offset, engraving text.
+// geometry helpers in the same library: grid layout, offset, engraving text, cutting lines.
 //
 // run() releases the GIL, so that other Python threads can call progress(), fitness(), layout() and cancel().
 #include <nanobind/nanobind.h>
@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "capi/nfp_nest_capi.h"
+#include "cut_lines.h"
 #include "regions.hpp"
 
 namespace nb = nanobind;
@@ -241,4 +242,33 @@ NB_MODULE(_nfp_nest, m)
         },
         "text"_a, "height"_a, "bold"_a, "spacing"_a,
         "Single-stroke engraving text at the origin.");
+
+    // cut_lines(...) -> (points per line, positions of the points in the input, sheet per line, shared pairs,
+    //                    (length before, length after, on the sheet edge, travel, tolerance), starts before)
+    m.def(
+        "cut_lines",
+        [](const std::vector<int> &sizes, const std::vector<double> &xy, const std::vector<int> &kinds,
+           const std::vector<int> &sheets, double tolerance, bool order)
+        {
+            size_t points = 0;
+            for (int n : sizes) points += static_cast<size_t>(std::max(n, 0));
+            if (xy.size() != 2 * points || kinds.size() != sizes.size() || (!sheets.empty() && sheets.size() != sizes.size()))
+                throw std::invalid_argument("cut_lines: array sizes do not match");
+            on_core::CutReport report;
+            const std::vector<on_core::CutLine> lines = on_core::cut_lines(
+                static_cast<int>(sizes.size()), sizes.data(), xy.data(), kinds.data(), ptr(sheets), tolerance,
+                order ? on_core::CutOrder::Travel : on_core::CutOrder::Input, report);
+            std::vector<int> counts, at, on_sheet;
+            for (const on_core::CutLine &line : lines)
+            {
+                counts.push_back(static_cast<int>(line.points.size()));
+                at.insert(at.end(), line.points.begin(), line.points.end());
+                on_sheet.push_back(line.sheet);
+            }
+            return std::make_tuple(counts, at, on_sheet, report.shared,
+                                   std::make_tuple(report.length_before, report.length_after, report.sheet_edge, report.travel, report.tolerance),
+                                   report.starts_before);
+        },
+        "sizes"_a, "xy"_a, "kinds"_a, "sheets"_a, "tolerance"_a, "order"_a, nb::call_guard<nb::gil_scoped_release>(),
+        "Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet.");
 }

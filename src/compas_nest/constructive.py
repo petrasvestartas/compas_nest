@@ -38,7 +38,7 @@ class opennest_constructive:
 
     The engine tries many orders and keeps the best layout. Use it when parts may only turn to a few fixed angles, or
     may be mirrored. All sheets must be the same upright rectangle with the same holes. The Grasshopper component of
-    the same engine is OpenNest Constructive; it is new and not in a released plug-in yet.
+    the same engine is OpenNestConstructive.
 
     Parameters
     ----------
