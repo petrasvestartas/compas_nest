@@ -2,7 +2,7 @@
 
 **2D nesting for the [COMPAS](https://compas.dev) framework.**
 
-![Parts with three different rotation limits on one sheet](images/09_rotation_limits.png)
+![A shell of hexagonal panels comes apart, its panels are nested on one sheet and go back](images/shell_to_sheet.gif)
 
 `compas_nest` places irregular parts on sheets with little waste. Parts and sheets can have holes, small parts can go
 into the holes of larger ones, and sheets can have any outline. The solvers are the C++ engines of

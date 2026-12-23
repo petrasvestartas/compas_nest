@@ -2,11 +2,11 @@
 
 **Documentation: https://petrasvestartas.github.io/compas_nest/**
 
+![A shell of hexagonal panels comes apart, its panels are nested on one sheet and go back](https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/shell_to_sheet.gif)
+
 2D nesting for [COMPAS](https://compas.dev): place irregular parts on sheets with little waste. Parts and sheets can
 have holes, and sheets can have any outline. The solvers are the C++ engines of
 [OpenNest](https://github.com/petrasvestartas/OpenNest), the nesting plug-in for Rhino and Grasshopper.
-
-![Parts with three different rotation limits on one sheet](https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/09_rotation_limits.png)
 
 ## Three solvers
 
