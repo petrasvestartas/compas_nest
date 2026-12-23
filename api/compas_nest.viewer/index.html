@@ -1757,7 +1757,7 @@
 
 
 <a href="#compas_nest.viewer.add_result" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_result</span><span class="p">(</span><span class="n">scene</span><span class="p">:</span> <span class="n"><span title="compas.scene.Scene">Scene</span></span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'Nest'</span><span class="p">,</span> <span class="n">color</span><span class="p">:</span> <span class="n"><span title="compas_nest.viewer.PartColor">PartColor</span></span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">fill</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Any">Any</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_result</span><span class="p">(</span><span class="n">scene</span><span class="p">:</span> <span class="n"><span title="compas.scene.Scene">Scene</span></span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">=</span> <span class="s1">'Nest'</span><span class="p">,</span> <span class="n">color</span><span class="p">:</span> <span class="n"><span title="compas.colors.Color">Color</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">fill</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Any">Any</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -1846,12 +1846,11 @@
                 <code>color</code>
             </td>
             <td>
-                  <code><span title="compas_nest.viewer.PartColor">PartColor</span></code>
+                  <code><span title="compas.colors.Color">Color</span> | None</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Color of the parts, or a function that gives the color of a placed part. None = one color per kind of part
-(<code>PART_COLORS</code>), or dark outlines without <code>fill</code>.</p>
+                <p>Color of all parts. None = <code>PART_COLOR</code>, or dark outlines without <code>fill</code>.</p>
               </div>
             </td>
             <td>
@@ -1964,7 +1963,7 @@
 
 
 <a href="#compas_nest.viewer.animate" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">animate</span><span class="p">(</span><span class="n">handle</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            live_handle (compas_nest.handle.live_handle)" href="../compas_nest.handle/#compas_nest.handle.live_handle">live_handle</a></span><span class="p">,</span> <span class="n">geo</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_geo (compas_nest.datastructures.nest_geo)" href="../compas_nest.datastructures/#compas_nest.nest_geo">nest_geo</a></span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span><span class="p">,</span> <span class="n">save</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="os.PathLike">PathLike</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">park</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="o">-</span><span class="mf">80.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">animate</span><span class="p">(</span><span class="n">handle</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            live_handle (compas_nest.handle.live_handle)" href="../compas_nest.handle/#compas_nest.handle.live_handle">live_handle</a></span><span class="p">,</span> <span class="n">geo</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_geo (compas_nest.datastructures.nest_geo)" href="../compas_nest.datastructures/#compas_nest.nest_geo">nest_geo</a></span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span><span class="p">,</span> <span class="n">save</span><span class="p">:</span> <span class="n"><span title="str">str</span></span> <span class="o">|</span> <span class="n"><span title="os.PathLike">PathLike</span></span><span class="p">[</span><span class="n"><span title="str">str</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">park</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="o">-</span><span class="mf">80.0</span><span class="p">,</span> <span class="n">color</span><span class="p">:</span> <span class="n"><span title="compas.colors.Color">Color</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2065,6 +2064,22 @@ to it.</p>
             </td>
             <td>
                   <code>-80.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>color</code>
+            </td>
+            <td>
+                  <code><span title="compas.colors.Color">Color</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Color of all parts. None = <code>PART_COLOR</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
             </td>
           </tr>
       </tbody>
