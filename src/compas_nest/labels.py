@@ -63,15 +63,18 @@ def part_labels(result: nest_result, names: Sequence[str] | None = None, height:
             continue
         if text not in written:
             strokes = text_to_polylines(text)
-            x, y = [p.x for stroke in strokes for p in stroke.points], [p.y for stroke in strokes for p in stroke.points]
+            x, y = zip(*(p[:2] for stroke in strokes for p in stroke.points))
             written[text] = strokes, (min(x) + max(x)) / 2, (min(y) + max(y)) / 2, max(x) - min(x), max(y) - min(y)
         boxes[2 * i] = max(boxes[2 * i], written[text][3], 0.1)  # an I is only a line
         boxes[2 * i + 1] = max(boxes[2 * i + 1], written[text][4], 0.1)
         matrix = result.transformation(placement).matrix
-        moves += [matrix[0][0], matrix[0][1], matrix[1][0], matrix[1][1], matrix[0][3], matrix[1][3]]
+        moves += [float(matrix[row][column]) for row, column in ((0, 0), (0, 1), (1, 0), (1, 1), (0, 3), (1, 3))]
         labels.append({"part_index": i, "copy": copy, "sheet_id": placement["sheet_id"], "text": text, "frame": Frame.worldXY(), "angle": 0.0, "height": 0.0, "polylines": []})
 
-    line_counts, sizes, xy, kinds = [], [], [], []
+    line_counts: list[int] = []
+    sizes: list[int] = []
+    xy: list[float] = []
+    kinds: list[int] = []
     for part in parts:
         lines: list[tuple[int, list]] = [(RING, ring.points) for ring in [part["outline"], *part.get("holes", [])]]
         for attribute in part.get("attributes", []):
