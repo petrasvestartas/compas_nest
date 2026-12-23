@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] 2026-12-23
+## [0.3.0] Unreleased
 
 ### Added
 
@@ -17,7 +17,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
-* The engines are the current ones of OpenNest (4fd43d0).
+* The engines are the current ones of OpenNest (4085241).
 
 ## [0.2.2] 2026-12-23
 
