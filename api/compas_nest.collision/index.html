@@ -2739,8 +2739,8 @@ give the same layout.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Start angles tried per part. A part without its own limit can end at any angle in between. To limit the
-angles, use <code>rotations</code> of <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a>.</p>
+                <p>Number of start angles; parts end at any angle. 1 = parts are not turned. To limit the angles of a part, use
+<code>rotations</code> of <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a>.</p>
               </div>
             </td>
             <td>
@@ -2968,6 +2968,26 @@ iterations. 3 = all parts, first decide which large parts share a sheet; slower,
               <div class="doc-md-description">
                 <p>When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
 leaves out more parts. False = the layout as the search left it.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>exact_fit</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
+a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts or needs fewer sheets.
+The search is the one of <code>opennest</code>. It is stopped after a tenth of the time of the solve, 0.25 to 3 seconds;
+a job that needs longer may then give different layouts for the same seed.
+Not used with <code>fit_mode=1</code>.</p>
               </div>
             </td>
             <td>

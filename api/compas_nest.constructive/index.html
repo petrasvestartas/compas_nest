@@ -2977,6 +2977,26 @@ part goes to an earlier sheet than the part before it. <code>layout_search</code
                   <code>False</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>exact_fit</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
+a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts or needs fewer sheets.
+The search is the one of <code>opennest</code>. It is stopped after a tenth of the time of the solve, 0.25 to 3 seconds;
+a job that needs longer may then give different layouts for the same seed.
+Not used if <code>angles</code> leave out 0.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
