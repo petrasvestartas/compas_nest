@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] 2026-12-23
+
+### Added
+
+* A running `opennest_constructive` solve has `snapshot` and `progress` like the other two solvers, so `animate` can
+  show it. With `layout_search=True` and a time limit, a first plain layout is there after a fraction of a second when
+  the sheets leave some room.
+
+### Changed
+
+* The engines are the current ones of OpenNest (dbf7e04, the code of OpenNest 2.100).
+
 ## [0.3.0] 2026-12-23
 
 ### Added

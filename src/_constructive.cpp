@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -75,6 +76,28 @@ public:
                                   static_cast<int>(allowed.size()), hi.x, hi.y, &p, at.data(), n, &stats);
         if (code < 0) throw std::invalid_argument(nc_last_error());
 
+        return read(at);
+    }
+
+    // best layout of the running solve; before the first one every copy is without a sheet
+    auto layout() const
+    {
+        std::vector<NcPlacement> at(job.instance_count());
+        size_t k = 0;
+        for (size_t i = 0; i < job.copies.size(); i++)
+            for (int c = 0; c < job.copies[i]; c++, k++)
+            {
+                at[k].part = static_cast<int>(i);
+                at[k].copy = c;
+                at[k].sheet = -1;
+            }
+        nc_poll(at.data(), static_cast<int>(at.size()), nullptr);
+        return read(at);
+    }
+
+private:
+    decltype(regions::Layout().tuple()) read(const std::vector<NcPlacement> &at) const
+    {
         regions::Layout out;
         for (const NcPlacement &q : at)
         {
@@ -84,7 +107,6 @@ public:
         return out.tuple();
     }
 
-private:
     void require_equal_rectangles() const
     {
         const regions::Region &first = job.sheets[0];
@@ -135,7 +157,7 @@ NB_MODULE(_constructive, m)
         .def_rw("flags", &NcParams::flags)
         .def_rw("time_limit", &NcParams::time_limit);
 
-    // run() returns (part, sheet, angle, tx, ty, mirrored, n_sheets), one entry per copy.
+    // run() and layout() return (part, sheet, angle, tx, ty, mirrored, n_sheets), one entry per copy.
     nb::class_<ConstructiveJob>(m, "Job")
         .def(nb::init<const std::vector<int> &, const std::vector<double> &, const std::vector<int> &, const std::vector<int> &,
                       const std::vector<int> &, const std::vector<int> &, const std::vector<double> &,
@@ -144,7 +166,9 @@ NB_MODULE(_constructive, m)
              "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
              "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a,
              "spacing"_a, "sheet_spacing"_a)
-        .def("run", &ConstructiveJob::run, "params"_a, "angles"_a, "mirror"_a, nb::call_guard<nb::gil_scoped_release>());
+        .def("run", &ConstructiveJob::run, "params"_a, "angles"_a, "mirror"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("layout", &ConstructiveJob::layout, "Best layout of the running solve.");
 
+    m.def("placed", [] { return nc_poll(nullptr, std::numeric_limits<int>::max(), nullptr); }, "Copies placed in the best layout of the running solve.");
     m.def("cancel", &nc_cancel, "Ask the running solve to stop.");
 }

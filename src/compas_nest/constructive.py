@@ -10,8 +10,8 @@ from compas_nest import _constructive
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import edge_spacing
+from .handle import live_handle
 from .handle import run_to_end
-from .handle import solve_handle
 from .result import nest_result
 
 __all__ = ["constructive_solve", "opennest_constructive"]
@@ -22,15 +22,21 @@ ALIGN_ROTATIONS = 16384
 SIMPLE_CONTACTS = 32768  # searches with simplified outlines, checks with the exact ones: about 3 times faster
 
 
-class constructive_solve(solve_handle):
-    """A running solve of the part-by-part engine, from [opennest_constructive.start][compas_nest.opennest_constructive.start].
-
-    The engine does not report its progress, so there is no `snapshot`.
-
-    """
+class constructive_solve(live_handle):
+    """A running solve of the part-by-part engine, from [opennest_constructive.start][compas_nest.opennest_constructive.start]."""
 
     _engine = _constructive
     _busy = threading.Lock()
+
+    def progress(self) -> int:
+        """Copies placed in the best layout so far. The engine does not count rounds.
+
+        Returns
+        -------
+        int
+
+        """
+        return _constructive.placed() if self.is_running() else len(self.wait().placed)
 
 
 class opennest_constructive:
@@ -66,7 +72,8 @@ class opennest_constructive:
     workers
         Threads that search independently.
     layout_search
-        Spend most of the time on improving whole layouts.
+        Spend most of the time on improving whole layouts. With a time limit, a first plain layout comes at once; get it
+        with [snapshot][compas_nest.handle.live_handle.snapshot] of the handle from `start`.
     strip
         For one long sheet of which only the used length counts: "x" or "y", the direction to save. None = off.
     align_rotations
@@ -147,7 +154,9 @@ class opennest_constructive:
         params = self._params()
         angles = [math.radians(a) for a in self.angles or []]
         mirror = bool(self.mirror)
-        return constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror)})
+        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror)})
+        handle._job = job
+        return handle
 
     def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:
         """Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.
@@ -165,4 +174,4 @@ class opennest_constructive:
 
         """
         handle = self.start(geo, sheets)
-        return run_to_end(handle, "opennest_constructive", (lambda: "running") if self.verbose else None)
+        return run_to_end(handle, "opennest_constructive", (lambda: "{} parts placed".format(handle.progress())) if self.verbose else None)

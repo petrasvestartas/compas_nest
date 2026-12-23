@@ -238,9 +238,9 @@ def animate(
     Parameters
     ----------
     handle
-        What [opennest.start][compas_nest.opennest.start] or
-        [opennest_collision.start][compas_nest.opennest_collision.start] returned. The part-by-part engine has no
-        intermediate layouts and cannot be shown.
+        What [opennest.start][compas_nest.opennest.start],
+        [opennest_collision.start][compas_nest.opennest_collision.start] or
+        [opennest_constructive.start][compas_nest.opennest_constructive.start] returned.
     geo
         The parts to draw and save. They can differ from the parts that are nested, for example the original parts
         while the solve runs on parts from [offset_geo][compas_nest.offset_geo]. Order and copies must be the same.

@@ -337,6 +337,18 @@ def test_cancel(solver, parts, stock, delay):
     check(result, stock)
 
 
+def test_constructive_first_layout(parts, stock):
+    handle = opennest_constructive(time_budget_secs=20, restarts=1000000, spacing=1.0, layout_search=True, verbose=False).start(parts, stock)
+    began = time.time()
+    while handle.progress() < 16 and time.time() - began < 10:
+        time.sleep(0.01)
+    result = handle.snapshot()
+    assert len(result.placed) == 16
+    check(result, stock, 1.0)
+    handle.cancel()
+    assert len(handle.wait().placed) == handle.progress() == 16
+
+
 @pytest.mark.parametrize("solver", solvers())
 def test_same_seed_same_layout(solver, parts, stock):
     assert solver(seed=5).solve(parts, stock).placements == solver(seed=5).solve(parts, stock).placements
