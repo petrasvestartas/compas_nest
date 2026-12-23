@@ -528,7 +528,8 @@ def test_tidy(solver, straight_parts, spacing, edge, unit):
     for x in (0, 250, 500, 750, 1000):
         sheets.add_sheet(rect(160, 120, x, 30).scaled(unit), holes=[rect(20, 14, x + 60, 90).scaled(unit)])
     edge = edge if edge is None else edge * unit
-    tidy, plain = (solver(spacing=spacing * unit, sheet_spacing=edge, tidy=on).solve(geo, sheets) for on in (True, False))
+    # without exact_fit: its time limit can end one of the two solves earlier
+    tidy, plain = (solver(spacing=spacing * unit, sheet_spacing=edge, tidy=on, exact_fit=False).solve(geo, sheets) for on in (True, False))
     for result in (tidy, plain):
         check(result, sheets, spacing * unit, edge, tolerance=2e-3 * unit)
     assert len(tidy.placed) >= len(plain.placed)
@@ -539,7 +540,7 @@ def test_tidy(solver, straight_parts, spacing, edge, unit):
 @pytest.mark.parametrize("solver", solvers()[1:])
 def test_tidy_parts_share_more_edges(solver, straight_parts):
     sheets = nest_sheets.from_size(160, 120, count=5)
-    tidy, plain = (solver(tidy=on).solve(straight_parts, sheets) for on in (True, False))
+    tidy, plain = (solver(tidy=on, exact_fit=False).solve(straight_parts, sheets) for on in (True, False))
     assert shared_length(tidy) > shared_length(plain)
     # the same search came before: every copy is still on its sheet
     assert [p["sheet_id"] for p in tidy.placements] == [p["sheet_id"] for p in plain.placements]
