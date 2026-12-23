@@ -20,7 +20,7 @@ into the holes of larger ones, and sheets can have any outline. The solvers are 
 | Keeps the order of the parts | `input_order=True` | No | No |
 | Mirrored parts | No | No | `mirror=True` |
 | Shows layouts while it runs | Yes | Yes | No |
-| Grasshopper component | OpenNest2 | OpenNestCollision | OpenNest Constructive |
+| Grasshopper component | OpenNest2 | OpenNestCollision | OpenNestConstructive |
 
 Start with `opennest`. If all parts have to go on one tight sheet, try `opennest_collision` as well.
 
@@ -39,6 +39,6 @@ Start with `opennest`. If all parts have to go on one tight sheet, try `opennest
 
 - [Installation](installation.md): the package and the viewer
 - [Migration from 0.1](migration.md): what to change in existing scripts
-- [Examples](examples/index.md): twelve scripts, each with a picture of its result in COMPAS Desktop
+- [Examples](examples/index.md): thirteen scripts, each with a picture of its result in COMPAS Desktop
 - [API reference](api/index.md): all classes and functions
 - [Contributing](contributing.md): build, test and release

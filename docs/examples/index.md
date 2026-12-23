@@ -15,6 +15,7 @@ geometry to `data/output/`: JSON with everything, OBJ with outlines and holes.
 10. [Parts in a fixed order](10_input_order.md): `input_order` on and off
 11. [Part-by-part engine](11_constructive.md): given angles and mirrored parts
 12. [Parts that only fit diagonally](12_diagonal.md): a part that is longer than the sheet
+13. [Cut lines](13_cut_lines.md): cut the shared lines of touching parts only once
 
 In COMPAS Desktop, the tree on the right has a group for the sheets and one for the parts of each sheet. Click a part in
 the tree or in the drawing to select it.

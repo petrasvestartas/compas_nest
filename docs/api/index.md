@@ -10,6 +10,7 @@ Everything below can be imported from `compas_nest`, except the viewer.
 - [Result](compas_nest.result.md): `nest_result`, with placements, transformations, JSON and OBJ files
 - [Offset](compas_nest.offset.md): `offset_geo`, `offset_sheets`, `offset_polyline`
 - [Pack](compas_nest.pack.md): `pack`, parts in rows without nesting
+- [Cutting lines](compas_nest.cutting.md): `cut_lines`, `cut_result`, shared lines of touching parts cut once
 - [Text](compas_nest.text.md): `text_to_polylines`, engraving font
-- [Viewer](compas_nest.viewer.md): `add_result`, `show` and `animate` in `compas_nest.viewer`, for COMPAS Desktop
+- [Viewer](compas_nest.viewer.md): `add_result`, `add_cut_lines`, `show` and `animate` in `compas_nest.viewer`, for COMPAS Desktop
 - [Dictionaries](compas_nest.types.md): the keys of parts, sheets and placements
