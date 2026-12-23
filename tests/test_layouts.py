@@ -381,6 +381,17 @@ def test_cancel(solver, parts, stock, delay):
     check(result, stock)
 
 
+@pytest.mark.parametrize("delay", [0.05, 0.3, 1])
+def test_cancel_ends_every_search_of_opennest(straight_parts, delay):
+    # with pairs the engine searches several times in a row; the parts need more sheets than there are, so none ends early
+    handle = opennest(generations=1000000, tidy=True, verbose=False).start(straight_parts, nest_sheets.from_size(160, 120))
+    time.sleep(delay)
+    handle.cancel()
+    began = time.time()
+    handle.wait()
+    assert time.time() - began < 5
+
+
 def test_constructive_first_layout(parts, stock):
     handle = opennest_constructive(time_budget_secs=20, restarts=1000000, spacing=1.0, layout_search=True, verbose=False).start(parts, stock)
     began = time.time()
