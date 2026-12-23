@@ -1357,6 +1357,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#compas_nest.constructive_solve.snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compas_nest.constructive_solve.progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;progress
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1863,6 +1885,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#compas_nest.constructive_solve.snapshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;snapshot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#compas_nest.constructive_solve.progress" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;progress
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2095,7 +2139,8 @@ long as <code>workers</code> is 1.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Spend most of the time on improving whole layouts.</p>
+                <p>Spend most of the time on improving whole layouts. With a time limit, a first plain layout comes at once; get it
+with <a class="autorefs autorefs-internal" title="            snapshot" href="../compas_nest.handle/#compas_nest.handle.live_handle.snapshot">snapshot</a> of the handle from <code>start</code>.</p>
               </div>
             </td>
             <td>
@@ -2399,12 +2444,11 @@ not for parts with their own limit.</p>
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="            solve_handle (compas_nest.handle.solve_handle)" href="../compas_nest.handle/#compas_nest.handle.solve_handle">solve_handle</a></code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="            live_handle (compas_nest.handle.live_handle)" href="../compas_nest.handle/#compas_nest.handle.live_handle">live_handle</a></code></p>
 
 
 
         <p>A running solve of the part-by-part engine, from <a class="autorefs autorefs-internal" title="            start" href="#compas_nest.opennest_constructive.start">opennest_constructive.start</a>.</p>
-<p>The engine does not report its progress, so there is no <code>snapshot</code>.</p>
 
 
 
@@ -2545,6 +2589,92 @@ not for parts with their own limit.</p>
             <td>
               <div class="doc-md-description">
                 <p>If the engine cannot use the parts, sheets or settings.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="compas_nest.constructive_solve.snapshot" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">snapshot</span>
+
+
+<a href="#compas_nest.constructive_solve.snapshot" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">snapshot</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The best layout so far, or the final one once the solve has ended.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="compas_nest.constructive_solve.progress" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">progress</span>
+
+
+<a href="#compas_nest.constructive_solve.progress" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">progress</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Copies placed in the best layout so far. The engine does not count rounds.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
               </div>
             </td>
           </tr>
