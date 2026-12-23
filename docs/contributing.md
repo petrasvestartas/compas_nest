@@ -23,7 +23,7 @@ uv sync --locked --reinstall-package compas_nest
 | `invoke typecheck` | Check the types with Pyright |
 | `invoke test` | Run the tests, including the code on these pages |
 | `invoke docs` | Build this documentation, with warnings as errors |
-| `invoke images` | Run the examples and take their pictures again. Needs [COMPAS Desktop](installation.md#the-viewer) and a display |
+| `invoke images` | Run the examples in VS Code and take their pictures again, see `tools/screens/README.md` (Linux) |
 | `invoke build` | Build the source distribution and a wheel |
 
 If you change what a compiled module offers, write its type stub again:

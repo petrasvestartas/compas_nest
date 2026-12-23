@@ -1,7 +1,9 @@
-"""Run the examples and take the pictures for their pages from the window of COMPAS Desktop.
+"""Record the two examples that show a running solve, from the window of COMPAS Desktop.
 
-    python docs/make_images.py            # all examples
-    python docs/make_images.py 02 09      # some of them
+    python docs/make_images.py            # both
+    python docs/make_images.py 03         # one of them
+
+The other pictures are made by tools/screens/capture.py.
 
 Needs COMPAS Desktop (see docs/installation.md), Pillow and a display. The windows open and close by themselves.
 """
@@ -64,22 +66,6 @@ def collapse(viewer: Viewer) -> None:
             tree.expandToDepth(0)
 
 
-def show_and_save(viewer: Viewer) -> None:
-    """Stand in for `Viewer.show`: open the window, save its picture, close it."""
-    timer = QTimer()
-
-    def step() -> None:
-        timer.stop()
-        picture = grab(viewer).quantize(colors=128, dither=Image.Dither.NONE)
-        picture.save(target, optimize=True)
-        viewer.window.close()
-
-    QTimer.singleShot(0, lambda: arrange(viewer))
-    timer.timeout.connect(step)
-    timer.start(1500)
-    show(viewer)
-
-
 def show_and_record(viewer: Viewer) -> None:
     """Stand in for `Viewer.show`: open the window, record it until the solve has ended, close it."""
     frames: list[Image.Image] = []
@@ -112,12 +98,12 @@ def show_and_record(viewer: Viewer) -> None:
 
 if __name__ == "__main__":
     scripts = {script.name[:2]: script for script in sorted((ROOT / "examples").glob("*.py"))}
-    names = sys.argv[1:] or list(scripts)
+    names = sys.argv[1:] or list(ANIMATED)
     if len(names) > 1:  # one process per window
         sys.exit(max(subprocess.call([sys.executable, __file__, name]) for name in names))
     script = scripts[names[0]]
-    target = ROOT / "docs" / "images" / (script.stem + (".gif" if names[0] in ANIMATED else ".png"))
-    Viewer.show = show_and_record if names[0] in ANIMATED else show_and_save
+    target = ROOT / "docs" / "images" / (script.stem + ".gif")
+    Viewer.show = show_and_record
     handles: list = []
     animate = compas_nest.viewer.animate
 

@@ -50,7 +50,8 @@ def docs(ctx: Context) -> None:
 
 @task
 def images(ctx: Context) -> None:
-    """Run the examples and take their pictures again. Needs COMPAS Desktop."""
+    """Run the examples in VS Code and take their pictures again, see tools/screens/README.md."""
+    ctx.run(f'"{sys.executable}" tools/screens/capture.py')
     ctx.run(f'"{sys.executable}" docs/make_images.py')
 
 
