@@ -1,0 +1,2 @@
+extend = "../pyproject.toml"
+line-length = 72  # short lines, to be read on a phone and beside the viewer

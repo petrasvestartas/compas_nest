@@ -7,6 +7,20 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+### Added
+
+* Nine more examples: first nest, three solvers side by side, panels of a mesh, parts in holes, offcuts, grain, labels with cutting lines, snapshots,
+  timber joints of compas_wood.
+  Every example page shows the script in VS Code beside its result in COMPAS Desktop.
+
+### Changed
+
+* `compas_nest.viewer`: the layout fills the view again when the window changes, until you move the view, and stays clear of the axes. Shared cutting lines are pink.
+
+### Fixed
+
+* `compas_nest.viewer`: in a window that is higher than wide, or that gets its size late, the layout was cut off.
+
 ## [0.4.0] 2026-12-23
 
 ### Added

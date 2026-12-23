@@ -6,53 +6,39 @@ from compas.geometry import Translation
 from compas.scene import Scene
 
 from compas_nest import nest_geo
-from compas_nest import nest_result
 from compas_nest import nest_sheets
 from compas_nest import opennest
 from compas_nest.viewer import add_result
 from compas_nest.viewer import show
 
-DATA: Path = Path(__file__).parent.parent / "data"
-OUTPUT: Path = DATA / "output" / "10_input_order.json"
-
-# 1. twelve parts. The number cut out of each part (its holes) is its place in the order
-job: dict = json.loads((DATA / "fixed_order.json").read_text())
+DATA = Path(__file__).parent.parent / "data"
+job = json.loads((DATA / "fixed_order.json").read_text())
 
 
-def polyline(points: list) -> Polyline:
-    return Polyline([[x, y, 0] for x, y in points + points[:1]])
+def polyline(points):
+    return Polyline([[x, y, 0] for x, y in [*points, points[0]]])
 
 
-geo: nest_geo = nest_geo()
+# the holes of every part are its number in the list
+parts = nest_geo()
 for part in job["parts"]:
-    geo.add_part(polyline(part["outline"]), holes=[polyline(hole) for hole in part["holes"]])
-
+    holes = [polyline(hole) for hole in part["holes"]]
+    parts.add_part(polyline(part["outline"]), holes=holes)
 width, height = job["sheets"][0][2]
-sheets: nest_sheets = nest_sheets.from_size(width, height, count=4)
+sheets = nest_sheets.from_size(width, height, count=4)
 
-# 2. nest twice: the engine chooses the order, then the order of the list
-settings: dict = {"generations": 20, "smart_rotations": True, "spacing": job["spacing"], "sheet_spacing": job["edge"]}
-free: nest_result = opennest(**settings).solve(geo, sheets)
-ordered: nest_result = opennest(input_order=True, **settings).solve(geo, sheets)
-
-# 3. check the order: going through the list, a new sheet is always the next sheet. Later parts may go back to fill a gap
-opened: int = -1
-for placement in ordered.placements:
-    assert 0 <= placement["sheet_id"] <= opened + 1, "part {part_index} is out of order".format(**placement)
-    opened = max(opened, placement["sheet_id"])
-
-for title, result in (("input_order=False", free), ("input_order=True", ordered)):
-    print(title)
-    for i in range(result.n_sheets):
-        print("  sheet {}: parts {}".format(i + 1, [p["part_index"] + 1 for p in result.placed if p["sheet_id"] == i]))
-
-# 4. show both in COMPAS Desktop: the free order above, the input order below
-scene: Scene = Scene("Input order")
-above = add_result(scene, free, sheets, name="input_order=False")
-above.transformation = Translation.from_vector([0.0, height * 1.2, 0.0])
-add_result(scene, ordered, sheets, name="input_order=True")
+# above the solver chooses the order, below it keeps the list
+scene = Scene()
+for i, keep in enumerate([False, True]):
+    solver = opennest(
+        input_order=keep,
+        generations=20,
+        smart_rotations=True,
+        spacing=job["spacing"],
+        sheet_spacing=job["edge"],
+    )
+    result = solver.solve(parts, sheets)
+    group = add_result(scene, result, sheets)
+    move = Translation.from_vector([0, -1.2 * height * i, 0])
+    group.transformation = move
 show(scene)
-
-# 5. save the placed geometry to JSON (full result) and OBJ (outlines + holes)
-ordered.to_json(OUTPUT)
-ordered.to_obj(OUTPUT.with_suffix(".obj"))

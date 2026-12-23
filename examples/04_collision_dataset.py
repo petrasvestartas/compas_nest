@@ -2,24 +2,20 @@ from pathlib import Path
 
 from compas.data import json_load
 
-from compas_nest import collision_solve
 from compas_nest import nest_geo
 from compas_nest import nest_sheets
 from compas_nest import opennest_collision
 from compas_nest.viewer import animate
 
-DATA: Path = Path(__file__).parent.parent / "data"
-SPACING: float = 1.0  # between the parts and to the sheet edge
+DATA = Path(__file__).parent.parent / "data"
 
-# 1. 48 parts and two sheets
-geo: nest_geo = nest_geo()
-for outline in json_load(str(DATA / "elements_strips.json")):
-    geo.add_part(outline)
+parts = nest_geo()
+for strip in json_load(DATA / "elements_strips.json"):
+    parts.add_part(strip)
+sheets = nest_sheets.from_size(510, 635, count=2)
 
-sheets: nest_sheets = nest_sheets.from_size(510, 635, count=2)
+solver = opennest_collision(iterations=4000, spacing=1)
+handle = solver.start(parts, sheets)
 
-# 2. solve on a background thread. For a tighter layout, use more iterations and several starts (n_starts)
-handle: collision_solve = opennest_collision(iterations=4000, spacing=SPACING, seed=100, verbose=False).start(geo, sheets)
-
-# 3. draw the best layout so far until the window is closed, then save it
-animate(handle, geo, sheets, save=DATA / "output" / "04_collision_dataset.json", park=-635.0)
+# draw the best layout so far, until the window is closed
+animate(handle, parts, sheets, park=-635)

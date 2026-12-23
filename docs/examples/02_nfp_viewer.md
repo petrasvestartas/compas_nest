@@ -1,10 +1,15 @@
-# 02 · NFP engine
+---
+hide: [toc]
+---
 
-Four kinds of parts, one with a hole, go on a sheet with a hole. `opennest` turns them in steps of 45 degrees
-(`rotations=8`) and keeps a distance of 1 (`spacing`). Small parts may go into the holes of larger ones.
+# Steps of 45 degrees
 
-![NFP engine](../images/02_nfp_viewer.png)
+`opennest` turns parts in steps, `rotations=8` per turn.
 
-```python
+[![Steps of 45 degrees: the script in VS Code and its result in COMPAS Desktop](../images/02_nfp_viewer.png){ .wide loading=lazy }![Steps of 45 degrees](../images/02_nfp_viewer_tall.png){ .tall loading=lazy }](../images/02_nfp_viewer.png)
+
+[Download the script](../files/02_nfp_viewer.py){ .md-button download="02_nfp_viewer.py" }
+
+```python title="02_nfp_viewer.py"
 --8<-- "examples/02_nfp_viewer.py"
 ```

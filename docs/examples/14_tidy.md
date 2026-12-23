@@ -1,11 +1,15 @@
-# 14 · Tidy layouts
+---
+hide: [toc]
+---
 
-All three solvers finish with loose parts edge to edge and equal parts in pairs. `tidy=False` turns it off.
+# Tidy layouts
 
-On the left without it, on the right with it:
+All solvers finish with loose parts edge to edge and equal parts in pairs. Above without it, below with it.
 
-![The same nest without and with the tidy finish](../images/14_tidy.png)
+[![Tidy layouts: the script in VS Code and its result in COMPAS Desktop](../images/14_tidy.png){ .wide loading=lazy }![Tidy layouts](../images/14_tidy_tall.png){ .tall loading=lazy }](../images/14_tidy.png)
 
-```python
+[Download the script](../files/14_tidy.py){ .md-button download="14_tidy.py" }
+
+```python title="14_tidy.py"
 --8<-- "examples/14_tidy.py"
 ```

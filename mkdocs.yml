@@ -1,7 +1,11 @@
 site_name: compas_nest
 site_description: 2D nesting for COMPAS
 site_url: https://petrasvestartas.github.io/compas_nest/
-exclude_docs: make_images.py
+exclude_docs: |
+  make_images.py
+  hooks.py
+hooks: [docs/hooks.py]
+extra_css: [assets/extra.css]
 repo_name: petrasvestartas/compas_nest
 repo_url: https://github.com/petrasvestartas/compas_nest
 site_author: Petras Vestartas
@@ -54,21 +58,36 @@ nav:
       - Contributing: contributing.md
   - Examples:
       - examples/index.md
-      - 01 Collision engine: examples/01_collision_viewer.md
-      - 02 NFP engine: examples/02_nfp_viewer.md
-      - 03 Watch the NFP engine: examples/03_nfp_animated.md
-      - 04 Watch the collision engine: examples/04_collision_dataset.md
-      - 05 Attributes: examples/05_attributes.md
-      - 06 Pack by count: examples/06_pack_array.md
-      - 07 Pack by width: examples/07_pack_distance.md
-      - 08 Text: examples/08_text.md
-      - 09 Rotation limits per part: examples/09_rotation_limits.md
-      - 10 Parts in a fixed order: examples/10_input_order.md
-      - 11 Part-by-part engine: examples/11_constructive.md
-      - 12 Parts that only fit diagonally: examples/12_diagonal.md
-      - 13 Cut lines: examples/13_cut_lines.md
-      - 14 Tidy layouts: examples/14_tidy.md
-      - 15 Labels: examples/15_labels.md
+      - Start:
+          - First nest: examples/16_first_nest.md
+          - Three solvers: examples/17_three_solvers.md
+          - Any angle: examples/01_collision_viewer.md
+          - Steps of 45 degrees: examples/02_nfp_viewer.md
+          - Mirrored parts: examples/11_constructive.md
+      - Parts and sheets:
+          - Parts in holes: examples/19_nest_in_holes.md
+          - Offcuts: examples/20_offcuts.md
+          - Grain: examples/21_grain.md
+          - Rotation limits: examples/09_rotation_limits.md
+          - Parts in a given order: examples/10_input_order.md
+          - Longer than the sheet: examples/12_diagonal.md
+          - Panels of a mesh: examples/18_mesh_panels.md
+      - Marks and cutting:
+          - Drill points and marks: examples/05_attributes.md
+          - Labels: examples/15_labels.md
+          - Labels and cutting lines: examples/22_labels_and_cuts.md
+          - Cutting lines: examples/13_cut_lines.md
+          - Tidy layouts: examples/14_tidy.md
+          - Text: examples/08_text.md
+      - Watch the solver:
+          - Watch opennest: examples/03_nfp_animated.md
+          - Watch opennest_collision: examples/04_collision_dataset.md
+          - Snapshots: examples/23_snapshots.md
+      - Rows:
+          - Rows by count: examples/06_pack_array.md
+          - Rows by width: examples/07_pack_distance.md
+      - With compas_wood:
+          - Timber joints: examples/24_timber_joints.md
   - API Reference:
       - api/index.md
       - Data structures: api/compas_nest.datastructures.md
@@ -112,6 +131,8 @@ plugins:
 
 markdown_extensions:
   - admonition
+  - md_in_html
+  - pymdownx.details
   - pymdownx.superfences
   - pymdownx.highlight
   - pymdownx.snippets:

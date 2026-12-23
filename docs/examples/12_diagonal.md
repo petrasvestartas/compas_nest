@@ -1,21 +1,18 @@
-# 12 · Parts that only fit diagonally
+---
+hide: [toc]
+---
 
-A part can be longer than the sheet and still fit, if it is turned. This one is 1250 x 100 and the sheet 1200 x 800. It
-fits at angles between about 22 and 35 degrees, and not at 0, 45 or 90.
+# Longer than the sheet
 
-- `opennest` finds the place with its default settings. If a part fits on no sheet at any step of `rotations`, the solver
-  looks for an angle at which it fits. Here it is 28.3 degrees.
-- A part with its own limit gets only the steps of that limit. `rotations=12` in `add_part` has a step at 30 degrees,
-  `rotations=8` has none that fits and leaves the part out.
-- `rotations=1` never turns parts.
-- `opennest_collision` turns parts to any angle and also finds the place. `opennest_constructive` needs a fitting step or
-  a list of angles.
+The beam is longer than the sheet. `opennest` finds the angle at which it fits.
 
-Parts without a place are in `result.placements` with `sheet_id` -1. Compare `len(result.placed)` with the number of
-parts to notice them.
+[![Longer than the sheet: the script in VS Code and its result in COMPAS Desktop](../images/12_diagonal.png){ .wide loading=lazy }![Longer than the sheet](../images/12_diagonal_tall.png){ .tall loading=lazy }](../images/12_diagonal.png)
 
-![Parts that only fit diagonally](../images/12_diagonal.png)
+[Download the script](../files/12_diagonal.py){ .md-button download="12_diagonal.py" }
 
-```python
+```python title="12_diagonal.py"
 --8<-- "examples/12_diagonal.py"
 ```
+
+??? note "More"
+    A part with its own limit gets only the steps of that limit: with `rotations=12` it fits at 30 degrees, with `rotations=8` it stays out. `opennest_collision` finds the angle as well, `opennest_constructive` needs a fitting step or a list of angles. Parts without a place are in `result.unplaced`.

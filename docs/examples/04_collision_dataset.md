@@ -1,10 +1,17 @@
-# 04 · Watch the collision engine
+---
+hide: [toc]
+---
 
-The same 48 parts with `opennest_collision`. The engine fills one sheet after the other: parts start out overlapping and are
-pushed apart. More `iterations` and several starts (`n_starts`) pack tighter and take longer.
+# Watch opennest_collision
 
-![Watch the collision engine](../images/04_collision_dataset.gif)
+The strips start out overlapping and are pushed apart, one sheet after the other.
 
-```python
+[![Watch opennest_collision: the script in VS Code and its result in COMPAS Desktop](../images/04_collision_dataset.png){ .wide loading=lazy }![Watch opennest_collision](../images/04_collision_dataset_tall.png){ .tall loading=lazy }](../images/04_collision_dataset.png)
+
+![Watch opennest_collision: recording](../images/04_collision_dataset.gif){ loading=lazy }
+
+[Download the script](../files/04_collision_dataset.py){ .md-button download="04_collision_dataset.py" } It reads a file from [all examples with data](../files/compas_nest_examples.zip).
+
+```python title="04_collision_dataset.py"
 --8<-- "examples/04_collision_dataset.py"
 ```

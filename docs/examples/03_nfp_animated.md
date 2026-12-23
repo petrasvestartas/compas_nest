@@ -1,14 +1,17 @@
-# 03 · Watch the NFP engine
+---
+hide: [toc]
+---
 
-`start` runs the solve on a background thread and returns a handle.
-[`animate`][compas_nest.viewer.animate] asks the handle for the best layout so far and draws it. Parts without a place
-yet lie below the sheets, outside the first view. Closing the window ends the solve and saves the best layout.
+# Watch opennest
 
-The engine shows a new layout only when it is better than the last one, so with 48 parts there are pauses. The
-recording leaves them out.
+`start` runs the solve in the background, [`animate`][compas_nest.viewer.animate] draws the best layout so far.
 
-![Watch the NFP engine](../images/03_nfp_animated.gif)
+[![Watch opennest: the script in VS Code and its result in COMPAS Desktop](../images/03_nfp_animated.png){ .wide loading=lazy }![Watch opennest](../images/03_nfp_animated_tall.png){ .tall loading=lazy }](../images/03_nfp_animated.png)
 
-```python
+![Watch opennest: recording](../images/03_nfp_animated.gif){ loading=lazy }
+
+[Download the script](../files/03_nfp_animated.py){ .md-button download="03_nfp_animated.py" } It reads a file from [all examples with data](../files/compas_nest_examples.zip).
+
+```python title="03_nfp_animated.py"
 --8<-- "examples/03_nfp_animated.py"
 ```

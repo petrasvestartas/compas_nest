@@ -1,10 +1,15 @@
-# 05 · Attributes
+---
+hide: [toc]
+---
 
-Any COMPAS geometry can be attached to a part. It moves with the part and does not influence the nesting. Here it is
-drill points and a letter to engrave.
+# Drill points and marks
 
-![Attributes](../images/05_attributes.png)
+Geometry attached to a part moves with it. It does not influence the nest.
 
-```python
+[![Drill points and marks: the script in VS Code and its result in COMPAS Desktop](../images/05_attributes.png){ .wide loading=lazy }![Drill points and marks](../images/05_attributes_tall.png){ .tall loading=lazy }](../images/05_attributes.png)
+
+[Download the script](../files/05_attributes.py){ .md-button download="05_attributes.py" }
+
+```python title="05_attributes.py"
 --8<-- "examples/05_attributes.py"
 ```

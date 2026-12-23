@@ -1,19 +1,18 @@
-# 09 · Rotation limits per part
+---
+hide: [toc]
+---
 
-Three groups of parts share one sheet. Each part can have its own limit, set with `rotations` in
-[`nest_geo.add_part`][compas_nest.nest_geo.add_part]:
+# Rotation limits
 
-- **fixed**, marked 1, `rotations=1`: stays as drawn, for example because of the wood grain
-- **limited**, marked 4, `rotations=4`: quarter turns only
-- **free**, no number, no limit: uses the `rotations` of the solver, here 12 steps of 30 degrees
+Every part can have its own limit: 1 = as drawn, 4 = quarter turns, none = the setting of the solver.
 
-The script checks the angle of every placed part. The other two solvers respect the limits in the same way.
+[![Rotation limits: the script in VS Code and its result in COMPAS Desktop](../images/09_rotation_limits.png){ .wide loading=lazy }![Rotation limits](../images/09_rotation_limits_tall.png){ .tall loading=lazy }](../images/09_rotation_limits.png)
 
-Two things can give a free part an angle between the steps: `smart_rotations=True`, and a part that fits on no sheet at
-any of the steps ([example 12](12_diagonal.md)). Parts with their own limit never get other angles.
+[Download the script](../files/09_rotation_limits.py){ .md-button download="09_rotation_limits.py" } It reads a file from [all examples with data](../files/compas_nest_examples.zip).
 
-![Rotation limits per part](../images/09_rotation_limits.png)
-
-```python
+```python title="09_rotation_limits.py"
 --8<-- "examples/09_rotation_limits.py"
 ```
+
+??? note "More"
+    The limits hold in all three solvers. Two things can give a part without a limit an angle between the steps: `smart_rotations=True`, and a part that fits on no sheet at any of the steps ([diagonal parts](12_diagonal.md)).

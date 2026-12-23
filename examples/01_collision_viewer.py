@@ -1,51 +1,37 @@
-from pathlib import Path
-
 from compas.geometry import Polyline
 from compas.scene import Scene
 
 from compas_nest import nest_geo
-from compas_nest import nest_result
 from compas_nest import nest_sheets
 from compas_nest import opennest_collision
 from compas_nest.viewer import add_result
 from compas_nest.viewer import show
 
-OUTPUT: Path = Path(__file__).parent.parent / "data" / "output" / "01_collision_viewer.json"
 
-# 1. four kinds of parts (one with a hole) and a sheet with a hole
-geo: nest_geo = nest_geo()
-geo.add_part(
-    Polyline([[0, 0, 0], [30, 0, 0], [30, 12, 0], [0, 12, 0], [0, 0, 0]]),
-    copies=8,
-)
-geo.add_part(
-    Polyline([[0, 0, 0], [20, 0, 0], [20, 20, 0], [0, 20, 0], [0, 0, 0]]),
-    holes=[Polyline([[6, 6, 0], [14, 6, 0], [14, 14, 0], [6, 14, 0], [6, 6, 0]])],
+def outline(*points):
+    return Polyline([[x, y, 0] for x, y in [*points, points[0]]])
+
+
+parts = nest_geo()
+parts.add_part(outline((0, 0), (30, 0), (30, 12), (0, 12)), copies=8)
+parts.add_part(
+    outline((0, 0), (20, 0), (20, 20), (0, 20)),
+    holes=[outline((6, 6), (14, 6), (14, 14), (6, 14))],
     copies=6,
 )
-geo.add_part(
-    Polyline([[0, 0, 0], [22, 0, 0], [0, 22, 0], [0, 0, 0]]),
-    copies=10,
-)
-geo.add_part(
-    Polyline([[0, 0, 0], [26, 0, 0], [26, 8, 0], [8, 8, 0], [8, 22, 0], [0, 22, 0], [0, 0, 0]]),
-    copies=8,
-)
+parts.add_part(outline((0, 0), (22, 0), (0, 22)), copies=10)
+angle = outline((0, 0), (26, 0), (26, 8), (8, 8), (8, 22), (0, 22))
+parts.add_part(angle, copies=8)
 
-sheets: nest_sheets = nest_sheets()
+sheets = nest_sheets()
 sheets.add_sheet(
-    Polyline([[0, 0, 0], [160, 0, 0], [160, 100, 0], [0, 100, 0], [0, 0, 0]]),
-    holes=[Polyline([[70, 40, 0], [90, 40, 0], [90, 60, 0], [70, 60, 0], [70, 40, 0]])],
+    outline((0, 0), (160, 0), (160, 100), (0, 100)),
+    holes=[outline((70, 40), (90, 40), (90, 60), (70, 60))],
 )
 
-# 2. nest with the collision engine
-result: nest_result = opennest_collision(spacing=1.0).solve(geo, sheets)
+result = opennest_collision(spacing=1).solve(parts, sheets)
+result.to_json("nest.json")
 
-# 3. show the layout in COMPAS Desktop
-scene: Scene = Scene("Nest")
+scene = Scene()
 add_result(scene, result, sheets)
 show(scene)
-
-# 4. save the placed geometry to JSON (full result) and OBJ (outlines + holes)
-result.to_json(OUTPUT)
-result.to_obj(OUTPUT.with_suffix(".obj"))
