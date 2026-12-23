@@ -64,7 +64,7 @@ def test_every_parameter_is_documented():
         assert sorted(documented) == sorted(set(inspect.signature(cls.__init__).parameters) - {"self"}), name
 
 
-@pytest.mark.parametrize("name", ["_nfp_nest", "_nest_physics", "_constructive"])
+@pytest.mark.parametrize("name", ["_nfp_nest", "_nest_physics", "_constructive", "_exact_fit"])
 def test_stubs_match_the_compiled_modules(name):
     module = importlib.import_module("compas_nest." + name)
     stub = (Path(compas_nest.__file__).parent / (name + ".pyi")).read_text(encoding="utf-8")

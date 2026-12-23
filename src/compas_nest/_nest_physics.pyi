@@ -2,6 +2,8 @@
 
 from collections.abc import Sequence
 
+from ._exact_fit import SecondSearch
+
 class NpParams:
     def __init__(self) -> None: ...
     @property
@@ -75,7 +77,7 @@ class Job:
         spacing: float,
         sheet_spacing: float,
     ) -> None: ...
-    def run(self, params: NpParams, tidy: bool) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
+    def run(self, params: NpParams, again: SecondSearch | None, tidy: bool) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
     def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
 

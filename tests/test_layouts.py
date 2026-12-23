@@ -612,11 +612,111 @@ def test_layout_does_not_disappear_when_the_engine_ends(solver):
         assert handle.wait().placed
 
 
-def test_collision_without_rotations(straight_parts):
-    solver = opennest_collision(num_rotations=1, iterations=600, verbose=False)
+# ---- parts that fill a sheet exactly -------------------------------------------------------------------
+
+
+def rounded(w, h, r=20, points=8):
+    corners = [(w - r, r, -90), (w - r, h - r, 0), (r, h - r, 90), (r, r, 180)]
+    steps = [90 * i / points for i in range(points + 1)]
+    return ring(*[(x + r * math.cos(math.radians(a + s)), y + r * math.sin(math.radians(a + s))) for x, y, a in corners for s in steps])
+
+
+def quarter_turns(solver):
+    return {"rotations": 4} if solver is opennest else {}
+
+
+@pytest.mark.parametrize("solver", [opennest_collision, opennest_constructive])
+@pytest.mark.parametrize("spacing", [0, 4])
+def test_exact_fit(solver, spacing):
+    # four parts in two rows and columns: nothing is left of the sheet but the spacing between them
+    geo = nest_geo()
+    geo.add_part(rounded(300, 200), copies=4)
+    sheets = nest_sheets.from_size(600 + spacing, 400 + spacing, count=2)
+    result = solver(spacing=spacing, sheet_spacing=0, time_budget_secs=3, verbose=False).solve(geo, sheets)
+    assert [p["sheet_id"] for p in result.placements] == [0, 0, 0, 0]
+    check(result, sheets, spacing, 0)
+
+
+@pytest.mark.parametrize("solver", SOLVERS)
+def test_exact_fit_on_offset_sheet(solver):
+    geo = nest_geo()
+    geo.add_part(rounded(300, 200).translated([5000, -900, 0]), copies=4)
+    sheets = nest_sheets()
+    sheets.add_sheet(rect(600, 400, 1200, 70))
+    result = solver(time_budget_secs=3, verbose=False, **quarter_turns(solver)).solve(geo, sheets)
+    assert len(result.placed) == 4
+    check(result, sheets)
+
+
+@pytest.mark.parametrize("solver", [opennest_collision, opennest_constructive])
+@pytest.mark.parametrize("limit", [1, 2])
+def test_exact_fit_keeps_rotation_limits(solver, limit):
+    # only upright would they fill the sheet
+    geo = nest_geo()
+    geo.add_part(rounded(300, 200), copies=4, rotations=limit)
+    result = solver(time_budget_secs=2, verbose=False).solve(geo, nest_sheets.from_size(400, 600, count=4))
+    assert all(is_step(math.degrees(p["angle"]), limit) for p in result.placed)
+    assert result.n_sheets == 2
+
+
+@pytest.mark.parametrize("angles", [[10, 190], [0, 180], [0, 30]])
+def test_exact_fit_keeps_given_angles(angles):
+    geo = nest_geo()
+    geo.add_part(rounded(300, 200), copies=6)
+    result = opennest_constructive(angles=angles, time_budget_secs=2, verbose=False).solve(geo, nest_sheets.from_size(600, 400))
+    assert {round(math.degrees(p["angle"]), 4) % 360 for p in result.placed} <= set(angles)
+
+
+@pytest.mark.parametrize("solver", [opennest_collision, opennest_constructive])
+def test_exact_fit_uses_no_more_sheets_than_allowed(solver):
+    geo = nest_geo()
+    geo.add_part(rounded(300, 200), copies=9)
+    result = solver(max_sheets=1, time_budget_secs=2, verbose=False).solve(geo, nest_sheets.from_size(600, 400, count=3))
+    assert len(result.placed) == 4 and result.n_sheets == 1
+
+
+def test_exact_fit_keeps_the_order():
+    geo = nest_geo()
+    for width in (300, 600, 300, 300):
+        geo.add_part(rounded(width, 400))
+    sheets = nest_sheets.from_size(600, 400, count=5)
+    result = opennest_constructive(input_order="strict", time_budget_secs=2, verbose=False).solve(geo, sheets)
+    assert [p["sheet_id"] for p in result.placements] == [0, 1, 2, 2]
+    check(result, sheets)
+
+
+@pytest.mark.parametrize("solver", [opennest_collision, opennest_constructive])
+def test_cancel_ends_the_exact_fit(solver):
+    # far more parts than fit, so the second search always follows; it would take 3 seconds
+    geo = nest_geo()
+    for i in range(30):
+        geo.add_part(blob(i, 20 + i), copies=6)
+    handle = solver(time_budget_secs=30, verbose=False).start(geo, nest_sheets.from_size(400, 300))
+    time.sleep(2)
+    handle.cancel()
+    began = time.time()
+    handle.wait()
+    assert time.time() - began < 2
+
+
+@pytest.mark.parametrize("exact_fit", [False, True])
+def test_collision_without_rotations(straight_parts, exact_fit):
+    solver = opennest_collision(num_rotations=1, iterations=600, exact_fit=exact_fit, verbose=False)
     sheets = nest_sheets.from_size(160, 120, count=8)
     result = solver.solve(straight_parts, sheets)
     assert result.placed and all(is_step(math.degrees(p["angle"]), 1) for p in result.placed)
+    check(result, sheets)
+
+
+@pytest.mark.parametrize("solver", [opennest_collision, opennest_constructive])
+def test_exact_fit_saves_one_of_many_sheets(solver):
+    geo = nest_geo()
+    geo.add_part(rounded(300, 200), copies=12)
+    sheets = nest_sheets.from_size(600, 400, count=6)
+    result = solver(time_budget_secs=3, verbose=False).solve(geo, sheets)
+    plain = solver(time_budget_secs=3, exact_fit=False, verbose=False).solve(geo, sheets)
+    assert len(result.placed) == len(plain.placed) == 12
+    assert result.n_sheets == 3 < plain.n_sheets
     check(result, sheets)
 
 

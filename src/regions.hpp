@@ -7,9 +7,12 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -297,6 +300,36 @@ private:
     std::vector<Region> drawn;   // the parts without clearance
     double gap = 0.0;
 };
+
+// Poses of all copies as columns: part, sheet, angle, tx, ty. This is how they go from one module to another.
+using Poses = std::tuple<std::vector<int>, std::vector<int>, std::vector<double>, std::vector<double>, std::vector<double>>;
+
+// ExactFit.run of the module _exact_fit: sheet of every copy, steps of a turn, seconds. Empty = not wanted.
+using SecondSearch = std::function<std::optional<Poses>(const std::vector<int> &, int, double)>;
+
+// The finest of quarter turns, half turns and none that `steps` equal steps contain
+inline int quarter_steps(int steps) { return steps % 4 == 0 ? 4 : steps % 2 == 0 ? 2 : 1; }
+
+// Replaces `at` and returns true if the second search has a better layout, and then tries to better that one. It gets a
+// tenth of the time since `started`, between 0.25 and 3 seconds in all.
+inline bool search_again(const SecondSearch &search, std::vector<Pose> &at, int steps, std::chrono::steady_clock::time_point started)
+{
+    using Seconds = std::chrono::duration<double>;
+    const auto began = std::chrono::steady_clock::now();
+    const double limit = std::clamp(0.1 * Seconds(began - started).count(), 0.25, 3.0);
+    for (bool better = false;; better = true)
+    {
+        const double rest = limit - Seconds(std::chrono::steady_clock::now() - began).count();
+        if (rest <= 0.0) return better;
+        std::vector<int> sheets;
+        for (const Pose &pose : at) sheets.push_back(pose.sheet);
+        const std::optional<Poses> found = search(sheets, steps, rest);
+        if (!found) return better;
+        const auto &[part, sheet, angle, tx, ty] = *found;
+        if (part.size() != at.size()) return better;
+        for (size_t i = 0; i < at.size(); i++) at[i] = {part[i], sheet[i], false, angle[i], tx[i], ty[i]};
+    }
+}
 
 // A layout that the solving thread and the threads that look at it share.
 class Shared

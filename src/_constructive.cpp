@@ -2,6 +2,8 @@
 //
 // The engine knows one rectangular sheet size with common keep-outs, and no clearance. Both are dealt with here.
 #include <nanobind/nanobind.h>
+#include <nanobind/stl/function.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
@@ -33,6 +35,17 @@ static int equal_steps(const std::vector<double> &angles)
     return 1;
 }
 
+// The finest of quarter turns, half turns and none, counted from 0 degrees, that are all allowed. 0 = not even 0 degrees is.
+static int quarter_steps(const std::vector<double> &angles)
+{
+    const auto allowed = [&angles](double a) {
+        return std::any_of(angles.begin(), angles.end(), [a](double b) { return std::fabs(std::remainder(a - b, TURN)) < 1e-9; });
+    };
+    if (!allowed(0.0)) return 0;
+    if (!allowed(TURN / 2)) return 1;
+    return allowed(TURN / 4) && allowed(3 * TURN / 4) ? 4 : 2;
+}
+
 class ConstructiveJob
 {
 public:
@@ -57,10 +70,12 @@ public:
     }
 
     // angles: allowed angles of parts without their own limit, radians; empty = p.rotations equal steps
-    auto run(NcParams p, const std::vector<double> &angles, bool mirror, bool tidy)
+    auto run(NcParams p, const std::vector<double> &angles, bool mirror,
+             const regions::SecondSearch &again, bool tidy)
     {
         stop = false;
         shown.set({});
+        const auto started = std::chrono::steady_clock::now();
         const int part_count = static_cast<int>(job.parts.size()), n = job.instance_count();
         std::vector<double> allowed;
         std::vector<int> starts, counts;
@@ -93,6 +108,8 @@ public:
 
         std::vector<regions::Pose> found = poses(at);
         finished.set(found);
+        const int steps = angles.empty() ? regions::quarter_steps(std::max(1, p.rotations)) : quarter_steps(angles);
+        if (again && !stop && regions::search_again(again, found, steps, started)) finished.set(found);
         if (tidy && !stop)
         {
             job.tidy(found, angles.empty() ? std::max(1, p.rotations) : equal_steps(angles), true, stop);
@@ -180,7 +197,7 @@ private:
     regions::Job job;
     std::vector<double> xy;
     std::vector<int> ring_starts, ring_sizes, ring_parts, ring_holes;
-    regions::Shared finished;           // of the engine, while the tidy finish works on it
+    regions::Shared finished;           // of the engine or the second search, while the tidy finish works on it
     mutable regions::Shared shown;      // last one with parts that layout() gave: the engine ends before `finished` is set
 };
 
@@ -210,7 +227,7 @@ NB_MODULE(_constructive, m)
              "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
              "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a,
              "spacing"_a, "sheet_spacing"_a)
-        .def("run", &ConstructiveJob::run, "params"_a, "angles"_a, "mirror"_a, "tidy"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("run", &ConstructiveJob::run, "params"_a, "angles"_a, "mirror"_a, "again"_a.none(), "tidy"_a, nb::call_guard<nb::gil_scoped_release>())
         .def("layout", &ConstructiveJob::layout, "Best layout of the running solve.")
         .def("placed", &ConstructiveJob::placed, "Copies placed in the best layout of the running solve.");
 

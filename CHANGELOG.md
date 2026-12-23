@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+### Added
+
+* `exact_fit`, on by default in all three solvers: when parts are left out, or more sheets are used than their area asks for, a second search looks
+  for parts that fill a sheet exactly. In `opennest_collision` and `opennest_constructive` it takes at most a tenth of the time of the solve,
+  between 0.25 and 3 seconds.
+
 ### Changed
 
 * `opennest_collision(num_rotations=1)` does not turn parts.

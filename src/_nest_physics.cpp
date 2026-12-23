@@ -4,6 +4,8 @@
 // that cut a sheet to its outline are therefore added here. run() releases the GIL, so that other Python threads
 // can call progress(), layout() and cancel().
 #include <nanobind/nanobind.h>
+#include <nanobind/stl/function.h>
+#include <nanobind/stl/optional.h>
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
 
@@ -20,6 +22,7 @@ using namespace nb::literals;
 using regions::ptr;
 
 static std::atomic<bool> stop{false};   // cancel() ends the tidy finish too
+static std::atomic<bool> replaced{false};   // the last layout comes from the second search: nothing overlaps
 
 class CollisionJob
 {
@@ -51,10 +54,11 @@ public:
         enlarged = regions::enlarge(parts, sheets);
     }
 
-    auto run(NpParams p, bool tidy)
+    auto run(NpParams p, const regions::SecondSearch &again, bool tidy)
     {
-        stop = false;
+        stop = replaced = false;
         shown.set({});
+        const auto started = std::chrono::steady_clock::now();
         const int n = static_cast<int>(part_of.size()), sheet_count = static_cast<int>(sheets.counts.size());
         // 0 means six sheets to the engine, and more than there are would give sheets that do not exist
         p.max_sheets = p.max_sheets > 0 ? std::min(p.max_sheets, sheet_count) : sheet_count;
@@ -69,6 +73,11 @@ public:
         if (code != 0) throw std::runtime_error("the collision engine could not use the outlines (code " + std::to_string(code) + ")");
         std::vector<regions::Pose> at = poses(tx, ty, angle, sheet);
         finished.set(at);
+        if (again && !stop && regions::search_again(again, at, regions::quarter_steps(p.num_rotations), started))
+        {
+            replaced = true;
+            finished.set(at);
+        }
         if (tidy && !stop)
         {
             job.tidy(at, p.num_rotations == 1 ? 1 : 0, p.part_holes_mode != 0, stop);
@@ -114,7 +123,7 @@ private:
     regions::Flat parts, sheets;        // parts: one entry per copy
     std::vector<int> part_of, limits;   // per copy
     double enlarged = 1.0;
-    regions::Shared finished;           // of the engine, while the tidy finish works on it
+    regions::Shared finished;           // of the engine or the second search, while the tidy finish works on it
     mutable regions::Shared shown;      // last one with parts that layout() gave: the engine ends before `finished` is set
 };
 
@@ -147,7 +156,7 @@ NB_MODULE(_nest_physics, m)
              "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
              "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a,
              "spacing"_a, "sheet_spacing"_a)
-        .def("run", &CollisionJob::run, "params"_a, "tidy"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("run", &CollisionJob::run, "params"_a, "again"_a.none(), "tidy"_a, nb::call_guard<nb::gil_scoped_release>())
         .def("layout", &CollisionJob::layout, "Best layout of the running solve.");
 
     m.def("progress", &np_progress, "Relaxation rounds completed so far.");
@@ -155,6 +164,7 @@ NB_MODULE(_nest_physics, m)
     m.def("quality", [] {
         int overlaps = 0, outside = 0, unplaced = 0, cancelled = 0, demoted = 0;
         np_last_quality(&overlaps, &outside, &unplaced, &cancelled, &demoted);
+        if (replaced) overlaps = demoted = 0;
         return std::make_tuple(overlaps, demoted, cancelled != 0);
     }, "Check of the last finished solve: (overlapping pairs, parts taken off a sheet again, stopped early).");
 }

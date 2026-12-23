@@ -7,6 +7,7 @@ from collections.abc import Callable
 from types import ModuleType
 from typing import Any
 
+from ._exact_fit import ExactFit
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .result import nest_result
@@ -26,6 +27,7 @@ class solve_handle:
 
     _engine: ModuleType
     _busy: threading.Lock
+    _again: ExactFit | None = None  # second search, runs after the engine
 
     def __init__(self, geo: nest_geo, sheets: nest_sheets, run: Callable[[], dict[str, Any]]) -> None:
         self.geo = geo
@@ -58,6 +60,8 @@ class solve_handle:
         running = self._thread.is_alive()
         if running and self._cancelled:
             self._engine.cancel()  # engines clear the request when they start, so repeat it
+            if self._again:
+                self._again.cancel()
         return running
 
     def cancel(self) -> None:

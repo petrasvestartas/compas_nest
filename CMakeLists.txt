@@ -70,6 +70,22 @@ else()
     target_compile_options(nest_geometry PRIVATE -O3)
 endif()
 
+# NFP engine with genetic algorithm
+add_library(nfp_engine STATIC
+    "${NFP_DIR}/src/capi/nfp_nest_capi.cpp"
+    "${NFP_DIR}/src/GeometryUtil.cpp"
+    "${NFP_DIR}/src/MinkowskiConvolution.cpp"
+    "${NFP_DIR}/src/NfpWorker.cpp"
+    "${NFP_DIR}/src/GeneticAlgorithm.cpp"
+    "${NFP_DIR}/src/NestingEngine.cpp"
+    "${NFP_DIR}/src/NestingContext.cpp")
+set_target_properties(nfp_engine PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
+target_include_directories(nfp_engine PRIVATE "${NFP_DIR}/third_party/boost_min")
+target_link_libraries(nfp_engine PUBLIC nest_geometry)
+if(NOT MSVC)
+    target_compile_options(nfp_engine PRIVATE -O3)
+endif()
+
 # nest_module(<name> <engine source>...): binding src/<name>.cpp plus the engine it wraps
 find_package(Threads REQUIRED)
 function(nest_module name)
@@ -87,18 +103,16 @@ endfunction()
 nest_module(_nest_physics "${PHYSICS_DIR}/nest_physics_capi.cpp")
 target_include_directories(_nest_physics PRIVATE "${PHYSICS_DIR}")
 
-# NFP engine with genetic algorithm, and the cutting lines and labels of its library
+# NFP engine, and the cutting lines and labels of its library
 nest_module(_nfp_nest
-    "${NFP_DIR}/src/capi/nfp_nest_capi.cpp"
-    "${NFP_DIR}/src/GeometryUtil.cpp"
-    "${NFP_DIR}/src/MinkowskiConvolution.cpp"
-    "${NFP_DIR}/src/NfpWorker.cpp"
-    "${NFP_DIR}/src/GeneticAlgorithm.cpp"
-    "${NFP_DIR}/src/NestingEngine.cpp"
-    "${NFP_DIR}/src/NestingContext.cpp"
     "${CORE_DIR}/cut_lines.cpp"
     "${CORE_DIR}/part_labels.cpp")
-target_include_directories(_nfp_nest PRIVATE "${NFP_DIR}/third_party/boost_min")
+target_link_libraries(_nfp_nest PRIVATE nfp_engine)
+
+# The NFP engine once more, as a second search of the other two engines. A module of its own keeps it apart from a
+# solve of _nfp_nest that runs at the same time: the engine holds one solve only.
+nest_module(_exact_fit "${CORE_DIR}/nest_job.cpp")
+target_link_libraries(_exact_fit PRIVATE nfp_engine)
 
 # Part-by-part engine
 nest_module(_constructive

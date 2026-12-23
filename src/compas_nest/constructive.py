@@ -7,6 +7,7 @@ from typing import Any
 
 from compas_nest import _constructive
 
+from ._exact_fit import ExactFit
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import edge_spacing
@@ -90,6 +91,12 @@ class opennest_constructive:
         Place parts in the order you added them, all copies of one part together. "off" or False = the engine
         chooses the order. "loose" or True = a later part may still fill a gap on an earlier sheet. "strict" = no
         part goes to an earlier sheet than the part before it. `layout_search` has no effect then.
+    exact_fit
+        When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
+        a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts or needs fewer sheets.
+        The search is the one of `opennest`. It is stopped after a tenth of the time of the solve, 0.25 to 3 seconds;
+        a job that needs longer may then give different layouts for the same seed.
+        Not used if `angles` leave out 0.
 
     """
 
@@ -112,6 +119,7 @@ class opennest_constructive:
         *,
         tidy: bool = True,
         input_order: bool | str = False,
+        exact_fit: bool = True,
     ) -> None:
         self.time_budget_secs = time_budget_secs
         self.rotations = rotations
@@ -129,6 +137,7 @@ class opennest_constructive:
         self.verbose = verbose
         self.tidy = tidy
         self.input_order = input_order
+        self.exact_fit = exact_fit
 
     def _params(self) -> Any:
         if self.strip not in STRIP:
@@ -170,12 +179,17 @@ class opennest_constructive:
             If the sheets are not equal upright rectangles with equal holes.
 
         """
-        job = _constructive.Job(**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing))
+        arrays = {**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing)}
+        job = _constructive.Job(**arrays)
         params = self._params()
         angles = [math.radians(a) for a in self.angles or []]
-        mirror, tidy = bool(self.mirror), bool(self.tidy) and part_order(self.input_order) == 0  # tidying mixes the order
-        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, tidy)})
-        handle._job = job
+        order = part_order(self.input_order)
+        again = None
+        if self.exact_fit:
+            again = ExactFit(**arrays, max_sheets=params.max_sheets, seed=params.seed, order=order, fill_holes=True)
+        mirror, tidy = bool(self.mirror), bool(self.tidy) and order == 0  # tidying mixes the order
+        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, again.run if again else None, tidy)})
+        handle._job, handle._again = job, again
         return handle
 
     def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:

@@ -112,6 +112,10 @@ class opennest:
         leaves out more parts. False = the layout as the search left it.
         Here some equal parts are also joined in pairs before the search, which takes about 10 % more time. Not used
         with `input_order` and `mode=0`.
+    exact_fit
+        When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
+        a sheet exactly. The layout is taken only if it places more parts or needs fewer sheets. Not used with
+        `input_order="loose"` and `mode=0`.
 
     """
 
@@ -146,6 +150,7 @@ class opennest:
         simplified_search: bool = False,
         extended_search: bool = False,
         tidy: bool = True,
+        exact_fit: bool = True,
     ) -> None:
         self.generations = generations
         self.rotations = rotations
@@ -175,6 +180,7 @@ class opennest:
         self.simplified_search = simplified_search
         self.extended_search = extended_search
         self.tidy = tidy
+        self.exact_fit = exact_fit
 
     def _params(self) -> Any:
         if self.placement_type not in (0, 1, 2, 3):
@@ -210,6 +216,7 @@ class opennest:
         o.extendedSearch = int(bool(self.extended_search))
         o.skipHoles = int(not self.use_holes)
         o.tidy = o.blocks = int(bool(self.tidy))
+        o.exactFit = int(bool(self.exact_fit))
         return o
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> nfp_solve:
