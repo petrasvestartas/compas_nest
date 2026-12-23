@@ -45,6 +45,7 @@ public:
                 sheet.holes.push_back(std::move(piece));
             sheets.add(sheet);
         }
+        enlarged = regions::enlarge(parts, sheets);
     }
 
     auto run(NpParams p)
@@ -52,6 +53,7 @@ public:
         const int n = static_cast<int>(part_of.size()), sheet_count = static_cast<int>(sheets.counts.size());
         // 0 means six sheets to the engine, and more than there are would give sheets that do not exist
         p.max_sheets = p.max_sheets > 0 ? std::min(p.max_sheets, sheet_count) : sheet_count;
+        p.simplify_tolerance *= enlarged;
         std::vector<double> tx(n), ty(n), angle(n);
         std::vector<int> sheet(n, -1);
         int used = 0;
@@ -79,13 +81,14 @@ private:
                                              const std::vector<double> &angle, const std::vector<int> &sheet) const
     {
         regions::Layout out;
-        for (size_t i = 0; i < part_of.size(); i++) job.place(out, part_of[i], sheet[i], angle[i], tx[i], ty[i]);
+        for (size_t i = 0; i < part_of.size(); i++) job.place(out, part_of[i], sheet[i], angle[i], tx[i] / enlarged, ty[i] / enlarged);
         return out.tuple();
     }
 
     regions::Job job;
     regions::Flat parts, sheets;        // parts: one entry per copy
     std::vector<int> part_of, limits;   // per copy
+    double enlarged = 1.0;
 };
 
 NB_MODULE(_nest_physics, m)

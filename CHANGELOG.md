@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+* `opennest_collision` and `opennest_constructive`: outlines grown by the spacing have far fewer points, and parts end up between 1 and 1.02 times the
+  spacing apart. Layouts with a spacing can differ from before.
+
+### Fixed
+
+* `opennest` and `opennest_collision` keep the spacing in models drawn in metres or inches.
+
 ## [0.3.2] 2026-12-23
 
 ### Added

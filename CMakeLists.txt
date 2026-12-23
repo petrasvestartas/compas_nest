@@ -57,6 +57,7 @@ add_library(nest_geometry STATIC
     "${NFP_DIR}/src/clipper2/clipper.engine.cpp"
     "${NFP_DIR}/src/clipper2/clipper.offset.cpp"
     "${NFP_DIR}/src/clipper2/clipper.rectclip.cpp"
+    "${CORE_DIR}/clearance.cpp"
     "${CORE_DIR}/ring_math.cpp"
     "${CORE_DIR}/sheet_layout.cpp")
 set_target_properties(nest_geometry PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)

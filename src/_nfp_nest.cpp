@@ -43,18 +43,20 @@ public:
         job.localise();
         for (const regions::Region &p : job.parts) parts.add(p);
         for (const regions::Region &s : job.sheets) sheets.add(s);
+        enlarged = regions::enlarge(parts, sheets);
     }
 
     auto run(NfpParams p, NfpOptions options)
     {
-        p.spacing = spacing;
-        p.sheetSpacing = engine_sheet_spacing;
+        p.spacing = enlarged * spacing;
+        p.sheetSpacing = enlarged * engine_sheet_spacing;
         options.structSize = static_cast<int>(sizeof options);
         // With exact outlines the engine only uses the curve tolerance to drop points closer than 1 % of it to a
         // straight line. That is a fixed length, too much for parts drawn in metres, so tie it to the smallest part.
         if (p.exactNfp)
             for (const regions::Region &part : job.parts)
                 p.curveTolerance = std::min(p.curveTolerance, 1e-3 * regions::extent(part.outer));
+        p.curveTolerance *= enlarged;
         // only the engine's rectangle packer reads maxSheets
         const int sheet_count = static_cast<int>(job.sheets.size());
         const int usable = p.maxSheets > 0 ? std::min(p.maxSheets, sheet_count) : sheet_count;
@@ -115,13 +117,13 @@ private:
         size_t k = 0;
         for (size_t i = 0; i < job.parts.size(); i++)
             for (int c = 0; c < job.copies[i]; c++, k++)
-                job.place(out, static_cast<int>(i), sheet[k], degrees[k] * radians, tx[k], ty[k]);
+                job.place(out, static_cast<int>(i), sheet[k], degrees[k] * radians, tx[k] / enlarged, ty[k] / enlarged);
         return out.tuple();
     }
 
     regions::Job job;
     regions::Flat parts, sheets;
-    double spacing, engine_sheet_spacing;
+    double spacing, engine_sheet_spacing, enlarged = 1.0;
 };
 
 NB_MODULE(_nfp_nest, m)

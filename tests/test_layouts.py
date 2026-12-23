@@ -103,6 +103,20 @@ def test_spacing(solver, parts, stock, spacing, edge):
     check(result, stock, spacing, edge)
 
 
+@pytest.mark.parametrize("solver", solvers())
+@pytest.mark.parametrize("unit", [0.001, 1 / 25.4])
+def test_metres_and_inches(solver, unit):
+    """The engines have fixed tolerances for millimetres; they must not cost clearance in other units."""
+    geo, sheets = nest_geo(), nest_sheets()
+    for outline, copies in ((ring(*L_SHAPE), 6), (ring(*TRIANGLE), 6), (blob(1, 14), 4), (blob(2, 11), 4)):
+        geo.add_part(outline.scaled(6 * unit), copies=copies)
+    for x in (0, 1200):
+        sheets.add_sheet(rect(1000, 600, x).scaled(unit))
+    result = solver(spacing=2 * unit).solve(geo, sheets)
+    assert len(result.placed) == 20
+    check(result, sheets, 2 * unit, tolerance=2e-3 * unit)
+
+
 @pytest.mark.parametrize("solver", solvers()[:2])
 @pytest.mark.parametrize("spacing, edge", [(0, None), (3, None), (4, 1)])
 def test_irregular_sheet(solver, parts, spacing, edge):

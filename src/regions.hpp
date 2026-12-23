@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "clearance.h"
 #include "ring_math.h"
 #include "sheet_layout.h"
 
@@ -47,6 +48,16 @@ struct Flat
         }
     }
 };
+
+// These engines have tolerances meant for millimetres, so they see a model drawn in metres or inches larger.
+// Returns how many times; sheets must lie in their own corners.
+inline double enlarge(Flat &parts, Flat &sheets)
+{
+    const double times = on_core::nfp_enlargement(sheets.xy);
+    for (auto *xy : {&parts.xy, &parts.hole_xy, &sheets.xy, &sheets.hole_xy})
+        for (double &v : *xy) v *= times;
+    return times;
+}
 
 inline std::vector<Region> read(const Flat &in, const std::string &what)
 {
@@ -120,19 +131,16 @@ inline void move(Region &r, Point by)
 
 // ---- clearance ---------------------------------------------------------------------------------------
 
-// Parts grow by half the spacing. The chords of a rounded corner cut inside the true arc by up to `sagitta`, so
-// that much is added to the distance: parts end up between 1 and 1.01 times the spacing apart.
+// Parts grow by half the spacing, holes shrink by it: parts end up between 1 and 1.02 times the spacing apart.
 inline void grow_part(Region &part, double spacing, const std::string &what)
 {
     if (!(spacing > 0.0)) return;
-    const double sagitta = 0.005 * spacing, d = 0.5 * spacing + sagitta;
-    const double budget = 2.25 * sagitta;   // offset_ring divides it by that
-    part.outer = on_core::offset_ring(view(part.outer), d, false, budget);
+    part.outer = on_core::clearance_ring(view(part.outer), 0.5 * spacing, false);
     if (part.outer.empty()) throw std::invalid_argument(what + ": outline has no area");
     std::vector<Ring> holes;
     for (const Ring &h : part.holes)
     {
-        Ring smaller = on_core::offset_ring(view(h), d, true, budget);
+        Ring smaller = on_core::clearance_ring(view(h), 0.5 * spacing, true);
         if (!smaller.empty()) holes.push_back(std::move(smaller));   // otherwise nothing fits into it
     }
     part.holes = std::move(holes);
