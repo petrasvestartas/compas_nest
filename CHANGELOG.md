@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] Unreleased
+## [0.3.0] 2026-12-23
 
 ### Added
 
@@ -17,7 +17,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
-* The engines are the current ones of OpenNest (4085241).
+* The engines are the current ones of OpenNest (f619d1a, the code of OpenNest 2.99).
+* `opennest` is much faster with round and curved parts: jobs with discs, rings and frames that took minutes now take
+  seconds. The layouts are the same as before.
 
 ## [0.2.2] 2026-12-23
 

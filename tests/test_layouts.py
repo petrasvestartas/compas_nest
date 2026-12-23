@@ -397,3 +397,25 @@ def test_constructive_switches(parts, stock, option):
     result = opennest_constructive(**{"time_budget_secs": 0, "restarts": 1, "spacing": 1.0, "verbose": False, **option}).solve(parts, stock)
     assert len(result.placed) >= 15
     check(result, stock, 1.0)
+
+
+def test_round_parts():
+    """Outlines and holes with many points: the engine does not try every pair of points."""
+
+    def circle(radius, points=1000):
+        return ring(*[(radius * math.cos(2 * math.pi * i / points), radius * math.sin(2 * math.pi * i / points)) for i in range(points)])
+
+    geo = nest_geo()
+    geo.add_part(circle(120), holes=[circle(82)], copies=3)  # rings
+    geo.add_part(rect(200, 160), holes=[circle(60).translated([100, 80, 0])], copies=2)  # frames
+    geo.add_part(circle(38), copies=12)
+    sheets = nest_sheets()
+    for x in (0, 1000):
+        sheets.add_sheet(ring((0, 0), (900, 0), (900, 420), (520, 420), (450, 300), (380, 420), (0, 420), at=(x, 0)))
+    start = time.monotonic()
+    result = opennest(generations=2, rotations=8, seed=7, verbose=False).solve(geo, sheets)
+    assert time.monotonic() - start < 30
+    assert len(result.placed) == 17
+    check(result, sheets)
+    parts = [(part["part_index"], polygon(part["outline"])) for group in result.placed_polylines() for part in group["parts"]]
+    assert any(disc.within(outer) for i, disc in parts if i == 2 for k, outer in parts if k < 2), "no disc in a hole"
