@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.6.2] 2026-12-24
+
 ### Changed
 
 * `cut_lines` cuts every part all around, also with `sheets=...`. Before, lines on the edge of a sheet were left out. `sheet_edge` of the
