@@ -44,9 +44,11 @@ BARS = 258  # height of VS Code without the lines of code, when the terminal has
 
 def places(layout: str, lines: int) -> tuple:
     """Size of the display in points, and the places of VS Code and the viewer: x, y, width, height."""
+    code = BARS + LINE * lines  # VS Code is at least as high as the script, no line is hidden
     if layout == "wide":
-        return (1840, 960), (0, 0, 800, 960), (800, 0, 1040, 960)
-    code = BARS + LINE * min(lines, 40)  # upright, for phones: VS Code is as high as the script
+        height = max(960, code)
+        return (1840, height), (0, 0, 800, height), (800, 0, 1040, height)
+    # upright, for phones
     return (760, code + 600), (0, 0, 760, code), (0, code, 760, 600)
 
 
@@ -61,6 +63,7 @@ SETTINGS = {
     "editor.lightbulb.enabled": "off",
     "editor.minimap.enabled": False,
     "editor.occurrencesHighlight": "off",
+    "editor.renderFinalNewline": "off",
     "editor.renderLineHighlight": "none",
     "editor.rulers": [],
     "editor.scrollBeyondLastLine": True,
@@ -270,11 +273,6 @@ class Code:
         self.send("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=bottom - height, button="left", clickCount=1)
         self.send("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=bottom - 5)
 
-    def scroll(self, lines: int) -> None:
-        """Scroll the script down."""
-        for _ in range(lines):
-            self.key("ArrowDown", "ArrowDown", 40, modifiers=2)  # Ctrl + Down
-
     def close(self) -> None:
         self.socket.close()
         os.killpg(self.process.pid, signal.SIGTERM)
@@ -289,20 +287,32 @@ def prepare() -> None:
     (WORK / ".venv").symlink_to(sys.prefix)
 
 
+def overview(drawing: Image.Image) -> Image.Image:
+    """The drawing in the one size of the overview page: its middle, or all of it with a white margin if it is high."""
+    width, height = drawing.size
+    rest = (height - 904 * SCALE) // 2
+    if rest > 120 * SCALE:  # less would cut through the axes
+        ends = [(0, 0, width, rest), (120 * SCALE, height - rest, width, height)]  # the axes do not count
+        if all(min(low for low, _ in drawing.convert("RGB").crop(end).getextrema()) > 250 for end in ends):
+            drawing = drawing.crop((0, rest, width, height - rest))
+    drawing.thumbnail((640, 556), Image.Resampling.LANCZOS)
+    small = Image.new("RGB", (640, 556), "white")
+    small.paste(drawing, ((640 - drawing.width) // 2, (556 - drawing.height) // 2))
+    return small
+
+
 def save(screen: Screen, target: Path, layout: str) -> None:
     picture = screen.picture()
     picture.quantize(256, dither=Image.Dither.NONE).save(target, optimize=True)
     if layout == "wide":  # the drawing alone, for the overview page
         x, y, w, h = screen.viewer
-        small = picture.crop((SCALE * x, SCALE * (y + 56), SCALE * (x + w), SCALE * (y + h)))
-        small = small.resize((640, 640 * small.height // small.width), Image.Resampling.LANCZOS)
+        small = overview(picture.crop((SCALE * x, SCALE * (y + 56), SCALE * (x + w), SCALE * (y + h))))
         small.quantize(64, dither=Image.Dither.NONE).save(target.with_name(target.stem + "_small.png"), optimize=True)
 
 
 def capture(script: Path, layout: str, keep: bool) -> None:
     prepare()
     text = script.read_text().splitlines()
-    imports = max(i for i, line in enumerate(text) if line.startswith(("from ", "import "))) + 1
     screen = Screen(layout, len(text))
     code = None
     try:
@@ -310,8 +320,6 @@ def capture(script: Path, layout: str, keep: bool) -> None:
         code.wait("document.querySelector('.statusbar').textContent.includes('.venv')")
         time.sleep(3)
         code.command("View: Close Primary Side Bar")
-        hidden = max(0, len(text) - (screen.editor[3] - BARS) // LINE)
-        code.scroll(hidden if hidden <= imports + 2 else imports)  # a long script starts below its imports
         code.command("Terminal: Create New Terminal")
         code.wait("!!document.querySelector('.terminal-wrapper.active .xterm')")
         code.terminal_height(150)

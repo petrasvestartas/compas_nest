@@ -28,14 +28,12 @@ for part in flat.parts:
 sheets = nest_sheets.from_size(27000, 15000)
 result = opennest(spacing=100).solve(parts, sheets)
 
-# the vault behind the sheet, its surfaces a little apart
+# the vault beside its flat surfaces
 scene = Scene()
 add_result(scene, result, sheets)
-model = scene.add_group("Vault")
 tilt = Rotation.from_axis_and_angle([1, 0, 0], -1.0)
-model.transformation = Translation.from_vector([13500, 23000, 0]) * tilt
+move = Translation.from_vector([13500, 23000, 0])
+model = scene.add_group("Vault", transformation=move * tilt)
 for surface in vault:
-    face = scene.add(surface, parent=model, color=PART_COLOR)
-    middle = surface.aabb.frame.point
-    face.transformation = Translation.from_vector(middle * 0.03)
+    scene.add(surface, parent=model, color=PART_COLOR)
 show(scene)
