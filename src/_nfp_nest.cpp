@@ -176,6 +176,7 @@ NB_MODULE(_nfp_nest, m)
         .def_rw("skipHoles", &NfpOptions::skipHoles)
         .def_rw("tidy", &NfpOptions::tidy)
         .def_rw("blocks", &NfpOptions::blocks)
+        .def_rw("thinOutlines", &NfpOptions::thinOutlines)
         .def_rw("exactFit", &NfpOptions::exactFit);
 
     // layout() returns (part, sheet, angle, tx, ty, mirrored, n_sheets), one entry per copy; run() that and the fitness.

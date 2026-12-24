@@ -116,6 +116,10 @@ class opennest:
         When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
         a sheet exactly. The layout is taken only if it places more parts or needs fewer sheets. Not used with
         `input_order="loose"` and `mode=0`.
+    thin_outlines
+        Search with fewer points on circles and free curves, as the Grasshopper components do: faster for parts with many
+        points. An outline never gets smaller, so parts cannot overlap; curved parts may lie up to 0.1 % of their diagonal
+        further apart, and never more than `curve_tolerance`. Corners and straight edges stay.
 
     """
 
@@ -151,6 +155,7 @@ class opennest:
         extended_search: bool = False,
         tidy: bool = True,
         exact_fit: bool = True,
+        thin_outlines: bool = False,
     ) -> None:
         self.generations = generations
         self.rotations = rotations
@@ -181,6 +186,7 @@ class opennest:
         self.extended_search = extended_search
         self.tidy = tidy
         self.exact_fit = exact_fit
+        self.thin_outlines = thin_outlines
 
     def _params(self) -> Any:
         if self.placement_type not in (0, 1, 2, 3):
@@ -217,6 +223,7 @@ class opennest:
         o.skipHoles = int(not self.use_holes)
         o.tidy = o.blocks = int(bool(self.tidy))
         o.exactFit = int(bool(self.exact_fit))
+        o.thinOutlines = int(bool(self.thin_outlines))
         return o
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> nfp_solve:

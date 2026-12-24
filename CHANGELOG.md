@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+### Added
+
+* `thin_outlines` of `opennest`: search with fewer points on circles and free curves, as the Grasshopper components do. Off by default, so layouts stay the same.
+
 ## [0.6.4] 2026-12-24
 
 ### Changed
