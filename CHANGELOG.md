@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.6.4] 2026-12-24
+
+### Changed
+
+* `opennest_collision` makes 4 instead of 12 attempts per iteration: the same density in less than half of the processor time (engine of OpenNest 2.109.6). The same seed gives another layout than before.
+
+### Fixed
+
+* The tidy step keeps the rotation limit of every part. In rare layouts a part limited to half turns got a quarter turn.
+
 ## [0.6.3] 2026-12-24
 
 ### Changed
