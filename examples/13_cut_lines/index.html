@@ -2528,7 +2528,7 @@
 <span class="n">solver</span> <span class="o">=</span> <span class="n">opennest</span><span class="p">(</span><span class="n">generations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">rotations</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
 
-<span class="n">cuts</span> <span class="o">=</span> <span class="n">cut_lines</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">sheets</span><span class="o">=</span><span class="n">sheets</span><span class="p">)</span>
+<span class="n">cuts</span> <span class="o">=</span> <span class="n">cut_lines</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.0%}</span><span class="s2"> less to cut"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cuts</span><span class="o">.</span><span class="n">saved</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"starts"</span><span class="p">,</span> <span class="n">cuts</span><span class="o">.</span><span class="n">starts_after</span><span class="p">,</span> <span class="s2">"instead of"</span><span class="p">,</span> <span class="n">cuts</span><span class="o">.</span><span class="n">starts_before</span><span class="p">)</span>
 
@@ -2539,11 +2539,10 @@
 <span class="n">show</span><span class="p">(</span><span class="n">scene</span><span class="p">)</span>
 </code></pre></div>
 <ul>
-<li>Nest with <code>spacing=0</code>, and with <code>sheet_spacing=0</code> to use the sheet edge as well.</li>
+<li>Nest with <code>spacing=0</code>, so that the parts touch.</li>
 <li><code>opennest</code> places parts so that they really touch. <code>opennest_collision</code> leaves small gaps: use
   <code>cut_lines(result, tolerance=0.5)</code> for outlines in millimetres.</li>
-<li>With <code>sheets=...</code>, lines on the edge of a sheet are left out. Do that only if the sheet edge is good enough as the edge
-  of a part.</li>
+<li>Every part is cut all around, also where it lies on the edge of the sheet.</li>
 <li><code>cut_lines</code> also takes polylines from anywhere else.</li>
 </ul>
 <div class="admonition warning">

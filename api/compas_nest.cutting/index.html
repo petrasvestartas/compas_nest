@@ -2719,8 +2719,8 @@ come before its outline, and sheets one after the other.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The sheets of the layout. Lines on the edge of a sheet or of its holes are left out. Give them only if the sheet
-edge is good enough as the edge of a part. None = parts are cut all around.</p>
+                <p>The sheets of the layout. They only give the lines of polylines their <code>sheet_ids</code>; a result knows its sheets.
+Parts are always cut all around, also on the edge of a sheet.</p>
               </div>
             </td>
             <td>
@@ -2878,7 +2878,7 @@ edge is good enough as the edge of a part. None = parts are cut all around.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Length left out because it lies on the edge of a sheet or of a hole in it. Part of the length saved.</p>
+                <p>Always 0, since parts are also cut on the edge of the sheet. Kept for older scripts.</p>
               </div>
             </td>
             <td>

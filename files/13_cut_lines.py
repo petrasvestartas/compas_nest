@@ -25,7 +25,7 @@ sheets = nest_sheets.from_size(130, 150)
 solver = opennest(generations=20, rotations=4, seed=2, verbose=False)
 result = solver.solve(parts, sheets)
 
-cuts = cut_lines(result, sheets=sheets)
+cuts = cut_lines(result)
 print("{:.0%} less to cut".format(cuts.saved))
 print("starts", cuts.starts_after, "instead of", cuts.starts_before)
 
