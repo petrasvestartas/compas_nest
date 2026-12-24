@@ -14,7 +14,7 @@ have holes, and sheets can have any outline. The solvers are the C++ engines of
 |---|---|---|
 | `opennest` | No-fit polygons and a genetic algorithm | Most jobs. Parts never overlap. Can keep the order of the parts. |
 | `opennest_collision` | Lets parts overlap, then pushes them apart | Parts that may turn to any angle, tight single sheets |
-| `opennest_constructive` | Places part after part, tries many orders | Equal rectangular sheets, a few fixed angles, mirrored parts |
+| `opennest_constructive` | Places part after part, tries many orders | A few fixed angles, mirrored parts |
 
 All three take the same parts and sheets, a distance between parts, a distance to the sheet edge, and a rotation
 limit per part.
@@ -57,6 +57,8 @@ for sheet in result.placed_polylines():
 
 result.to_json("quickstart.json")  # placed outlines, holes and transformations
 ```
+
+Curved shells can be nested too: `unroll` lays surfaces that bend in one direction flat.
 
 More in the [examples](https://petrasvestartas.github.io/compas_nest/examples/) and the
 [API reference](https://petrasvestartas.github.io/compas_nest/api/). To build from source, see

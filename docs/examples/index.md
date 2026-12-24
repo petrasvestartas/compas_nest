@@ -113,6 +113,14 @@ Click a picture for the script. [All examples with data](../files/compas_nest_ex
 
 </div>
 
+<div markdown>
+
+[![Curved surfaces](../images/25_unroll_small.png){ loading=lazy }](25_unroll.md)
+
+**[Curved surfaces](25_unroll.md)**<br>`unroll` lays surfaces that bend in one direction flat, here a cross vault.
+
+</div>
+
 </div>
 
 ## Marks and cutting
@@ -185,7 +193,7 @@ Click a picture for the script. [All examples with data](../files/compas_nest_ex
 
 [![Watch opennest_collision](../images/04_collision_dataset_small.png){ loading=lazy }](04_collision_dataset.md)
 
-**[Watch opennest_collision](04_collision_dataset.md)**<br>The strips start out overlapping and are pushed apart, one sheet after the other.
+**[Watch opennest_collision](04_collision_dataset.md)**<br>The strips start out overlapping and are pushed apart, until all 48 lie on one sheet.
 
 </div>
 

@@ -15,11 +15,11 @@ into the holes of larger ones, and sheets can have any outline. The solvers are 
 |---|---|---|---|
 | How it works | No-fit polygons and a genetic algorithm | Lets parts overlap, then pushes them apart | Places part after part, tries many orders |
 | Angles | Steps, for example 8 per turn | Any angle | Steps, or a list of angles |
-| Sheets | Any outline, holes | Any outline, holes | Equal upright rectangles, with equal holes |
+| Sheets | Any outline, holes | Any outline, holes | Any outline, holes; different ones are filled in their order |
 | Overlaps | None | Rare; `result.overlaps` counts them | None |
 | Keeps the order of the parts | `input_order="loose"` or `"strict"` | No | `input_order="loose"` or `"strict"` |
 | Mirrored parts | No | No | `mirror=True` |
-| Shows layouts while it runs | Yes | Yes | No |
+| Shows layouts while it runs | Yes | Yes | Yes |
 | Grasshopper component | OpenNest2 | OpenNestCollision | OpenNestConstructive |
 
 Start with `opennest`. If all parts have to go on one tight sheet, try `opennest_collision` as well.
@@ -33,6 +33,8 @@ Start with `opennest`. If all parts have to go on one tight sheet, try `opennest
   [rotation limits](examples/09_rotation_limits.md).
 - **Units.** Lengths are in the unit of your outlines, whatever it is: millimetres, metres or inches. The outlines are
   not changed, only moved and turned. Angles in results are in radians.
+- **Curved surfaces.** `unroll` lays cylinders, cones and other surfaces that bend in one direction flat, before the
+  nest. See [curved surfaces](examples/25_unroll.md).
 - **Attributes.** Points, lines or text attached to a part move with it. See [drill points and marks](examples/05_attributes.md).
 
 ## Pages

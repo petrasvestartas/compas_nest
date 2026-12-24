@@ -31,7 +31,7 @@ import compas_nest.viewer
 ROOT = Path(__file__).parent.parent
 SIZE = (1600, 1000)
 GIF_SIZE = (1440, 900)
-ANIMATED = {"03": 120, "04": 300}  # recorded until the solve ends, or for this many seconds
+ANIMATED = {"03": 120, "04": 1200}  # recorded until the solve ends, or for this many seconds
 FRAMES = 21  # of a recording
 
 show = Viewer.show
@@ -62,7 +62,7 @@ def show_and_record(viewer: Viewer) -> None:
 
     def step() -> None:
         ended = not handles[0].is_running() or time.monotonic() > end
-        if time.monotonic() > start + 1.5 and handles[0].snapshot().placed:  # by then the window has its size
+        if time.monotonic() > start + 3 and handles[0].snapshot().placed:  # by then the window has its size
             frame = grab(viewer).resize(GIF_SIZE, Image.Resampling.LANCZOS)
             if not frames or ImageChops.difference(frame, frames[-1]).getbbox():
                 frames.append(frame)

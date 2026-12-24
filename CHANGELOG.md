@@ -7,6 +7,27 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+### Added
+
+* `unroll` lays curved surfaces flat: cylinders, cones and every other `NurbsSurface` that bends in one direction only, together with planar faces.
+  Faces that share an edge stay in one piece where they can lie flat. The result has outlines, holes and creases as polylines, ready for
+  `nest_geo.add_part`, and the measured error of length and area. Needs no geometry backend.
+* `opennest_constructive` takes sheets of any shape, also different ones. They are filled in their order.
+* `use_holes` in `opennest_constructive`. False = holes of parts stay empty.
+* Example 25: a cross vault laid flat and nested.
+
+### Changed
+
+* `opennest` and `opennest_constructive` fill the holes of parts better, several parts to a hole. Jobs with such holes can take longer in `opennest`.
+* `opennest_collision` puts jobs that nearly fit one sheet on one sheet more often. With `iterations`, the same `seed` gives the same layout with
+  any number of processor cores.
+* Example 04: all 48 strips on one sheet, with 10000 iterations and without spacing.
+* The engines are those of OpenNest 2.109.
+
+### Fixed
+
+* `opennest_collision` with `fit_mode=3`: an error inside the solver could end Python when a small part was left over.
+
 ## [0.5.1] 2026-12-23
 
 ### Added

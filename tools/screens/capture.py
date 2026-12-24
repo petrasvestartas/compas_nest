@@ -37,7 +37,7 @@ STATE = Path(os.environ.get("SCREENS_STATE", ROOT / "temp" / "screens"))  # sett
 IMAGES = ROOT / "docs" / "images"
 SCALE = 2  # pixels per point
 PORT = 9333
-WAIT = {"03": 40, "04": 80}  # seconds until the picture, where the viewer shows a running solve
+WAIT = {"03": 40, "04": 900}  # seconds until the picture, where the viewer shows a running solve; 04 needs its end
 LINE = 21  # height of a line of code
 BARS = 258  # height of VS Code without the lines of code, when the terminal has five lines
 
