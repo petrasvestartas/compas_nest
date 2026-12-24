@@ -44,14 +44,16 @@ def _add_region(scene: Scene, parent: Any, name: str, outline: Polyline, holes: 
         for i, loop in enumerate([outline, *holes]):
             scene.add(loop, parent=group, name="hole {}".format(i) if i else "outline", color=color, linecolor=color, linewidth=width)
         return group
+    # rounding leaves parts laid flat from 3D a hair uneven, and a region wants all points in one plane
+    height = outline.points[0].z
+    border, *loops = [[[p.x, p.y, height] for p in loop.points[:-1]] for loop in [outline, *holes]]
     # COMPAS 3.0.0 on PyPI has no settings for the edges of a region, the version of COMPAS Desktop does
     edges = {"boundarycolor": edge, "boundarywidth": width} if hasattr(compas.scene, "PlanarRegionObject") else {}
-    loops = [hole.points[:-1] for hole in holes]
-    region = PlanarRegion(outline.points[:-1], holes=loops)
+    region = PlanarRegion(border, holes=loops)
     try:
         region.triangulated()
     except ValueError:  # holes that touch each other, for example cut-out digits: draw them on top
-        face = scene.add(PlanarRegion(outline.points[:-1]), parent=parent, name=name, color=color, **edges)
+        face = scene.add(PlanarRegion(border), parent=parent, name=name, color=color, **edges)
         for i, loop in enumerate(loops):
             hole = scene.add(PlanarRegion(loop), parent=face, name="hole {}".format(i + 1), color=SHEET_COLOR, **edges)
             hole.transformation = Translation.from_vector([0.0, 0.0, 5e-4 * _size(outline)])

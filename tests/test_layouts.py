@@ -860,3 +860,32 @@ def test_collision_part_without_room_does_not_end_python():
     result = opennest_collision(iterations=600, num_rotations=4, fit_mode=3, n_threads=2, verbose=False).solve(geo, sheets)
     assert [p["part_index"] for p in result.placed] == [1, 1, 1, 1]
     check(result, sheets)
+
+
+def test_viewer_takes_parts_laid_flat_from_3d():
+    from compas.scene import Scene
+
+    from compas_nest.viewer import add_result
+
+    corners = [[0, 0, 0], [900, 100, 0], [1000, 700, 1e-7], [300, 900, 0], [0, 0, 0]]
+    hole = [[300, 300, 0], [500, 300, 1e-7], [500, 500, 0], [300, 500, -1e-7], [300, 300, 0]]
+    parts = nest_geo()
+    parts.add_part(Polyline(corners), holes=[Polyline(hole)])
+    sheets = nest_sheets.from_size(1200, 1200)
+    result = opennest(generations=2).solve(parts, sheets)
+    add_result(Scene(), result, sheets)
+
+
+def test_collision_places_what_fits_on_curved_sheets():
+    def blob(size, waves):
+        angles = [2 * math.pi * i / 150 for i in range(150)]
+        return ring(*[(size * (1 + 0.2 * math.sin(waves * a)) * math.cos(a), size * (1 + 0.2 * math.sin(waves * a)) * math.sin(a)) for a in angles])
+
+    parts = nest_geo()
+    parts.add_part(ring((0, 0), (600, 0), (540, 500), (60, 450)), copies=40)
+    sheets = nest_sheets()
+    sheets.add_sheet(blob(1500, 3))
+    sheets.add_sheet(blob(1200, 4))
+    result = opennest_collision(spacing=8, seed=1, iterations=100, verbose=False).solve(parts, sheets)
+    assert 0 < len(result.placed) < 40
+    assert result.overlaps == 0

@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.6.1] 2026-12-24
+
+### Fixed
+
+* `opennest_collision` with sheets of a curved outline and more parts than fit could stop with "could not use the outlines (code 1)".
+  It now places what fits.
+* The viewer shows parts that were laid flat from 3D in large units. Rounding left their points a hair uneven, and the viewer stopped with
+  "All planar-region boundaries must be coplanar".
+
 ## [0.6.0] 2026-12-24
 
 ### Added
