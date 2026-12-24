@@ -889,6 +889,8 @@
       
         
       
+        
+      
     
     
     
@@ -1120,6 +1122,34 @@
     
   
     Panels of a mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../25_unroll/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curved surfaces
   
 
     
@@ -1819,6 +1849,8 @@
       
         
       
+        
+      
     
     
     
@@ -2056,6 +2088,34 @@
     
   
     Offset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/compas_nest.unroll/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unroll
   
 
     
@@ -2438,7 +2498,7 @@
 
 
 <h1 id="watch-opennest_collision">Watch opennest_collision<a class="headerlink" href="#watch-opennest_collision" title="Permanent link">&para;</a></h1>
-<p>The strips start out overlapping and are pushed apart, one sheet after the other.</p>
+<p>The strips start out overlapping and are pushed apart, until all 48 lie on one sheet.</p>
 <p><a href="../../images/04_collision_dataset.png"><img alt="Watch opennest_collision: the script in VS Code and its result in COMPAS Desktop" class="wide" loading="lazy" src="../../images/04_collision_dataset.png" /><img alt="Watch opennest_collision" class="tall" loading="lazy" src="../../images/04_collision_dataset_tall.png" /></a></p>
 <p><img alt="Watch opennest_collision: recording" loading="lazy" src="../../images/04_collision_dataset.gif" /></p>
 <p><a class="md-button" download="04_collision_dataset.py" href="../../files/04_collision_dataset.py">Download the script</a> It reads a file from <a href="../../files/compas_nest_examples.zip">all examples with data</a>.</p>
@@ -2458,7 +2518,8 @@
     <span class="n">parts</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">strip</span><span class="p">)</span>
 <span class="n">sheets</span> <span class="o">=</span> <span class="n">nest_sheets</span><span class="o">.</span><span class="n">from_size</span><span class="p">(</span><span class="mi">510</span><span class="p">,</span> <span class="mi">635</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 
-<span class="n">solver</span> <span class="o">=</span> <span class="n">opennest_collision</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">4000</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="c1"># enough iterations to bring all 48 strips onto one sheet</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">opennest_collision</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span>
 <span class="n">handle</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
 
 <span class="c1"># draw the best layout so far, until the window is closed</span>

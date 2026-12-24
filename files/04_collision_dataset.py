@@ -14,7 +14,8 @@ for strip in json_load(DATA / "elements_strips.json"):
     parts.add_part(strip)
 sheets = nest_sheets.from_size(510, 635, count=2)
 
-solver = opennest_collision(iterations=4000, spacing=1)
+# enough iterations to bring all 48 strips onto one sheet
+solver = opennest_collision(iterations=10000)
 handle = solver.start(parts, sheets)
 
 # draw the best layout so far, until the window is closed

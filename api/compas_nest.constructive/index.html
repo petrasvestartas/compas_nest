@@ -879,6 +879,8 @@
       
         
       
+        
+      
     
     
     
@@ -1107,6 +1109,34 @@
     
   
     Panels of a mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/25_unroll/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curved surfaces
   
 
     
@@ -1784,6 +1814,8 @@
       
         
       
+        
+      
     
     
     
@@ -2182,6 +2214,34 @@
     
   
     Offset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.unroll/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unroll
   
 
     
@@ -2696,10 +2756,10 @@
 
 
 
-        <p>Nest parts one after another into equal rectangular sheets.</p>
+        <p>Nest parts one after another.</p>
 <p>The engine tries many orders and keeps the best layout. Use it when parts may only turn to a few fixed angles, or
-may be mirrored. All sheets must be the same upright rectangle with the same holes. The Grasshopper component of
-the same engine is OpenNestConstructive.</p>
+may be mirrored. Sheets can have any shape and holes. Different ones are filled in their order. The Grasshopper
+component of the same engine is OpenNestConstructive.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2997,6 +3057,22 @@ Not used if <code>angles</code> leave out 0.</p>
                   <code>True</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>use_holes</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Allow small parts inside the holes of larger ones.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -3122,7 +3198,7 @@ Not used if <code>angles</code> leave out 0.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the sheets are not equal upright rectangles with equal holes.</p>
+                <p>If the parts, sheets or settings cannot be used.</p>
               </div>
             </td>
           </tr>

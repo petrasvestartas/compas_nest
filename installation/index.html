@@ -953,6 +953,8 @@
       
         
       
+        
+      
     
     
     
@@ -1181,6 +1183,34 @@
     
   
     Panels of a mesh
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/25_unroll/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Curved surfaces
   
 
     
@@ -1856,6 +1886,8 @@
       
         
       
+        
+      
     
     
     
@@ -2093,6 +2125,34 @@
     
   
     Offset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/compas_nest.unroll/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unroll
   
 
     
@@ -2541,11 +2601,11 @@ it. COMPAS Desktop is not on PyPI yet, so install it from GitHub, after <code>co
 <p>This needs git. It also replaces your COMPAS with the development version that COMPAS Desktop is built on, so use a
 separate virtual environment if you need the released one.</p>
 <h2 id="with-compas-2-or-an-older-python">With COMPAS 2 or an older Python<a class="headerlink" href="#with-compas-2-or-an-older-python" title="Permanent link">&para;</a></h2>
-<p>Version 0.2 and later need COMPAS 3 and Python 3.12. For COMPAS 2, stay with the older version:</p>
-<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"compas_nest&lt;0.2"</span>
+<p>Version 0.2 and later need COMPAS 3 and Python 3.12. For COMPAS 2 or Python 3.9 to 3.11, stay with the old version 0.1:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"compas_nest==0.1.0"</span>
 </code></pre></div>
-<p>Python scripts in Rhino 8 run on Python 3.9, so <code>compas_nest</code> cannot be used there. In Rhino, use the
-<a href="https://github.com/petrasvestartas/OpenNest">OpenNest</a> plug-in. It has the same solvers.</p>
+<p>Rhino 8 has Python 3.9, so a script there starts with <code># r: compas_nest==0.1.0</code> and gets this old version. For all three
+solvers in Rhino, use the <a href="https://petrasvestartas.github.io/OpenNest/">OpenNest plug-in</a>.</p>
 
 
 
