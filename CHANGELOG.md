@@ -7,6 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.6.3] 2026-12-24
+
+### Changed
+
+* `opennest_collision` needs about 30 % less processor time for the same layouts (engine of OpenNest 2.109.5).
+
+### Fixed
+
+* `opennest_collision` could leave two parts overlapping by a few thousandths of a unit on long strips.
+* The tidy step could push a sharp corner slightly into a very long neighbour. The same seed now gives the same layout on a busy computer too.
+
 ## [0.6.2] 2026-12-24
 
 ### Changed
