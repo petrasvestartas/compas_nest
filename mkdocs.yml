@@ -72,6 +72,7 @@ nav:
           - Parts in a given order: examples/10_input_order.md
           - Longer than the sheet: examples/12_diagonal.md
           - Panels of a mesh: examples/18_mesh_panels.md
+          - Curved surfaces: examples/25_unroll.md
       - Marks and cutting:
           - Drill points and marks: examples/05_attributes.md
           - Labels: examples/15_labels.md
@@ -97,6 +98,7 @@ nav:
       - Running solve: api/compas_nest.handle.md
       - Result: api/compas_nest.result.md
       - Offset: api/compas_nest.offset.md
+      - Unroll: api/compas_nest.unroll.md
       - Pack: api/compas_nest.pack.md
       - Cutting lines: api/compas_nest.cutting.md
       - Labels: api/compas_nest.labels.md

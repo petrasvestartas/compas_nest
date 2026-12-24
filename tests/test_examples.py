@@ -13,8 +13,9 @@ EXAMPLES = sorted((Path(__file__).parent.parent / "examples").glob("*.py"))
 
 @pytest.mark.parametrize("script", EXAMPLES, ids=lambda path: path.stem)
 def test_example(script, tmp_path, monkeypatch):
-    if "compas_wood" in script.read_text(encoding="utf-8"):
-        pytest.importorskip("compas_wood")
+    for package in ("compas_wood", "compas_occt"):
+        if package in script.read_text(encoding="utf-8"):
+            pytest.importorskip(package)
     shown = []
 
     def animate(handle, geo, sheets, **settings):

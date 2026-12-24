@@ -8,7 +8,7 @@ from compas.geometry import Geometry
 from compas.geometry import Polyline
 from compas.geometry import Transformation
 
-__all__ = ["Label", "Part", "PlacedPart", "PlacedSheet", "Placement", "Sheet"]
+__all__ = ["FlatPart", "Label", "Part", "PlacedPart", "PlacedSheet", "Placement", "Sheet"]
 
 
 class Part(TypedDict):
@@ -67,3 +67,12 @@ class Label(TypedDict):
     angle: float
     height: float
     polylines: list[Polyline]
+
+
+class FlatPart(TypedDict):
+    """Faces laid flat as one part, see [unroll][compas_nest.unroll]. `creases` are the edges between them."""
+
+    outline: Polyline
+    holes: list[Polyline]
+    creases: list[Polyline]
+    faces: list[int]

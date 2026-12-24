@@ -57,14 +57,14 @@ def test_every_public_name_has_documentation():
 
 
 def test_every_parameter_is_documented():
-    for name in ("opennest", "opennest_collision", "opennest_constructive", "nest_geo", "nest_sheets", "nest_result"):
+    for name in ("opennest", "opennest_collision", "opennest_constructive", "nest_geo", "nest_sheets", "nest_result", "unroll_result"):
         cls = getattr(compas_nest, name)
         section = inspect.getdoc(cls).split("Parameters\n----------\n")[1]
         documented = re.findall(r"^(\w+)$", section, re.M)
         assert sorted(documented) == sorted(set(inspect.signature(cls.__init__).parameters) - {"self"}), name
 
 
-@pytest.mark.parametrize("name", ["_nfp_nest", "_nest_physics", "_constructive", "_exact_fit"])
+@pytest.mark.parametrize("name", ["_nfp_nest", "_nest_physics", "_constructive", "_exact_fit", "_unroll"])
 def test_stubs_match_the_compiled_modules(name):
     module = importlib.import_module("compas_nest." + name)
     stub = (Path(compas_nest.__file__).parent / (name + ".pyi")).read_text(encoding="utf-8")

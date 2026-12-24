@@ -9,6 +9,7 @@ Everything below can be imported from `compas_nest`, except the viewer.
 - [Running solve](compas_nest.handle.md): what `start` returns: progress, layouts so far, cancel
 - [Result](compas_nest.result.md): `nest_result`, with placements, transformations, JSON and OBJ files
 - [Offset](compas_nest.offset.md): `offset_geo`, `offset_sheets`, `offset_polyline`
+- [Unroll](compas_nest.unroll.md): `unroll`, `unroll_result`, curved surfaces laid flat
 - [Pack](compas_nest.pack.md): `pack`, parts in rows without nesting
 - [Cutting lines](compas_nest.cutting.md): `cut_lines`, `cut_result`, shared lines of touching parts cut once
 - [Labels](compas_nest.labels.md): `part_labels`, a name or number on every nested part

@@ -16,6 +16,7 @@ from compas.geometry import Line
 from compas.geometry import PlanarRegion
 from compas.geometry import Polygon
 from compas.geometry import Polyline
+from compas.geometry import Surface
 from compas.geometry import Translation
 from compas.scene import Scene
 
@@ -226,6 +227,8 @@ def _frame(viewer: "Viewer", nodes: Any) -> None:
     for node in nodes:
         item: Any = getattr(node, "item", None)
         loops = item.boundaries if isinstance(item, PlanarRegion) else [item] if isinstance(item, (Polyline, Polygon)) else []
+        if isinstance(item, Surface) and hasattr(item, "aabb"):
+            loops = [Polyline(item.aabb.points)]
         for loop in loops:
             points += Polyline(loop.points).transformed(node.worldtransformation).points
     if not points:
