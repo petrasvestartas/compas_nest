@@ -450,6 +450,20 @@ def mixed_stock():
 CONSTRUCTIVE = {"time_budget_secs": 0, "restarts": 1, "verbose": False}
 
 
+def test_constructive_takes_its_time():
+    """The whole time by default, as in Grasshopper and C#; a number of constructions ends the solve early."""
+    params = opennest_constructive()._params()
+    assert params.time_limit == 10 and params.restarts == 1000000
+    assert opennest_constructive(time_budget_secs=0)._params().restarts == 4
+
+    geo = nest_geo()
+    geo.add_part(rect(20, 10), copies=3)
+    for option, ends_early in (({}, False), ({"restarts": 4, "layout_search": False}, True)):
+        began = time.perf_counter()
+        result = opennest_constructive(time_budget_secs=2, verbose=False, **option).solve(geo, nest_sheets.from_size(100, 50))
+        assert not result.unplaced and (time.perf_counter() - began < 1.5) is ends_early
+
+
 @pytest.mark.parametrize(
     "option", [{}, {"spacing": 2.0, "sheet_spacing": 5.0}, {"input_order": "loose"}, {"input_order": "strict"}, {"mirror": True}, {"layout_search": True, "time_budget_secs": 4}]
 )

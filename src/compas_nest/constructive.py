@@ -52,9 +52,9 @@ class opennest_constructive:
     Parameters
     ----------
     time_budget_secs
-        Time limit in seconds. The solve may end earlier. If the time is too short to place everything once, parts
-        stay unplaced. 0 = no limit, then the same input gives the same layout as
-        long as `workers` is 1.
+        Time limit in seconds. The solve takes all of it, also for a small job, unless `restarts` ends it. If the time is
+        too short to place everything once, parts stay unplaced. 0 = no limit, then the same input gives the same layout
+        as long as `workers` is 1.
     rotations
         Number of angles per part, in steps of 360 / `rotations` degrees. `rotations` of
         [nest_geo.add_part][compas_nest.nest_geo.add_part] goes first.
@@ -71,7 +71,8 @@ class opennest_constructive:
     seed
         Random seed.
     restarts
-        Number of constructions per worker.
+        Number of constructions per worker. 0 = until the time is over, or 4 without a time limit. A number ends the solve
+        early only without a time limit, with `layout_search=False` or with `input_order`.
     workers
         Threads that search independently.
     layout_search
@@ -104,7 +105,7 @@ class opennest_constructive:
 
     def __init__(
         self,
-        time_budget_secs: float = 60.0,
+        time_budget_secs: float = 10.0,
         rotations: int = 8,
         angles: Sequence[float] | None = None,
         mirror: bool = False,
@@ -112,9 +113,9 @@ class opennest_constructive:
         sheet_spacing: float | None = None,
         max_sheets: int = 0,
         seed: int = 100,
-        restarts: int = 4,
+        restarts: int = 0,
         workers: int = 1,
-        layout_search: bool = False,
+        layout_search: bool = True,
         strip: str | None = None,
         align_rotations: bool = False,
         verbose: bool = True,
@@ -149,11 +150,11 @@ class opennest_constructive:
         p = _constructive.NcParams()
         p.max_sheets = max(0, int(self.max_sheets))
         p.beam_width, p.branch_parts, p.position_limit = 8, 4, 32
-        p.restarts = int(self.restarts)
         p.workers = int(self.workers)
         p.seed = int(self.seed)
         p.rotations = int(self.rotations)
         p.time_limit = max(0.0, float(self.time_budget_secs))
+        p.restarts = int(self.restarts) or (1000000 if p.time_limit > 0 else 4)
         p.flags = (
             SIMPLE_CONTACTS
             | STRIP[self.strip]

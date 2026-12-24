@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+### Changed
+
+* `opennest_constructive` searches as in Grasshopper and C#: `layout_search` is on, and it takes the whole time, `time_budget_secs` = 10.
+  Before, it ended after 4 constructions, 60 seconds at most, with looser layouts. For the old behaviour:
+  `opennest_constructive(layout_search=False, restarts=4, time_budget_secs=60)`.
+
 ### Added
 
 * `thin_outlines` of `opennest`: search with fewer points on circles and free curves, as the Grasshopper components do. Off by default, so layouts stay the same.
