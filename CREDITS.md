@@ -15,7 +15,7 @@ Original **OpenNest** Grasshopper plugin, the C++ nesting engines, and the enhan
   `nfp_nest`). <https://github.com/Jack000/SVGnest>
 - **Deepnest** — Jack Qiao. Desktop evolution of SVGnest. <https://github.com/Jack000/Deepnest>
 - **DeepNestPort / DeepNestSharp** — C# ports that informed the translation.
-  <https://github.com/Dragnalith/DeepnestPort> · <https://github.com/Wedg/DeepNestSharp>
+  <https://github.com/fel88/DeepNestPort> · <https://github.com/9swampy/DeepNestSharp>
 
 ## Physics / strip-packing (method behind `opennest_collision` / `nest_physics`)
 

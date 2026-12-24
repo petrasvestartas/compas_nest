@@ -37,11 +37,11 @@ separate virtual environment if you need the released one.
 
 ## With COMPAS 2 or an older Python
 
-Version 0.2 and later need COMPAS 3 and Python 3.12. For COMPAS 2, stay with the older version:
+Version 0.2 and later need COMPAS 3 and Python 3.12. For COMPAS 2 or Python 3.9 to 3.11, stay with the old version 0.1:
 
 ```bash
-pip install "compas_nest<0.2"
+pip install "compas_nest==0.1.0"
 ```
 
-Python scripts in Rhino 8 run on Python 3.9, so `compas_nest` cannot be used there. In Rhino, use the
-[OpenNest](https://github.com/petrasvestartas/OpenNest) plug-in. It has the same solvers.
+Rhino 8 has Python 3.9, so a script there starts with `# r: compas_nest==0.1.0` and gets this old version. For all three
+solvers in Rhino, use the [OpenNest plug-in](https://petrasvestartas.github.io/OpenNest/).
