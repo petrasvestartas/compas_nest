@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.6.0] 2026-12-24
+
 ### Added
 
 * `unroll` lays curved surfaces flat: cylinders, cones and every other `NurbsSurface` that bends in one direction only, together with planar faces.
