@@ -17,7 +17,7 @@ from .result import nest_result
 
 __all__ = ["cut_lines", "cut_result"]
 
-RING, OPEN, SHEET = 0, 1, 2  # kinds of polylines in the engine
+RING, OPEN, SHEET = 0, 1, 3  # kinds of polylines in the engine; a sheet only tells which lines belong together
 
 
 class cut_result(Data):
@@ -36,7 +36,7 @@ class cut_result(Data):
     length_after
         Length of `polylines`.
     sheet_edge
-        Length left out because it lies on the edge of a sheet or of a hole in it. Part of the length saved.
+        Always 0, since parts are also cut on the edge of the sheet. Kept for older scripts.
     starts_before
         Number of outlines, holes and open lines that went in.
     travel
@@ -138,8 +138,8 @@ def cut_lines(
         Start every line near the end of the last one. False = keep the order of the parts. Lines inside a part always
         come before its outline, and sheets one after the other.
     sheets
-        The sheets of the layout. Lines on the edge of a sheet or of its holes are left out. Give them only if the sheet
-        edge is good enough as the edge of a part. None = parts are cut all around.
+        The sheets of the layout. They only give the lines of polylines their `sheet_ids`; a result knows its sheets.
+        Parts are always cut all around, also on the edge of a sheet.
 
     Returns
     -------

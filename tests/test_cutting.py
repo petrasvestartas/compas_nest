@@ -46,14 +46,14 @@ def test_squares_in_a_row(row, layout):
     assert cut.sheet_ids == [0, 0]
 
 
-@pytest.mark.parametrize("width, after", [(40, 30), (30, 20)])  # the last end is on the edge of the short sheet only
-def test_sheet_edge(row, layout, width, after):
+@pytest.mark.parametrize("width", [40, 30])  # the last end is on the edge of the short sheet
+def test_sheet_edge_is_cut(row, layout, width):
     sheets = nest_sheets.from_size(width, 10)
     for parts in (row, layout):
-        cut = cut_lines(parts, sheets=sheets)
-        assert cut.length_after == pytest.approx(after)
-        assert cut.sheet_edge == pytest.approx(100 - after)
-        assert cut.starts_after == after // 10
+        cut, alone = cut_lines(parts, sheets=sheets), cut_lines(parts)
+        assert cut.length_after == pytest.approx(alone.length_after) == pytest.approx(100)
+        assert cut.sheet_edge == 0
+        assert cut.starts_after == alone.starts_after
 
 
 def test_every_sheet_on_its_own():
@@ -61,9 +61,9 @@ def test_every_sheet_on_its_own():
     geo.add_part(rect(0, 0, 10, 10), copies=4)
     sheets = nest_sheets.from_size(20, 10, count=2)
     cut = cut_lines(opennest(spacing=0, sheet_spacing=0, verbose=False).solve(geo, sheets), sheets=sheets)
-    assert cut.sheet_ids == [0, 1]
-    assert cut.length_after == pytest.approx(20, abs=0.05)
-    assert [line.start.x > 20 for line in cut.polylines] == [False, True]
+    assert sorted(set(cut.sheet_ids)) == [0, 1]
+    assert cut.length_after == pytest.approx(140, abs=0.05)
+    assert all((min(p.x for p in line.points) >= 19.9) == bool(i) for line, i in zip(cut.polylines, cut.sheet_ids))
 
 
 @pytest.mark.parametrize(
