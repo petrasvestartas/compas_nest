@@ -69,7 +69,7 @@ def solvers(**options):
     ]
 
 
-def check(result, sheets, spacing=0.0, edge=None, tolerance=1e-3):
+def check(result, sheets, spacing=0.0, edge=None, tolerance=1.1e-3):  # opennest_collision: 1e-3 and rounding
     """No overlaps, distances kept, everything on its sheet."""
     edge = spacing if edge is None else edge
     for group in result.placed_polylines():
@@ -118,7 +118,7 @@ def test_metres_and_inches(solver, unit):
     check(result, sheets, 2 * unit, tolerance=2e-3 * unit)
 
 
-@pytest.mark.parametrize("solver", solvers()[:2])
+@pytest.mark.parametrize("solver", solvers())
 @pytest.mark.parametrize("spacing, edge", [(0, None), (3, None), (4, 1)])
 def test_irregular_sheet(solver, parts, spacing, edge):
     sheets = nest_sheets()
@@ -434,14 +434,74 @@ def test_engines_run_side_by_side(parts, stock):
     assert threading.active_count() < 20
 
 
-def test_constructive_needs_equal_rectangles(parts, stock):
-    solver = opennest_constructive(time_budget_secs=0, restarts=1, verbose=False)
-    stock.add_sheet(rect(100, 110))
-    with pytest.raises(ValueError, match="same upright rectangle"):
-        solver.solve(parts, stock)
-    stock.sheets[2] = {"outline": rect(150, 110)}
-    with pytest.raises(ValueError, match="same holes"):
-        solver.solve(parts, stock)
+@pytest.fixture
+def mixed_stock():
+    """Four sheets of three shapes, too small for all parts of `straight_parts` on fewer."""
+    sheets = nest_sheets()
+    sheets.add_sheet(ring((0, 0), (130, 0), (130, 60), (70, 110), (0, 110), at=(-300, 40)))
+    sheets.add_sheet(rect(150, 90, 500, 20), holes=[rect(20, 14, 560, 60)])
+    sheets.add_sheet(rect(150, 90, 700, 20), holes=[rect(20, 14, 760, 60)])
+    sheets.add_sheet(blob(3, 80).translated([1000, 100, 0]))
+    for x in (1200, 1400, 1600):
+        sheets.add_sheet(rect(160, 120, x))
+    return sheets
+
+
+CONSTRUCTIVE = {"time_budget_secs": 0, "restarts": 1, "verbose": False}
+
+
+@pytest.mark.parametrize(
+    "option", [{}, {"spacing": 2.0, "sheet_spacing": 5.0}, {"input_order": "loose"}, {"input_order": "strict"}, {"mirror": True}, {"layout_search": True, "time_budget_secs": 4}]
+)
+def test_constructive_sheets_of_different_shapes(straight_parts, mixed_stock, option):
+    result = opennest_constructive(**{**CONSTRUCTIVE, **option}).solve(straight_parts, mixed_stock)
+    assert len(result.placed) == len(result.placements) == 34
+    assert [p["part_index"] for p in result.placements] == [i for i, part in enumerate(straight_parts.parts) for _ in range(part["copies"])]
+    assert {0, 1, 2} <= {p["sheet_id"] for p in result.placed}  # filled in their order
+    if option.get("input_order") == "strict":
+        sheet_ids = [p["sheet_id"] for p in result.placements]
+        assert sheet_ids == sorted(sheet_ids)
+    check(result, mixed_stock, option.get("spacing", 0.0), option.get("sheet_spacing"))
+
+
+def test_constructive_different_sheets_keep_angles_and_limits(straight_parts, mixed_stock):
+    straight_parts.parts[1]["rotations"] = 2
+    result = opennest_constructive(angles=[0, 30], **CONSTRUCTIVE).solve(straight_parts, mixed_stock)
+    assert len({p["sheet_id"] for p in result.placed}) > 2
+    assert {round(a) % 360 for i in (0, 2, 3) for a in turned_by(result, i)} <= {0, 30}
+    assert all(is_step(a, 2) for a in turned_by(result, 1))
+    check(result, mixed_stock)
+
+
+def test_constructive_max_sheets_of_different_shapes(straight_parts, mixed_stock):
+    result = opennest_constructive(max_sheets=2, **CONSTRUCTIVE).solve(straight_parts, mixed_stock)
+    assert {p["sheet_id"] for p in result.placed} == {0, 1}
+    assert len(result.placements) == 34
+    check(result, mixed_stock)
+
+
+def test_constructive_snapshots_on_different_sheets(straight_parts, mixed_stock):
+    handle = opennest_constructive(time_budget_secs=3, restarts=1000000, verbose=False).start(straight_parts, mixed_stock)
+    seen = []
+    while handle.is_running():
+        layout = handle.snapshot()
+        assert len(layout.placements) == 34
+        check(layout, mixed_stock)
+        seen.append(len(layout.placed))
+    # parts of finished sheets stay in the picture while the next one is filled
+    assert 0 not in seen[seen.index(max(seen)) :]
+    assert len(handle.wait().placed) == 34
+
+
+def test_constructive_cancel_between_different_sheets(straight_parts, mixed_stock):
+    handle = opennest_constructive(time_budget_secs=600, restarts=1000000, verbose=False).start(straight_parts, mixed_stock)
+    time.sleep(0.5)
+    handle.cancel()
+    began = time.time()
+    result = handle.wait()
+    assert time.time() - began < 5
+    assert 0 < len(result.placed) and len(result.placements) == 34
+    check(result, mixed_stock)
 
 
 def test_constructive_angles_and_mirror(stock):
@@ -499,6 +559,29 @@ def test_use_holes_off_keeps_holes_free():
         result = opennest(spacing=2, seed=1, generations=3, use_holes=use_holes).solve(geo, sheets)
         frame, small = sorted((polygon(p["outline"]) for g in result.placed_polylines() for p in g["parts"]), key=lambda x: -x.area)
         assert small.within(frame) == use_holes
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_parts_go_into_the_holes_of_others(solver):
+    """Four frames fill the sheet; the sixteen squares have no room but in their holes."""
+    geo = nest_geo()
+    geo.add_part(rect(220, 220), holes=[rect(100, 100, x, y) for x in (5, 115) for y in (5, 115)], copies=4)
+    geo.add_part(rect(90, 90), copies=16)
+    sheets = nest_sheets.from_size(460, 460, count=2)
+    result = solver().solve(geo, sheets)
+    assert len(result.placed) == 20 and result.n_sheets == 1
+    check(result, sheets)
+
+
+@pytest.mark.parametrize("exact_fit", [False, True])
+def test_constructive_keeps_holes_empty_when_asked(exact_fit):
+    geo = nest_geo()
+    geo.add_part(rect(100, 100), holes=[rect(70, 70, 15, 15)])
+    geo.add_part(rect(30, 20), copies=5)
+    for use_holes in (True, False):
+        result = opennest_constructive(use_holes=use_holes, exact_fit=exact_fit, **CONSTRUCTIVE).solve(geo, nest_sheets.from_size(110, 110, count=2))
+        assert len(result.placed) == 6
+        assert result.n_sheets == (1 if use_holes else 2)
 
 
 def shared_length(result):
@@ -743,3 +826,37 @@ def test_snapshot_of_collision_keeps_earlier_sheets(straight_parts):
         last = max(last, *used, 0)
         time.sleep(0.02)
     assert last >= 2
+
+
+# ---- opennest_collision: sheets that are nearly full, and errors on its threads ---------------------------
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_collision_nearly_full_sheet(seed):
+    # 14 parts with 80 % of the area of one sheet
+    rnd = random.Random(seed)
+    geo = nest_geo()
+    for _ in range(14):
+        a, b, c, d = (rnd.uniform(0, 0.35) for _ in range(4))
+        w, h = rnd.uniform(60, 140), rnd.uniform(50, 110)
+        geo.add_part(ring((a * w, 0), (w, b * h), (w - c * w, h), (0, h - d * h)))
+    area = sum(polygon(part["outline"]).area for part in geo.parts)
+    side = math.sqrt(area / 0.8)
+    sheets = nest_sheets.from_size(side, side, count=3)
+    result = opennest_collision(iterations=6000, verbose=False).solve(geo, sheets)
+    assert len(result.placed) == 14 and result.n_sheets == 1
+    check(result, sheets)
+
+
+def test_collision_part_without_room_does_not_end_python():
+    # the bar is smaller than the sheet, but has no room between the holes; group & fill tests this on its own threads.
+    # Protects the behaviour: older engines pass it too
+    geo = nest_geo()
+    geo.add_part(rect(90, 60))
+    geo.add_part(rect(30, 20), copies=4)
+    sheets = nest_sheets()
+    for x in (0, 200):
+        sheets.add_sheet(rect(100, 100, x), holes=[rect(10, 10, x + 25, 45), rect(10, 10, x + 65, 45)])
+    result = opennest_collision(iterations=600, num_rotations=4, fit_mode=3, n_threads=2, verbose=False).solve(geo, sheets)
+    assert [p["part_index"] for p in result.placed] == [1, 1, 1, 1]
+    check(result, sheets)

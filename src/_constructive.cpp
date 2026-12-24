@@ -1,6 +1,7 @@
 // nanobind binding of the part-by-part engine (external/nest/src/nest_constructive_cpp/include/nest_constructive.h).
 //
-// The engine knows one rectangular sheet size with common keep-outs, and no clearance. Both are dealt with here.
+// The engine knows one rectangular sheet size with common keep-outs, and no clearance. The clearance is dealt with
+// here, sheets of other and of different shapes by the OpenNest core (on_core::NestJob::constructive_run).
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/function.h>
 #include <nanobind/stl/optional.h>
@@ -10,7 +11,10 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
+#include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <vector>
 
@@ -22,6 +26,7 @@ using namespace nb::literals;
 using regions::ptr;
 
 static std::atomic<bool> stop{false};   // cancel() ends the tidy finish too
+constexpr int LOOSE_ORDER = 131072, STRICT_ORDER = 262144, AREA_FIRST = 512;   // NcParams.flags
 constexpr double TURN = 2.0 * 3.14159265358979323846;
 
 // The most equal steps of a full turn that lead from every allowed angle to an allowed angle. 1 = no turn does.
@@ -58,62 +63,21 @@ public:
         : job({part_sizes, part_xy, part_hole_counts, part_hole_sizes, part_hole_xy}, copies, rotations,
               {sheet_sizes, sheet_xy, sheet_hole_counts, sheet_hole_sizes, sheet_hole_xy})
     {
-        require_equal_rectangles();
         job.apply_clearance(spacing, sheet_spacing);
         job.localise();
-        for (size_t i = 0; i < job.parts.size(); i++)
-        {
-            add_ring(job.parts[i].outer, static_cast<int>(i), 0);
-            for (const regions::Ring &h : job.parts[i].holes) add_ring(h, static_cast<int>(i), 1);
-        }
-        for (const regions::Ring &h : job.sheets[0].holes) add_ring(h, -1, 0);
     }
 
     // angles: allowed angles of parts without their own limit, radians; empty = p.rotations equal steps
-    auto run(NcParams p, const std::vector<double> &angles, bool mirror,
+    auto run(NcParams p, const std::vector<double> &angles, bool mirror, bool fill_holes,
              const regions::SecondSearch &again, bool tidy)
     {
         stop = false;
-        shown.set({});
         const auto started = std::chrono::steady_clock::now();
-        const int part_count = static_cast<int>(job.parts.size()), n = job.instance_count();
-        std::vector<double> allowed;
-        std::vector<int> starts, counts;
-        for (int limit : job.rotations)
-        {
-            starts.push_back(static_cast<int>(allowed.size()));
-            if (limit > 0) for (int k = 0; k < limit; k++) allowed.push_back(TURN * k / limit);
-            else allowed.insert(allowed.end(), angles.begin(), angles.end());
-            counts.push_back(static_cast<int>(allowed.size()) - starts.back());
-        }
-        const regions::Point hi = regions::box(job.sheets[0].outer).second;
-        const int sheet_count = static_cast<int>(job.sheets.size());
-        p.struct_size = static_cast<int>(sizeof p);
-        p.max_sheets = p.max_sheets > 0 ? std::min(p.max_sheets, sheet_count) : sheet_count;
-        p.scan_step = std::max(hi.x, hi.y) / 30.0;
-        // whole numbers up to 1e12 must cover the sheet and all part coordinates
-        double reach = std::max(hi.x, hi.y);
-        for (double v : xy) reach = std::max(reach, std::fabs(v));
-        p.scale = std::clamp(1e8 / reach, 100.0, 1e7);
-
-        const std::vector<int> mirrors(part_count, mirror ? 1 : 0);
-        std::vector<NcPlacement> at(n);
-        NcStats stats{};
-        stats.struct_size = static_cast<int>(sizeof stats);
-        const int code = nc_solve(xy.data(), static_cast<int>(xy.size() / 2), ptr(ring_starts), ptr(ring_sizes),
-                                  ptr(ring_parts), ptr(ring_holes), static_cast<int>(ring_sizes.size()), ptr(job.copies),
-                                  ptr(mirrors), part_count, ptr(allowed), ptr(starts), ptr(counts),
-                                  static_cast<int>(allowed.size()), hi.x, hi.y, &p, at.data(), n, &stats);
-        if (code < 0) throw std::invalid_argument(nc_last_error());
-
-        std::vector<regions::Pose> found = poses(at);
-        finished.set(found);
-        const int steps = angles.empty() ? regions::quarter_steps(std::max(1, p.rotations)) : quarter_steps(angles);
-        if (again && !stop && regions::search_again(again, found, steps, started)) finished.set(found);
-        if (tidy && !stop)
-        {
-            job.tidy(found, angles.empty() ? std::max(1, p.rotations) : equal_steps(angles), true, stop);
-        }
+        const int steps = std::max(1, p.rotations);
+        std::vector<regions::Pose> found = place_parts(p, angles, mirror, fill_holes);
+        const int quarters = angles.empty() ? regions::quarter_steps(steps) : quarter_steps(angles);
+        if (again && !stop && regions::search_again(again, found, quarters, started)) keep(found);
+        if (tidy && !stop) job.tidy(found, angles.empty() ? steps : equal_steps(angles), fill_holes, stop);
         return read(found);
     }
 
@@ -127,32 +91,149 @@ public:
     }
 
 private:
-    std::vector<regions::Pose> current() const
+    // The engine knows one rectangle with keep-outs. The core gives it one run of equal sheets after the other, each
+    // with the parts that are left, and any other outline as a rectangle with keep-outs.
+    std::vector<regions::Pose> place_parts(NcParams p, const std::vector<double> &angles, bool mirror, bool fill_holes)
     {
-        std::vector<NcPlacement> at(job.instance_count());
-        size_t k = 0;
-        for (size_t i = 0; i < job.copies.size(); i++)
-            for (int c = 0; c < job.copies[i]; c++, k++)
-            {
-                at[k].part = static_cast<int>(i);
-                at[k].copy = c;
-                at[k].sheet = -1;
-            }
-        if (nc_poll(at.data(), static_cast<int>(at.size()), nullptr) > 0)
+        const int order = p.flags & STRICT_ORDER ? 2 : p.flags & LOOSE_ORDER ? 1 : 0;
+        const int sheet_count = static_cast<int>(job.sheets.size()), usable = p.max_sheets > 0 ? std::min(p.max_sheets, sheet_count) : sheet_count;
         {
-            shown.set(poses(at));
-            return poses(at);
+            const std::lock_guard<std::mutex> lock(mutex);
+            shown.clear();
+            finished.clear();
+            copies = 0;
+            nest.emplace();
+            for (int i = 0; i < usable; i++) nest->add_sheet({regions::closed_rings(job.sheets[i]), 0});
+            for (int i = 0; i < static_cast<int>(job.parts.size()); i++)
+                nest->add_group({regions::closed_rings(job.parts[i], fill_holes), 0, job.copies[i], job.rotations[i], i});
         }
-        for (const std::vector<regions::Pose> &last : {finished.get(), shown.get()})
-            if (!last.empty()) return last;
-        return poses(at);
+        on_constructive_settings settings{};
+        settings.struct_size = static_cast<int>(sizeof settings);
+        settings.rotations = std::max(1, p.rotations);
+        settings.mirror = mirror ? 1 : 0;
+        settings.use_holes = fill_holes ? 1 : 0;
+        settings.input_order = order;
+        p.struct_size = static_cast<int>(sizeof p);
+        double left = p.time_limit;   // for all runs; one that ends early leaves its time to the others
+        std::vector<regions::Pose> found;
+        do
+        {
+            on_constructive_batch batch{};
+            {
+                const std::lock_guard<std::mutex> lock(mutex);
+                copies = nest->constructive_run(0, settings, batch);
+            }
+            if (copies == 0) break;
+            NcParams now = p;
+            const on_constructive_input &in = batch.input;
+            const Angles own = angles.empty() ? Angles{} : given_angles(angles);
+            const bool given = !own.counts.empty();
+            now.max_sheets = in.sheet_limit;
+            now.scan_step = batch.scan_step;
+            now.scale = batch.scale;
+            if (p.time_limit > 0.0) now.time_limit = std::max(std::min(1.0, left), left / std::max(1, batch.reserved));
+            if (batch.reserved > 1 && order == 0) now.flags |= AREA_FIRST;
+            std::vector<NcPlacement> at(copies);
+            NcStats stats{};
+            stats.struct_size = static_cast<int>(sizeof stats);
+            const int code = nc_solve(in.xy, in.point_count, in.ring_starts, in.ring_sizes, in.ring_groups, in.ring_holes, in.ring_count,
+                                      in.quantities, in.mirrors, in.group_count, given ? ptr(own.values) : in.angles,
+                                      given ? ptr(own.starts) : in.angle_starts, given ? ptr(own.counts) : in.angle_counts,
+                                      given ? static_cast<int>(own.values.size()) : in.angle_count,
+                                      in.width, in.height, &now, at.data(), copies, &stats);
+            if (code < 0) throw std::invalid_argument(nc_last_error());
+            left = std::max(0.1, left - stats.elapsed);
+            const Columns c(at);
+            const std::lock_guard<std::mutex> lock(mutex);
+            nest->set_run(0, c.tx.data(), c.ty.data(), c.angle.data(), c.sheet.data(), c.mirrored.data());
+            copies = 0;
+            nest->assemble();
+            found = poses(nest->result(), &nest->used_sheets());
+            finished = found;
+            shown.clear();
+        } while (!stop);
+        return found;
     }
 
-    static std::vector<regions::Pose> poses(const std::vector<NcPlacement> &at)
+    struct Angles { std::vector<double> values; std::vector<int> starts, counts; };
+
+    // The allowed angles of the parts in this run.
+    Angles given_angles(const std::vector<double> &angles) const
+    {
+        const std::vector<double> zero(copies, 0.0);
+        const std::vector<int> nowhere(copies, -1);
+        Angles out;
+        int last = -1;
+        for (const on_core::Instance &i : nest->place(0, zero.data(), zero.data(), zero.data(), nowhere.data()))
+        {
+            if (i.sheet >= 0 || i.group == last) continue;   // of an earlier run, or one more copy
+            last = i.group;
+            out.starts.push_back(static_cast<int>(out.values.size()));
+            const int limit = job.rotations[last];
+            if (limit > 0) for (int k = 0; k < limit; k++) out.values.push_back(TURN * k / limit);
+            else out.values.insert(out.values.end(), angles.begin(), angles.end());
+            out.counts.push_back(static_cast<int>(out.values.size()) - out.starts.back());
+        }
+        return out;
+    }
+
+    struct Columns   // the output of the engine as the core takes it
+    {
+        explicit Columns(const std::vector<NcPlacement> &at)
+        {
+            for (const NcPlacement &q : at)
+            {
+                tx.push_back(q.tx);
+                ty.push_back(q.ty);
+                angle.push_back(q.angle);
+                sheet.push_back(q.sheet);
+                mirrored.push_back(q.mirrored);
+            }
+        }
+        std::vector<double> tx, ty, angle;
+        std::vector<int> sheet, mirrored;
+    };
+
+    // One pose per copy. at: part after part; copies that are not in it have no sheet. sheets: what its sheet numbers
+    // mean, null = the sheets as they were given.
+    std::vector<regions::Pose> poses(const std::vector<on_core::Instance> &at, const std::vector<on_core::SheetRef> *sheets) const
     {
         std::vector<regions::Pose> out;
-        for (const NcPlacement &q : at) out.push_back({q.part, q.sheet, q.mirrored != 0, q.angle, q.tx, q.ty});
+        size_t k = 0;
+        for (int i = 0; i < static_cast<int>(job.copies.size()); i++)
+            for (int c = 0; c < job.copies[i]; c++)
+            {
+                regions::Pose pose{i, -1, false, 0.0, 0.0, 0.0};
+                if (k < at.size() && at[k].group == i)
+                {
+                    const on_core::Instance &q = at[k++];
+                    const on_placement &m = q.at;
+                    if (q.sheet >= 0)
+                        pose = {i, sheets ? (*sheets)[q.sheet].index : q.sheet, m.m00 * m.m11 - m.m01 * m.m10 < 0.0,
+                                std::atan2(-m.m01, m.m11) + 0.0, m.tx, m.ty};
+                }
+                out.push_back(pose);
+            }
         return out;
+    }
+
+    std::vector<regions::Pose> current() const
+    {
+        const std::lock_guard<std::mutex> lock(mutex);
+        std::vector<NcPlacement> at(copies);
+        if (copies > 0 && nc_poll(at.data(), copies, nullptr) > 0)
+        {
+            const Columns c(at);
+            shown = poses(nest->place(0, c.tx.data(), c.ty.data(), c.angle.data(), c.sheet.data(), c.mirrored.data()), nullptr);
+        }
+        if (!shown.empty()) return shown;
+        return finished.empty() ? poses({}, nullptr) : finished;
+    }
+
+    void keep(const std::vector<regions::Pose> &at)
+    {
+        const std::lock_guard<std::mutex> lock(mutex);
+        finished = at;
     }
 
     decltype(regions::Layout().tuple()) read(const std::vector<regions::Pose> &at) const
@@ -166,39 +247,12 @@ private:
         return out.tuple();
     }
 
-    void require_equal_rectangles() const
-    {
-        const regions::Region &first = job.sheets[0];
-        const auto [lo, hi] = regions::box(first.outer);
-        const double same = 1e-6 * std::max(hi.x - lo.x, hi.y - lo.y);
-        const auto equal = [same](const regions::Ring &a, const regions::Ring &b) {
-            return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [same](double u, double v) { return std::fabs(u - v) <= same; });
-        };
-        for (const regions::Region &s : job.sheets)
-        {
-            const auto [slo, shi] = regions::box(s.outer);
-            if (!on_core::frame_keepouts(static_cast<int>(s.outer.size() / 2), s.outer.data()).empty() ||
-                std::fabs(shi.x - slo.x - hi.x + lo.x) > same || std::fabs(shi.y - slo.y - hi.y + lo.y) > same)
-                throw std::invalid_argument("all sheets must be the same upright rectangle");
-            if (!std::equal(s.holes.begin(), s.holes.end(), first.holes.begin(), first.holes.end(), equal))
-                throw std::invalid_argument("all sheets must have the same holes");
-        }
-    }
-
-    void add_ring(const regions::Ring &ring, int part, int hole)
-    {
-        ring_starts.push_back(static_cast<int>(xy.size() / 2));
-        ring_sizes.push_back(static_cast<int>(ring.size() / 2));
-        ring_parts.push_back(part);
-        ring_holes.push_back(hole);
-        xy.insert(xy.end(), ring.begin(), ring.end());
-    }
-
     regions::Job job;
-    std::vector<double> xy;
-    std::vector<int> ring_starts, ring_sizes, ring_parts, ring_holes;
-    regions::Shared finished;           // of the engine or the second search, while the tidy finish works on it
-    mutable regions::Shared shown;      // last one with parts that layout() gave: the engine ends before `finished` is set
+    mutable std::mutex mutex;   // guards the five below: the solve goes on to the next run while others look at the layout
+    std::optional<on_core::NestJob> nest;
+    int copies = 0;                                // that the engine is placing now, 0 between two runs
+    std::vector<regions::Pose> finished;           // all runs so far, or the second search
+    mutable std::vector<regions::Pose> shown;      // last one of this run that layout() gave: the engine ends before `finished` is set
 };
 
 NB_MODULE(_constructive, m)
@@ -227,7 +281,7 @@ NB_MODULE(_constructive, m)
              "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
              "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a,
              "spacing"_a, "sheet_spacing"_a)
-        .def("run", &ConstructiveJob::run, "params"_a, "angles"_a, "mirror"_a, "again"_a.none(), "tidy"_a, nb::call_guard<nb::gil_scoped_release>())
+        .def("run", &ConstructiveJob::run, "params"_a, "angles"_a, "mirror"_a, "fill_holes"_a, "again"_a.none(), "tidy"_a, nb::call_guard<nb::gil_scoped_release>())
         .def("layout", &ConstructiveJob::layout, "Best layout of the running solve.")
         .def("placed", &ConstructiveJob::placed, "Copies placed in the best layout of the running solve.");
 

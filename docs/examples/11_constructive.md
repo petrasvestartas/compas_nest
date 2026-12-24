@@ -15,4 +15,4 @@ hide: [toc]
 ```
 
 ??? note "More"
-    All sheets must be equal rectangles. Allow mirrored parts only if both sides of the material are the same.
+    Allow mirrored parts only if both sides of the material are the same.

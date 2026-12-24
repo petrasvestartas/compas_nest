@@ -19,7 +19,6 @@
 #include <optional>
 #include <vector>
 
-#include "nest_job.h"
 #include "regions.hpp"
 
 namespace nb = nanobind;
@@ -70,12 +69,12 @@ public:
 
         const std::lock_guard<std::mutex> alone(one_search);
         on_core::NestJob nest;
-        for (int i : offered) nest.add_sheet({rings(job.sheets[i]), 0});
+        for (int i : offered) nest.add_sheet({regions::closed_rings(job.sheets[i]), 0});
         for (size_t i = 0; i < job.parts.size(); i++)
         {
             // a number for every part, so that none is turned to an angle outside its steps
             const int own = job.rotations[i] > 0 ? job.rotations[i] : steps;
-            nest.add_group({rings(job.parts[i]), 0, job.copies[i], own, static_cast<int>(i)});
+            nest.add_group({regions::closed_rings(job.parts[i]), 0, job.copies[i], own, static_cast<int>(i)});
         }
         on_flat flat{};
         nest.flatten(0, flat);
@@ -149,19 +148,6 @@ private:
             for (const regions::Ring &hole : job.sheets[s].holes) room -= area(hole);
         }
         return need <= room * (1.0 + 1e-9);
-    }
-
-    static std::vector<std::vector<on_core::Point3>> rings(const regions::Region &region)
-    {
-        const auto closed = [](const regions::Ring &ring) {
-            std::vector<on_core::Point3> out;
-            for (size_t i = 0; i < ring.size(); i += 2) out.push_back({ring[i], ring[i + 1], 0.0});
-            out.push_back(out.front());
-            return out;
-        };
-        std::vector<std::vector<on_core::Point3>> out{closed(region.outer)};
-        for (const regions::Ring &hole : region.holes) out.push_back(closed(hole));
-        return out;
     }
 
     regions::Job job;

@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "clearance.h"
+#include "nest_job.h"
 #include "ring_math.h"
 #include "sheet_layout.h"
 #include "tidy_layout.h"
@@ -300,6 +301,22 @@ private:
     std::vector<Region> drawn;   // the parts without clearance
     double gap = 0.0;
 };
+
+// ---- the job of the OpenNest core --------------------------------------------------------------------
+
+// Outline and holes as on_core::NestJob takes them.
+inline std::vector<std::vector<on_core::Point3>> closed_rings(const Region &region, bool holes = true)
+{
+    const auto closed = [](const Ring &ring) {
+        std::vector<on_core::Point3> out;
+        for (size_t i = 0; i < ring.size(); i += 2) out.push_back({ring[i], ring[i + 1], 0.0});
+        out.push_back(out.front());
+        return out;
+    };
+    std::vector<std::vector<on_core::Point3>> out{closed(region.outer)};
+    if (holes) for (const Ring &hole : region.holes) out.push_back(closed(hole));
+    return out;
+}
 
 // Poses of all copies as columns: part, sheet, angle, tx, ty. This is how they go from one module to another.
 using Poses = std::tuple<std::vector<int>, std::vector<int>, std::vector<double>, std::vector<double>, std::vector<double>>;

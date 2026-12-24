@@ -118,9 +118,17 @@ target_link_libraries(_exact_fit PRIVATE nfp_engine)
 nest_module(_constructive
     "${CONSTRUCTIVE_DIR}/capi.cpp"
     "${CONSTRUCTIVE_DIR}/engine.cpp"
-    "${CONSTRUCTIVE_DIR}/geometry.cpp")
+    "${CONSTRUCTIVE_DIR}/geometry.cpp"
+    "${CORE_DIR}/nest_job.cpp")
+target_link_libraries(_constructive PRIVATE nfp_engine)
 target_include_directories(_constructive PRIVATE "${CONSTRUCTIVE_DIR}/include" "${NFP_DIR}/third_party/boost_min")
 target_compile_definitions(_constructive PRIVATE NC_BUILD)
 if(MSVC)
     target_compile_options(_constructive PRIVATE /permissive- /bigobj)
 endif()
+
+# Curved surfaces laid flat
+nest_module(_unroll
+    "${CORE_DIR}/nurbs_surface.cpp"
+    "${CORE_DIR}/surface_develop.cpp"
+    "${CORE_DIR}/unroll.cpp")

@@ -43,11 +43,11 @@ class constructive_solve(live_handle):
 
 
 class opennest_constructive:
-    """Nest parts one after another into equal rectangular sheets.
+    """Nest parts one after another.
 
     The engine tries many orders and keeps the best layout. Use it when parts may only turn to a few fixed angles, or
-    may be mirrored. All sheets must be the same upright rectangle with the same holes. The Grasshopper component of
-    the same engine is OpenNestConstructive.
+    may be mirrored. Sheets can have any shape and holes. Different ones are filled in their order. The Grasshopper
+    component of the same engine is OpenNestConstructive.
 
     Parameters
     ----------
@@ -97,6 +97,8 @@ class opennest_constructive:
         The search is the one of `opennest`. It is stopped after a tenth of the time of the solve, 0.25 to 3 seconds;
         a job that needs longer may then give different layouts for the same seed.
         Not used if `angles` leave out 0.
+    use_holes
+        Allow small parts inside the holes of larger ones.
 
     """
 
@@ -120,6 +122,7 @@ class opennest_constructive:
         tidy: bool = True,
         input_order: bool | str = False,
         exact_fit: bool = True,
+        use_holes: bool = True,
     ) -> None:
         self.time_budget_secs = time_budget_secs
         self.rotations = rotations
@@ -138,6 +141,7 @@ class opennest_constructive:
         self.tidy = tidy
         self.input_order = input_order
         self.exact_fit = exact_fit
+        self.use_holes = use_holes
 
     def _params(self) -> Any:
         if self.strip not in STRIP:
@@ -176,19 +180,19 @@ class opennest_constructive:
         Raises
         ------
         ValueError
-            If the sheets are not equal upright rectangles with equal holes.
+            If the parts, sheets or settings cannot be used.
 
         """
         arrays = {**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing)}
         job = _constructive.Job(**arrays)
         params = self._params()
         angles = [math.radians(a) for a in self.angles or []]
-        order = part_order(self.input_order)
+        order, holes = part_order(self.input_order), bool(self.use_holes)
         again = None
         if self.exact_fit:
-            again = ExactFit(**arrays, max_sheets=params.max_sheets, seed=params.seed, order=order, fill_holes=True)
+            again = ExactFit(**arrays, max_sheets=params.max_sheets, seed=params.seed, order=order, fill_holes=holes)
         mirror, tidy = bool(self.mirror), bool(self.tidy) and order == 0  # tidying mixes the order
-        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, again.run if again else None, tidy)})
+        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, holes, again.run if again else None, tidy)})
         handle._job, handle._again = job, again
         return handle
 

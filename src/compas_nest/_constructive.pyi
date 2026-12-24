@@ -66,7 +66,7 @@ class Job:
         sheet_spacing: float,
     ) -> None: ...
     def run(
-        self, params: NcParams, angles: Sequence[float], mirror: bool, again: SecondSearch | None, tidy: bool
+        self, params: NcParams, angles: Sequence[float], mirror: bool, fill_holes: bool, again: SecondSearch | None, tidy: bool
     ) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
     def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
