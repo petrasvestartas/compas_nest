@@ -249,6 +249,23 @@ NB_MODULE(_nfp_nest, m)
         "xy"_a, "distance"_a,
         "Offset one closed ring (interleaved x, y): distance > 0 grows it, < 0 shrinks it. Mitred corners.");
 
+    // sheet_problems(...) -> per sheet 0 usable, 1 nothing is left of the outline, 2 a hole cannot be grown
+    m.def(
+        "sheet_problems",
+        [](const std::vector<std::vector<std::vector<double>>> &sheets, double margin)
+        {
+            std::vector<int> out;
+            for (size_t i = 0; i < sheets.size(); i++)
+            {
+                for (size_t r = 0; r < sheets[i].size(); r++)
+                    regions::check_ring(sheets[i][r], "sheet " + std::to_string(i) + (r ? ": hole " + std::to_string(r - 1) : ": outline"));
+                out.push_back(on_core::sheet_problem(sheets[i], margin));
+            }
+            return out;
+        },
+        "sheets"_a, "margin"_a,
+        "Whether each sheet can be used with this margin: 0 yes, 1 nothing is left of the outline, 2 a hole cannot be grown.");
+
     // sheets_as_needed(...) -> (sheet it is a copy of, dx, dy) for every sheet
     m.def(
         "sheets_as_needed",

@@ -960,3 +960,38 @@ def test_round_ring_smaller_than_the_offset_vanishes():
     for radius in (3, 7.5, 9.9):
         points = [[radius * math.cos(math.radians(5 * k)), radius * math.sin(math.radians(5 * k)), 0] for k in range(72)]
         assert offset_polyline(Polyline(points + points[:1]), -10) is None
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_sheets_that_are_too_small_are_left_out(solver):
+    """The others keep their numbers, a warning names those that are left out, and only without any other sheet it is an error."""
+    geo = nest_geo()
+    geo.add_part(rect(60, 40), copies=6)
+    line = Polyline([[340, 10, 0], [345, 10, 0], [350, 10, 0], [340, 10, 0]])
+    stock = nest_sheets()
+    stock.add_sheet(rect(15, 15, -50))
+    stock.add_sheet(rect(100, 90))
+    stock.add_sheet(rect(100, 90, 300), holes=[line])
+    stock.add_sheet(rect(100, 90, 600))
+    with pytest.warns(UserWarning, match="edge") as told:
+        result = solver(spacing=2.0, sheet_spacing=9.0).solve(geo, stock)
+    assert [str(w.message).split(":")[0] for w in told] == ["sheet 0 not used", "sheet 2 not used"]
+    assert {w.filename for w in told} == {__file__}
+    assert {p["sheet_id"] for p in result.placements} == {1, 3, -1} and result.n_sheets == 2
+    assert len(result.sheets.sheets) == len(result.sheet_origins) == 4
+    good = nest_sheets([stock.sheets[1], stock.sheets[3]])
+    alone = solver(spacing=2.0, sheet_spacing=9.0).solve(geo, good)
+    assert [p | {"sheet_id": {0: 1, 1: 3, -1: -1}[p["sheet_id"]]} for p in alone.placements] == result.placements
+
+    stock.sheets[1]["count"] = stock.sheets[0]["count"] = 0
+    with pytest.warns(UserWarning, match="sheet 0 not used"):
+        result = solver(spacing=2.0, sheet_spacing=9.0).solve(geo, stock)
+    assert not result.unplaced and {p["sheet_id"] for p in result.placements}.isdisjoint({0, 2})
+    assert len(result.sheets.sheets) == 1 + max(p["sheet_id"] for p in result.placements) and not result.sheets.as_needed
+    check(result, result.sheets, 2.0, 9.0)
+    stock.sheets[1].pop("count")
+    with pytest.warns(UserWarning, match="sheet 0 not used"):
+        assert not solver(spacing=2.0, sheet_spacing=9.0).solve(geo, stock).sheets.as_needed
+
+    with pytest.raises(ValueError, match="no sheet can be used"):
+        solver(sheet_spacing=9.0).solve(geo, nest_sheets([stock.sheets[0], stock.sheets[2]]))

@@ -78,7 +78,8 @@ class opennest:
     clipper_scale
         The engine computes in whole numbers of 1 / `clipper_scale` units.
     sheet_spacing
-        Smallest distance from parts to the edge and the holes of a sheet. None = the same as `spacing`.
+        Smallest distance from parts to the edge and the holes of a sheet. None = the same as `spacing`. A sheet that
+        is too small for it, or has a hole that cannot be grown by it, is not used, and a warning names it.
     rotation_limit
         Has no effect. Kept so that older calls still work.
     time_budget_secs
@@ -242,14 +243,14 @@ class opennest:
 
         """
         params, options, gaps = self._params(), self._options(), edge_spacing(self.spacing, self.sheet_spacing)
-        given, sheets = len(sheets.sheets), sheets._for_nest(geo, strict=options.inputOrder == 2, **gaps)
-        job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(), **gaps)
+        given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=options.inputOrder == 2, **gaps)
+        job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps)
 
         def run() -> dict[str, Any]:
             layout, fitness = job.run(params, options)
             return {"layout": layout, "fitness": fitness}
 
-        handle = nfp_solve(geo, sheets, run, given)
+        handle = nfp_solve(geo, sheets, run, given, usable)
         handle._job = job
         return handle
 

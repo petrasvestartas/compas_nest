@@ -1,5 +1,7 @@
 """Containers for the parts to nest and the sheets to nest into."""
 
+import os
+import warnings
 from collections.abc import Sequence
 from typing import Any
 from typing import Self
@@ -209,30 +211,41 @@ class nest_sheets(Data):
         """Whether there are as many as the parts need of at least one sheet."""
         return any(sheet.get("count") == 0 for sheet in self.sheets)
 
-    def _for_nest(self, geo: nest_geo, spacing: float, sheet_spacing: float, strict: bool) -> "nest_sheets":
-        """The sheets a solver gets: these, then enough copies of those without a number."""
+    def _for_nest(self, geo: nest_geo, spacing: float, sheet_spacing: float, strict: bool) -> "tuple[nest_sheets, list[int]]":
+        """These sheets, then enough copies of those without a number, and the indices of the ones a solver gets."""
+        margin = max(0.0, sheet_spacing - 0.5 * spacing)
+        rings = [[_ring_xy(ring)[1] for ring in (sheet["outline"], *sheet.get("holes", []))] for sheet in self.sheets]
+        problems = _nfp_nest.sheet_problems(rings, margin)
+        if problems and all(problems):
+            raise ValueError("no sheet can be used: no area is left inside the edge spacing, or a hole cannot be grown by it")
+        for kind, reason in ((1, "no area is left inside the edge spacing"), (2, "a hole cannot be grown by the edge spacing")):
+            numbers = [str(index) for index, problem in enumerate(problems) if problem == kind]
+            if numbers:
+                warnings.warn("sheet {} not used: {}".format(", ".join(numbers), reason), skip_file_prefixes=(os.path.dirname(__file__),))
         if not self.as_needed or not geo.parts:
-            return self
+            return self, [index for index, problem in enumerate(problems) if not problem]
         boxes: list[float] = []
         for part in geo.parts:
             for axis in (0, 1):
                 values = [float(p[axis]) for p in part["outline"].points]
                 boxes.append(max(values) - min(values) + spacing)
-        rings = [[_ring_xy(ring)[1] for ring in (sheet["outline"], *sheet.get("holes", []))] for sheet in self.sheets]
-        found = _nfp_nest.sheets_as_needed(
-            rings,
-            [sheet.get("count") == 0 for sheet in self.sheets],
-            [float(sheet.get("gap", -1.0)) for sheet in self.sheets],
-            max(0.0, sheet_spacing - 0.5 * spacing),
-            boxes,
-            [max(1, int(part.get("copies", 1))) for part in geo.parts],
-            strict,
-        )
+        open_ = [sheet.get("count") == 0 and not problem for sheet, problem in zip(self.sheets, problems)]
+        found = [(index, 0.0, 0.0) for index in range(len(self.sheets))]
+        if any(open_):
+            found = _nfp_nest.sheets_as_needed(
+                rings,
+                open_,
+                [float(sheet.get("gap", -1.0)) for sheet in self.sheets],
+                margin,
+                boxes,
+                [max(1, int(part.get("copies", 1))) for part in geo.parts],
+                strict,
+            )
         out = nest_sheets(name=self.name)
         for index, dx, dy in found:
             sheet = self.sheets[index]
             out.add_sheet(sheet["outline"].translated([dx, dy, 0]), [hole.translated([dx, dy, 0]) for hole in sheet.get("holes", [])])
-        return out
+        return out, [at for at, (index, _, _) in enumerate(found) if not problems[index]]
 
     def origins(self) -> list[tuple[float, float]]:
         """Lower left corner of the bounding box of every sheet. Placements are relative to it.
@@ -244,10 +257,12 @@ class nest_sheets(Data):
         """
         return [(min(float(p[0]) for p in sheet["outline"].points), min(float(p[1]) for p in sheet["outline"].points)) for sheet in self.sheets]
 
-    def _to_arrays(self) -> dict[str, Any]:
-        """Flat arrays of all sheets, each one relative to its origin, for the engine bindings."""
+    def _to_arrays(self, usable: Sequence[int]) -> dict[str, Any]:
+        """Flat arrays of the sheets with these indices, each one relative to its origin, for the engine bindings."""
         arrays: dict[str, list] = {key: [] for key in ("sheet_sizes", "sheet_xy", "sheet_hole_counts", "sheet_hole_sizes", "sheet_hole_xy")}
-        for sheet, origin in zip(self.sheets, self.origins()):
+        origins = self.origins()
+        for index in usable:
+            sheet, origin = self.sheets[index], origins[index]
             n, xy = _ring_xy(sheet["outline"], *origin)
             arrays["sheet_sizes"].append(n)
             arrays["sheet_xy"] += xy

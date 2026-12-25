@@ -171,24 +171,27 @@ def offset(xy: Sequence[float], distance: float) -> list[float]:
     Offset one closed ring (interleaved x, y): distance > 0 grows it, < 0 shrinks it. Mitred corners.
     """
 
+def sheet_problems(sheets: Sequence[Sequence[Sequence[float]]], margin: float) -> list[int]:
+    """
+    Whether each sheet can be used with this margin: 0 yes, 1 nothing is left of the outline, 2 a hole cannot be grown.
+    """
+
 def sheets_as_needed(
-    sheets: Sequence[Sequence[Sequence[float]]],
-    open: Sequence[bool],
-    gaps: Sequence[float],
-    margin: float,
-    part_boxes: Sequence[float],
-    copies: Sequence[int],
-    strict: bool,
+    sheets: Sequence[Sequence[Sequence[float]]], open: Sequence[bool], gaps: Sequence[float], margin: float, part_boxes: Sequence[float], copies: Sequence[int], strict: bool
 ) -> list[tuple[int, float, float]]:
-    """The sheets as given, then copies of the open ones in turn, enough for all parts."""
+    """
+    The sheets as given, then copies of the open ones in turn, enough for all parts.
+    """
 
 def text_strokes(text: str, height: float, bold: bool, spacing: float) -> tuple[list[int], list[float]]:
     """Single-stroke engraving text at the origin."""
 
 def cut_lines(
-    sizes: list[int], xy: list[float], kinds: list[int], sheets: list[int], tolerance: float, order: bool
+    sizes: Sequence[int], xy: Sequence[float], kinds: Sequence[int], sheets: Sequence[int], tolerance: float, order: bool
 ) -> tuple[list[int], list[int], list[int], list[int], tuple[float, float, float, float, float], int]:
-    """Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet."""
+    """
+    Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet.
+    """
 
 def place_labels(
     line_counts: Sequence[int],
@@ -201,4 +204,6 @@ def place_labels(
     moved_parts: Sequence[int],
     moves: Sequence[float],
 ) -> tuple[list[tuple[float, float, float, float]], float, float]:
-    """A place for a text inside every part, moved with its copies. Kinds: 0 outline or hole, 1 line to keep clear of."""
+    """
+    A place for a text inside every part, moved with its copies. Kinds: 0 outline or hole, 1 line to keep clear of.
+    """

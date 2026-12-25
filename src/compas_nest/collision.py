@@ -64,7 +64,8 @@ class opennest_collision:
     verbose
         Print the progress.
     sheet_spacing
-        Smallest distance from parts to the edge and the holes of a sheet. None = the same as `spacing`.
+        Smallest distance from parts to the edge and the holes of a sheet. None = the same as `spacing`. A sheet that
+        is too small for it, or has a hole that cannot be grown by it, is not used, and a warning names it.
     n_threads
         Threads for `fit_mode=3`. 0 = 4 threads.
     tidy
@@ -151,8 +152,8 @@ class opennest_collision:
 
         """
         gaps = edge_spacing(self.spacing, self.sheet_spacing)
-        given, sheets = len(sheets.sheets), sheets._for_nest(geo, strict=False, **gaps)
-        arrays = {**geo._to_arrays(), **sheets._to_arrays(), **gaps}
+        given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=False, **gaps)
+        arrays = {**geo._to_arrays(), **sheets._to_arrays(usable), **gaps}
         job = _nest_physics.Job(**arrays)
         params, tidy = self._params(), bool(self.tidy)
         again = None
@@ -164,7 +165,7 @@ class opennest_collision:
             overlaps, _, _ = _nest_physics.quality()
             return {"layout": layout, "overlaps": overlaps}
 
-        handle = collision_solve(geo, sheets, run, given)
+        handle = collision_solve(geo, sheets, run, given, usable)
         handle._job, handle._again = job, again
         return handle
 

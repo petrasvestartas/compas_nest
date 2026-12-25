@@ -67,6 +67,13 @@ inline double enlarge(Flat &parts, Flat &sheets)
     return times;
 }
 
+inline void check_ring(const Ring &r, const std::string &name)
+{
+    if (r.size() < 6) throw std::invalid_argument(name + " needs at least three points");
+    if (!std::all_of(r.begin(), r.end(), [](double v) { return std::isfinite(v); }))
+        throw std::invalid_argument(name + " has a coordinate that is not a number");
+}
+
 inline std::vector<Region> read(const Flat &in, const std::string &what)
 {
     if (in.hole_counts.size() != in.counts.size()) throw std::invalid_argument(what + ": one hole count per outline is needed");
@@ -77,8 +84,7 @@ inline std::vector<Region> read(const Flat &in, const std::string &what)
         if (to > xy.size()) throw std::invalid_argument(name + ": coordinates are missing");
         Ring r(xy.begin() + from, xy.begin() + to);
         from = to;
-        if (!std::all_of(r.begin(), r.end(), [](double v) { return std::isfinite(v); }))
-            throw std::invalid_argument(name + " has a coordinate that is not a number");
+        check_ring(r, name);
         return r;
     };
     std::vector<Region> out;
