@@ -26,6 +26,8 @@ Start with `opennest`. If all parts have to go on one tight sheet, try `opennest
 
 ## What all solvers have in common
 
+- **Sheets.** `nest_sheets.from_size(100, 50)` gives as many sheets as the parts need, `count=3` at most three. A result knows
+  its `sheets`.
 - **Distances.** `spacing` is the smallest distance between two parts, `sheet_spacing` the smallest distance to the
   edge and the holes of a sheet. Without `sheet_spacing`, the edge gets the same distance as the parts.
 - **Rotation limits.** `geo.add_part(outline, rotations=1)` keeps a part as drawn, `rotations=2` allows half turns,

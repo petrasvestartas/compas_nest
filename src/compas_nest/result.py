@@ -10,6 +10,7 @@ from compas.data import json_dump
 from compas.geometry import Transformation
 
 from .datastructures import nest_geo
+from .datastructures import nest_sheets
 from .types import PlacedSheet
 from .types import Placement
 
@@ -41,6 +42,8 @@ class nest_result(Data):
         Fitness of the layout, from the NFP engine only.
     overlaps
         Pairs of parts that overlap, from the collision engine only. Do not cut a layout with overlaps.
+    sheets
+        The sheets of the layout: those that were given, then the copies in use of a sheet without a number.
     name
         Name of the result.
 
@@ -55,6 +58,7 @@ class nest_result(Data):
         fitness: float | None = None,
         name: str | None = None,
         overlaps: int | None = None,
+        sheets: nest_sheets | None = None,
     ) -> None:
         super().__init__(name=name)
         self.placements = placements
@@ -63,6 +67,7 @@ class nest_result(Data):
         self.n_sheets = n_sheets
         self.fitness = fitness
         self.overlaps = overlaps
+        self.sheets = sheets
 
     @property
     def __data__(self) -> dict[str, Any]:
@@ -73,6 +78,7 @@ class nest_result(Data):
             "n_sheets": int(self.n_sheets),
             "fitness": self.fitness,
             "overlaps": self.overlaps,
+            "sheets": self.sheets,
         }
 
     @classmethod
@@ -84,6 +90,7 @@ class nest_result(Data):
             data["n_sheets"],
             data.get("fitness"),
             overlaps=data.get("overlaps"),
+            sheets=data.get("sheets"),
         )
 
     @property

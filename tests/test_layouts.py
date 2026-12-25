@@ -6,6 +6,8 @@ import threading
 import time
 
 import pytest
+from compas.data import json_dumps
+from compas.data import json_loads
 from compas.geometry import Polyline
 from shapely.geometry import Polygon
 
@@ -903,3 +905,31 @@ def test_collision_places_what_fits_on_curved_sheets():
     result = opennest_collision(spacing=8, seed=1, iterations=100, verbose=False).solve(parts, sheets)
     assert 0 < len(result.placed) < 40
     assert result.overlaps == 0
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_as_many_sheets_as_needed(solver):
+    """Without a number every part finds a place; the copies lie to the right, none on another sheet. A number is a limit."""
+    geo = nest_geo()
+    geo.add_part(rect(60, 40), copies=9)
+    geo.add_part(ring(*TRIANGLE), copies=5)
+    stock = nest_sheets()
+    stock.add_sheet(rect(70, 60, 200, 10), count=1)
+    stock.add_sheet(rect(100, 90, 0, 5), count=None)
+    stock.add_sheet(rect(120, 80, 0, 5), holes=[rect(10, 10, 100, 20)], count=0)
+    result = solver(spacing=2.0).solve(geo, stock)
+    used = [polygon(s["outline"], s.get("holes", [])) for s in result.sheets.sheets]
+    assert not result.unplaced and len(stock.sheets) == 3 and stock.as_needed and not result.sheets.as_needed
+    assert len(used) == 1 + max(p["sheet_id"] for p in result.placements) == len(result.sheet_origins) > 3
+    assert used[0].equals(polygon(rect(70, 60, 200, 10))) and used[1].equals(polygon(rect(100, 90, 0, 5)))
+    assert all(a.intersection(b).area == 0 for i, a in enumerate(used) for b in used[:i])
+    for sheet in result.placed_polylines():
+        for part in sheet["parts"]:
+            assert polygon(part["outline"]).difference(used[sheet["sheet_id"]].buffer(-2.0 + 1e-2)).area < 1e-6
+
+    copy = json_loads(json_dumps(result))
+    assert copy.sheets.sheets[-1]["outline"] == result.sheets.sheets[-1]["outline"]
+    limited = solver().solve(geo, nest_sheets.from_size(100, 90, count=2))
+    assert len(limited.unplaced) > 0 and len(limited.sheets.sheets) == 2
+    side_by_side = solver().solve(geo, nest_sheets.from_size(100, 90, gap=7))
+    assert not side_by_side.unplaced and [o[0] for o in side_by_side.sheet_origins[:3]] == pytest.approx([0, 107, 214])

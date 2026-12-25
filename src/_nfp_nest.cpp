@@ -20,6 +20,7 @@
 #include "cut_lines.h"
 #include "part_labels.h"
 #include "regions.hpp"
+#include "sheet_layout.h"
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -247,6 +248,23 @@ NB_MODULE(_nfp_nest, m)
         },
         "xy"_a, "distance"_a,
         "Offset one closed ring (interleaved x, y): distance > 0 grows it, < 0 shrinks it. Mitred corners.");
+
+    // sheets_as_needed(...) -> (sheet it is a copy of, dx, dy) for every sheet
+    m.def(
+        "sheets_as_needed",
+        [](const std::vector<std::vector<std::vector<double>>> &sheets, const std::vector<bool> &open, const std::vector<double> &gaps, double margin,
+           const std::vector<double> &part_boxes, const std::vector<int> &copies, bool strict)
+        {
+            if (sheets.empty() || copies.empty() || open.size() != sheets.size() || gaps.size() != sheets.size() || part_boxes.size() != 2 * copies.size())
+                throw std::invalid_argument("sheets_as_needed: unusable input");
+            std::vector<std::tuple<int, double, double>> out;
+            for (const on_core::SheetCopy &c : on_core::sheets_as_needed(sheets, std::vector<char>(open.begin(), open.end()), gaps, margin,
+                                                                         static_cast<int>(copies.size()), part_boxes.data(), copies.data(), strict))
+                out.emplace_back(c.sheet, c.dx, c.dy);
+            return out;
+        },
+        "sheets"_a, "open"_a, "gaps"_a, "margin"_a, "part_boxes"_a, "copies"_a, "strict"_a,
+        "The sheets as given, then copies of the open ones in turn, enough for all parts.");
 
     // text_strokes(...) -> (points per stroke, interleaved x,y)
     m.def(

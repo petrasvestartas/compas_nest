@@ -184,7 +184,9 @@ class opennest_constructive:
             If the parts, sheets or settings cannot be used.
 
         """
-        arrays = {**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing)}
+        gaps = edge_spacing(self.spacing, self.sheet_spacing)
+        given, sheets = len(sheets.sheets), sheets._for_nest(geo, strict=part_order(self.input_order) == 2, **gaps)
+        arrays = {**geo._to_arrays(), **sheets._to_arrays(), **gaps}
         job = _constructive.Job(**arrays)
         params = self._params()
         angles = [math.radians(a) for a in self.angles or []]
@@ -193,7 +195,7 @@ class opennest_constructive:
         if self.exact_fit:
             again = ExactFit(**arrays, max_sheets=params.max_sheets, seed=params.seed, order=order, fill_holes=holes)
         mirror, tidy = bool(self.mirror), bool(self.tidy) and order == 0  # tidying mixes the order
-        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, holes, again.run if again else None, tidy)})
+        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, holes, again.run if again else None, tidy)}, given)
         handle._job, handle._again = job, again
         return handle
 

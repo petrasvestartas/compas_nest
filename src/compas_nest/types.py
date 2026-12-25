@@ -22,10 +22,12 @@ class Part(TypedDict):
 
 
 class Sheet(TypedDict):
-    """A sheet to nest into. Parts stay out of the holes."""
+    """A sheet to nest into. Parts stay out of the holes. `count` = 0: as many of it as the parts need, `gap` apart."""
 
     outline: Polyline
     holes: NotRequired[list[Polyline]]
+    count: NotRequired[int]
+    gap: NotRequired[float]
 
 
 class Placement(TypedDict):

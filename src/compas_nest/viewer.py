@@ -66,6 +66,11 @@ def _size(outline: Polyline) -> float:
     return max(box.xsize, box.ysize)
 
 
+def _of_layout(sheets: nest_sheets | None, result: nest_result) -> nest_sheets | None:
+    """The sheets to draw: with the copies the solver added, if there are as many as needed."""
+    return result.sheets if sheets is not None and sheets.as_needed and result.sheets is not None else sheets
+
+
 def _add_sheets(scene: Scene, parent: Any, sheets: nest_sheets, count: int | None, fill: bool) -> Any:
     group = scene.add_group("Sheets", parent=parent)
     for i, sheet in enumerate(sheets.sheets[:count]):
@@ -115,6 +120,7 @@ def add_result(
     color = color or PART_COLOR
     nest = scene.add_group(name)
     placed = result.placed_polylines()
+    sheets = _of_layout(sheets, result)
     if sheets is not None:
         _add_sheets(scene, nest, sheets, max((group["sheet_id"] for group in placed), default=-1) + 1, fill)
     for group in placed:
@@ -302,7 +308,12 @@ def animate(
     """
     scene = Scene("Nest")
     nest = scene.add_group("Nest")
-    stock = _add_sheets(scene, nest, sheets, None, True)
+    boxes = [Box.from_points(part["outline"].points) for part in geo.parts for _ in range(max(1, int(part.get("copies", 1))))]
+    room = [Box.from_points(sheet["outline"].points) for sheet in handle._sheets.sheets]
+    shown = handle._given  # of the copies about as many as the parts need
+    while shown < len(room) and sum(b.xsize * b.ysize for b in room[:shown]) < 1.2 * sum(b.xsize * b.ysize for b in boxes):
+        shown += 1
+    stock = _add_sheets(scene, nest, handle._sheets if sheets.as_needed else sheets, shown, True)
     # one object per copy, drawn once: afterwards only its transformation changes
     parent = scene.add_group("Parts", parent=nest)
     parts = []

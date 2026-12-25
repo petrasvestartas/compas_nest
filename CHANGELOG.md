@@ -9,12 +9,16 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
+* `nest_sheets.from_size` without `count` gives as many sheets as the parts need. Before, it was one sheet and the other parts were left
+  out: write `count=1` for that. A number stays a limit.
 * `opennest_constructive` searches as in Grasshopper and C#: `layout_search` is on, and it takes the whole time, `time_budget_secs` = 10.
   Before, it ended after 4 constructions, 60 seconds at most, with looser layouts. For the old behaviour:
   `opennest_constructive(layout_search=False, restarts=4, time_budget_secs=60)`.
 
 ### Added
 
+* `add_sheet(..., count=None)`: as many of this sheet as the parts need. The copies lie to the right of the given sheets.
+* `sheets` of a result: the sheets of the layout, with these copies.
 * `thin_outlines` of `opennest`: search with fewer points on circles and free curves, as the Grasshopper components do. Off by default, so layouts stay the same.
 
 ## [0.6.4] 2026-12-24

@@ -29,8 +29,9 @@ class solve_handle:
     _busy: threading.Lock
     _again: ExactFit | None = None  # second search, runs after the engine
 
-    def __init__(self, geo: nest_geo, sheets: nest_sheets, run: Callable[[], dict[str, Any]]) -> None:
+    def __init__(self, geo: nest_geo, sheets: nest_sheets, run: Callable[[], dict[str, Any]], given: int) -> None:
         self.geo = geo
+        self._sheets, self._given = sheets, given  # so many of the sheets were given, the others are copies
         self.sheet_origins: list[tuple[float, float]] = sheets.origins()
         self._output: dict[str, Any] = {}
         self._error: BaseException | None = None
@@ -86,7 +87,13 @@ class solve_handle:
             self._thread.join(0.05)
         if self._error is not None:
             raise self._error
-        return nest_result._from_engine(geo=self.geo, sheet_origins=self.sheet_origins, **self._output)
+        return self._result(**self._output)
+
+    def _result(self, layout: tuple[Any, ...], **more: Any) -> nest_result:
+        result = nest_result._from_engine(layout, geo=self.geo, sheet_origins=self.sheet_origins, **more)
+        shown = max([self._given, *(p["sheet_id"] + 1 for p in result.placements)])
+        result.sheets, result.sheet_origins = nest_sheets(self._sheets.sheets[:shown]), self.sheet_origins[:shown]
+        return result
 
 
 class live_handle(solve_handle):
@@ -114,7 +121,7 @@ class live_handle(solve_handle):
         """
         if not self.is_running():
             return self.wait()
-        return nest_result._from_engine(self._job.layout(), geo=self.geo, sheet_origins=self.sheet_origins)
+        return self._result(self._job.layout())
 
 
 def run_to_end(handle: solve_handle, name: str, status: Callable[[], str] | None) -> nest_result:

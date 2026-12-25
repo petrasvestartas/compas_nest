@@ -95,4 +95,5 @@ def offset_sheets(sheets: nest_sheets, distance: float) -> nest_sheets:
             continue
         holes = [offset_polyline(hole, distance) for hole in sheet.get("holes", [])]
         out.add_sheet(outline, holes=[hole for hole in holes if hole is not None])
+        out.sheets[-1].update({key: sheet[key] for key in ("count", "gap") if key in sheet})  # type: ignore[typeddict-item]
     return out

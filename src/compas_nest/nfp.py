@@ -241,14 +241,15 @@ class opennest:
         nfp_solve
 
         """
-        job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(), **edge_spacing(self.spacing, self.sheet_spacing))
-        params, options = self._params(), self._options()
+        params, options, gaps = self._params(), self._options(), edge_spacing(self.spacing, self.sheet_spacing)
+        given, sheets = len(sheets.sheets), sheets._for_nest(geo, strict=options.inputOrder == 2, **gaps)
+        job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(), **gaps)
 
         def run() -> dict[str, Any]:
             layout, fitness = job.run(params, options)
             return {"layout": layout, "fitness": fitness}
 
-        handle = nfp_solve(geo, sheets, run)
+        handle = nfp_solve(geo, sheets, run, given)
         handle._job = job
         return handle
 

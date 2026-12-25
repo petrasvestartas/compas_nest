@@ -171,6 +171,17 @@ def offset(xy: Sequence[float], distance: float) -> list[float]:
     Offset one closed ring (interleaved x, y): distance > 0 grows it, < 0 shrinks it. Mitred corners.
     """
 
+def sheets_as_needed(
+    sheets: Sequence[Sequence[Sequence[float]]],
+    open: Sequence[bool],
+    gaps: Sequence[float],
+    margin: float,
+    part_boxes: Sequence[float],
+    copies: Sequence[int],
+    strict: bool,
+) -> list[tuple[int, float, float]]:
+    """The sheets as given, then copies of the open ones in turn, enough for all parts."""
+
 def text_strokes(text: str, height: float, bold: bool, spacing: float) -> tuple[list[int], list[float]]:
     """Single-stroke engraving text at the origin."""
 

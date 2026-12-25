@@ -8,6 +8,8 @@ from compas.data import Data
 from compas.geometry import Geometry
 from compas.geometry import Polyline
 
+from compas_nest import _nfp_nest
+
 from .types import Part
 from .types import Sheet
 
@@ -139,13 +141,13 @@ class nest_sheets(Data):
 
     @property
     def __data__(self) -> dict[str, Any]:
-        return {"sheets": [{"outline": sheet["outline"], "holes": list(sheet.get("holes", []))} for sheet in self.sheets]}
+        return {"sheets": [{**s, "holes": list(s.get("holes", []))} for s in self.sheets]}
 
     @classmethod
     def __from_data__(cls, data: dict[str, Any]) -> Self:
         return cls(sheets=data["sheets"])
 
-    def add_sheet(self, outline: Polyline, holes: Sequence[Polyline] | None = None) -> int:
+    def add_sheet(self, outline: Polyline, holes: Sequence[Polyline] | None = None, count: int | None = 1) -> int:
         """Add a sheet.
 
         Parameters
@@ -154,18 +156,27 @@ class nest_sheets(Data):
             Closed outline in the XY plane.
         holes
             Closed outlines of areas that stay empty.
+        count
+            How many of this sheet you have, all in the same place. None or 0 = as many as the parts need: the first where
+            it is drawn, the others to the right of everything. See `sheets` of [nest_result][compas_nest.nest_result].
 
         Returns
         -------
         int
-            Index of the sheet.
+            Index of the sheet, the first one if there are more.
 
         """
-        self.sheets.append({"outline": outline, "holes": list(holes or [])})
-        return len(self.sheets) - 1
+        if count is not None and count < 0:
+            raise ValueError("count must not be negative")
+        first = len(self.sheets)
+        for _ in range(count or 1):
+            self.sheets.append({"outline": outline, "holes": list(holes or [])})
+        if not count:
+            self.sheets[-1]["count"] = 0
+        return first
 
     @classmethod
-    def from_size(cls, width: float, height: float, count: int = 1, gap: float | None = None) -> Self:
+    def from_size(cls, width: float, height: float, count: int | None = None, gap: float | None = None) -> Self:
         """Make equal rectangular sheets, side by side.
 
         Parameters
@@ -175,7 +186,7 @@ class nest_sheets(Data):
         height
             Height of a sheet.
         count
-            Number of sheets.
+            Number of sheets you have. None or 0 = as many as the parts need.
         gap
             Distance between sheets. None = a tenth of the width.
 
@@ -186,10 +197,42 @@ class nest_sheets(Data):
         """
         gap = 0.1 * width if gap is None else gap
         sheets = cls()
-        for i in range(count):
+        for i in range(count or 1):
             x = i * (width + gap)
-            sheets.add_sheet(Polyline([[x, 0, 0], [x + width, 0, 0], [x + width, height, 0], [x, height, 0], [x, 0, 0]]))
+            sheets.add_sheet(Polyline([[x, 0, 0], [x + width, 0, 0], [x + width, height, 0], [x, height, 0], [x, 0, 0]]), count=1 if count else None)
+        if not count:
+            sheets.sheets[0]["gap"] = float(gap)
         return sheets
+
+    @property
+    def as_needed(self) -> bool:
+        """Whether there are as many as the parts need of at least one sheet."""
+        return any(sheet.get("count") == 0 for sheet in self.sheets)
+
+    def _for_nest(self, geo: nest_geo, spacing: float, sheet_spacing: float, strict: bool) -> "nest_sheets":
+        """The sheets a solver gets: these, then enough copies of those without a number."""
+        if not self.as_needed or not geo.parts:
+            return self
+        boxes: list[float] = []
+        for part in geo.parts:
+            for axis in (0, 1):
+                values = [float(p[axis]) for p in part["outline"].points]
+                boxes.append(max(values) - min(values) + spacing)
+        rings = [[_ring_xy(ring)[1] for ring in (sheet["outline"], *sheet.get("holes", []))] for sheet in self.sheets]
+        found = _nfp_nest.sheets_as_needed(
+            rings,
+            [sheet.get("count") == 0 for sheet in self.sheets],
+            [float(sheet.get("gap", -1.0)) for sheet in self.sheets],
+            max(0.0, sheet_spacing - 0.5 * spacing),
+            boxes,
+            [max(1, int(part.get("copies", 1))) for part in geo.parts],
+            strict,
+        )
+        out = nest_sheets(name=self.name)
+        for index, dx, dy in found:
+            sheet = self.sheets[index]
+            out.add_sheet(sheet["outline"].translated([dx, dy, 0]), [hole.translated([dx, dy, 0]) for hole in sheet.get("holes", [])])
+        return out
 
     def origins(self) -> list[tuple[float, float]]:
         """Lower left corner of the bounding box of every sheet. Placements are relative to it.
