@@ -28,8 +28,6 @@ Original **OpenNest** Grasshopper plugin, the C++ nesting engines, and the enhan
 
 - **Clipper2** — Angus Johnson. Polygon clipping & offsetting (used for the `offset_geo` / `offset_sheets`
   clearance and inside the NFP engine). <https://github.com/AngusJohnson/Clipper2>
-- **Boost.Polygon** — no-fit-polygon (Minkowski) convolution in the NFP engine; a minimal subset is vendored.
-  <https://www.boost.org/>
 
 ## Python binding
 
@@ -42,4 +40,4 @@ Original **OpenNest** Grasshopper plugin, the C++ nesting engines, and the enhan
 ---
 
 `compas_nest` is released under the **MIT License** (see [LICENSE](https://github.com/petrasvestartas/compas_nest/blob/main/LICENSE)). Each dependency keeps its own
-license; if you redistribute, include the upstream licenses for the bundled components (Clipper2, Boost.Polygon).
+license; if you redistribute, include the one of Clipper2, the Boost Software License 1.0.

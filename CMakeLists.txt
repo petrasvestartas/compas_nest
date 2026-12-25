@@ -74,13 +74,11 @@ endif()
 add_library(nfp_engine STATIC
     "${NFP_DIR}/src/capi/nfp_nest_capi.cpp"
     "${NFP_DIR}/src/GeometryUtil.cpp"
-    "${NFP_DIR}/src/MinkowskiConvolution.cpp"
     "${NFP_DIR}/src/NfpWorker.cpp"
     "${NFP_DIR}/src/GeneticAlgorithm.cpp"
     "${NFP_DIR}/src/NestingEngine.cpp"
     "${NFP_DIR}/src/NestingContext.cpp")
 set_target_properties(nfp_engine PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
-target_include_directories(nfp_engine PRIVATE "${NFP_DIR}/third_party/boost_min")
 target_link_libraries(nfp_engine PUBLIC nest_geometry)
 if(NOT MSVC)
     target_compile_options(nfp_engine PRIVATE -O3)
@@ -121,7 +119,7 @@ nest_module(_constructive
     "${CONSTRUCTIVE_DIR}/geometry.cpp"
     "${CORE_DIR}/nest_job.cpp")
 target_link_libraries(_constructive PRIVATE nfp_engine)
-target_include_directories(_constructive PRIVATE "${CONSTRUCTIVE_DIR}/include" "${NFP_DIR}/third_party/boost_min")
+target_include_directories(_constructive PRIVATE "${CONSTRUCTIVE_DIR}/include")
 target_compile_definitions(_constructive PRIVATE NC_BUILD)
 if(MSVC)
     target_compile_options(_constructive PRIVATE /permissive- /bigobj)
