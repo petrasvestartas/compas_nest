@@ -55,6 +55,13 @@ public:
         // The engine keeps the layout of the solve before until the next one begins. A call without parts drops it.
         nfp_nest_ex(0, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, 0, nullptr, nullptr, nullptr, nullptr,
                     nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+        // With tryAllRotations the engine leaves the 360 / rotations steps for parts without their own limit. Only the
+        // smart rotations are meant to do that, so without them every part gets the general limit as its own. A part
+        // that fits no sheet at any of these steps stays free: the engine then looks for an angle at which it fits.
+        rotations = job.rotations;
+        if (!p.smartRotations)
+            for (size_t i = 0; i < rotations.size(); i++)
+                if (rotations[i] <= 0 && (p.rotations < 2 || fits_at_a_step(job.parts[i].outer, p.rotations))) rotations[i] = p.rotations;
         begun = true;
         p.spacing = enlarged * spacing;
         p.sheetSpacing = enlarged * engine_sheet_spacing;
@@ -75,13 +82,6 @@ public:
         // only the engine's rectangle packer reads maxSheets
         const int sheet_count = static_cast<int>(job.sheets.size());
         const int usable = p.maxSheets > 0 ? std::min(p.maxSheets, sheet_count) : sheet_count;
-        // With tryAllRotations the engine leaves the 360 / rotations steps for parts without their own limit. Only the
-        // smart rotations are meant to do that, so without them every part gets the general limit as its own. A part
-        // that fits no sheet at any of these steps stays free: the engine then looks for an angle at which it fits.
-        std::vector<int> rotations = job.rotations;
-        if (!p.smartRotations)
-            for (size_t i = 0; i < rotations.size(); i++)
-                if (rotations[i] <= 0 && (p.rotations < 2 || fits_at_a_step(job.parts[i].outer, p.rotations))) rotations[i] = p.rotations;
         const int n = job.instance_count();
         std::vector<double> tx(n), ty(n), angle(n);
         std::vector<int> sheet(n, -1), part(n, -1);
@@ -132,13 +132,15 @@ private:
         size_t k = 0;
         for (size_t i = 0; i < job.parts.size(); i++)
             for (int c = 0; c < job.copies[i]; c++, k++)
-                job.place(out, static_cast<int>(i), sheet[k], degrees[k] * radians, tx[k] / enlarged, ty[k] / enlarged);
+                job.place(out, static_cast<int>(i), sheet[k], degrees[k] * radians, tx[k] / enlarged, ty[k] / enlarged, false,
+                          begun ? rotations[i] : 0);
         return out.tuple();
     }
 
     regions::Job job;
     regions::Flat parts, sheets;
     double spacing, engine_sheet_spacing, enlarged = 1.0;
+    std::vector<int> rotations;        // steps of every part, 0 = any angle; read() needs them only after `begun`
     std::atomic<bool> begun{false};
 };
 

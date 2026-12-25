@@ -199,6 +199,15 @@ inline void inset_sheet(Region &sheet, double spacing, double edge, const std::s
 
 // ---- parts and sheets of one solve -------------------------------------------------------------------
 
+// The engines count angles in single precision. A part with a limit gets the multiple of its step that is meant, as
+// on_core::NestJob::exact_result does it.
+inline double exact_angle(double angle, int steps)
+{
+    if (steps < 1) return angle;
+    const double turn = 2.0 * 3.14159265358979323846, meant = std::round(angle * steps / turn) * turn / steps, off = std::fabs(meant - angle);
+    return off > 1e-13 && off < 1e-5 ? meant + 0.0 : angle;
+}
+
 struct Layout   // one entry per copy, copies of a part next to each other; sheet -1 = not placed
 {
     std::vector<int> part, sheet;
@@ -260,8 +269,9 @@ public:
         return n;
     }
 
-    // Puts a pose found for the moved part and sheet in terms of the geometry as it was given.
-    void place(Layout &out, int part, int sheet, double angle, double tx, double ty, bool mirrored = false) const
+    // Puts a pose found for the moved part and sheet in terms of the geometry as it was given. steps: equal steps by which
+    // a part without its own limit may turn, 0 = any angle.
+    void place(Layout &out, int part, int sheet, double angle, double tx, double ty, bool mirrored = false, int steps = 0) const
     {
         out.part.push_back(part);
         if (sheet < 0 || sheet >= static_cast<int>(sheets.size()))
@@ -270,6 +280,7 @@ public:
             for (auto *v : {&out.angle, &out.tx, &out.ty}) v->push_back(0.0);
             return;
         }
+        angle = exact_angle(angle, rotations[part] > 0 ? rotations[part] : steps);
         const double c = std::cos(angle), s = std::sin(angle);
         const Point f{mirrored ? -firsts[part].x : firsts[part].x, firsts[part].y};
         out.sheet.push_back(sheet);
@@ -278,7 +289,7 @@ public:
         out.ty.push_back(ty + corners[sheet].y - (s * f.x + c * f.y));
     }
 
-    void place(Layout &out, const Pose &at) const { place(out, at.group, at.sheet, at.angle, at.tx, at.ty, at.mirrored); }
+    void place(Layout &out, const Pose &at, int steps = 0) const { place(out, at.group, at.sheet, at.angle, at.tx, at.ty, at.mirrored, steps); }
 
     // The tidy finish of the OpenNest core for engines that have none: loose parts edge to edge, equal parts in pairs.
     // steps: equal steps by which parts without their own limit may turn, 0 = any angle. fill_holes: parts may move

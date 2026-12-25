@@ -57,6 +57,7 @@ public:
     auto run(NpParams p, const regions::SecondSearch &again, bool tidy)
     {
         stop = replaced = false;
+        as_drawn = p.num_rotations == 1;
         shown.set({});
         const auto started = std::chrono::steady_clock::now();
         const int n = static_cast<int>(part_of.size()), sheet_count = static_cast<int>(sheets.counts.size());
@@ -115,7 +116,7 @@ private:
     decltype(regions::Layout().tuple()) read(const std::vector<regions::Pose> &at) const
     {
         regions::Layout out;
-        for (const regions::Pose &pose : at) job.place(out, pose);
+        for (const regions::Pose &pose : at) job.place(out, pose, as_drawn ? 1 : 0);
         return out.tuple();
     }
 
@@ -123,6 +124,7 @@ private:
     regions::Flat parts, sheets;        // parts: one entry per copy
     std::vector<int> part_of, limits;   // per copy
     double enlarged = 1.0;
+    std::atomic<bool> as_drawn{false};  // no part turns
     regions::Shared finished;           // of the engine or the second search, while the tidy finish works on it
     mutable regions::Shared shown;      // last one with parts that layout() gave: the engine ends before `finished` is set
 };

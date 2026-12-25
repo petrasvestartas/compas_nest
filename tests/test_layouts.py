@@ -997,6 +997,29 @@ def test_sheets_that_are_too_small_are_left_out(solver):
         solver(sheet_spacing=9.0).solve(geo, nest_sheets([stock.sheets[0], stock.sheets[2]]))
 
 
+@pytest.mark.parametrize("solver", solvers())
+def test_angles_of_parts_with_a_limit_are_exact(solver):
+    """The engines count angles in single precision, which is some 1e-5 degrees."""
+    geo = nest_geo()
+    for limit in (3, 7, 12, 1):
+        geo.add_part(ring((10, 5), (70 + limit, 8), (60, 40), (25, 30 + limit)), copies=4, rotations=limit)
+    result = solver().solve(geo, nest_sheets.from_size(200, 150))
+    assert not result.unplaced
+    check(result, result.sheets)
+    for p in result.placements:
+        steps = p["angle"] * geo.parts[p["part_index"]]["rotations"] / math.tau
+        assert abs(steps - round(steps)) < 1e-13
+
+
+@pytest.mark.parametrize("solver, option, steps", [(opennest, {"rotations": 7, "generations": 3}, 7), (opennest_collision, {"num_rotations": 1, "iterations": 300}, 1)])
+def test_angles_of_a_general_limit_are_exact(solver, option, steps, straight_parts, stock):
+    result = solver(verbose=False, **option).solve(straight_parts, stock)
+    assert result.placed
+    for p in result.placed:
+        turns = p["angle"] * steps / math.tau
+        assert abs(turns - round(turns)) < 1e-13
+
+
 @pytest.mark.parametrize("option, widened", [({}, True), ({"input_order": "loose"}, True), ({"input_order": "strict"}, False), ({"placement_type": 0}, False)])
 def test_extended_search_as_in_the_other_interfaces(option, widened, straight_parts, stock):
     """On with the gravity placement, unless the order is strict. There is no way to switch it off."""
