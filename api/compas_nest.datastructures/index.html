@@ -1980,6 +1980,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#compas_nest.nest_sheets.as_needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;as_needed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#compas_nest.nest_sheets.add_sheet" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2615,6 +2626,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#compas_nest.nest_sheets.as_needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;as_needed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#compas_nest.nest_sheets.add_sheet" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2995,6 +3017,30 @@ them one by one.</p>
 
 
 
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="compas_nest.nest_sheets.as_needed" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">as_needed</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#compas_nest.nest_sheets.as_needed" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="doc-signature highlight"><pre><span></span><code><span class="n">as_needed</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Whether there are as many as the parts need of at least one sheet.</p>
+
+    </div>
+
+</div>
+
 
 
 
@@ -3006,7 +3052,7 @@ them one by one.</p>
 
 
 <a href="#compas_nest.nest_sheets.add_sheet" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_sheet</span><span class="p">(</span><span class="n">outline</span><span class="p">:</span> <span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">,</span> <span class="n">holes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_sheet</span><span class="p">(</span><span class="n">outline</span><span class="p">:</span> <span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">,</span> <span class="n">holes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3057,6 +3103,23 @@ them one by one.</p>
                   <code>None</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>count</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>How many of this sheet you have, all in the same place. None or 0 = as many as the parts need: the first where
+it is drawn, the others to the right of everything. See <code>sheets</code> of <a class="autorefs autorefs-internal" title="            nest_result" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>1</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -3076,7 +3139,7 @@ them one by one.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Index of the sheet.</p>
+                <p>Index of the sheet, the first one if there are more.</p>
               </div>
             </td>
           </tr>
@@ -3100,7 +3163,7 @@ them one by one.</p>
   </span>
 
 <a href="#compas_nest.nest_sheets.from_size" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_size</span><span class="p">(</span><span class="n">width</span><span class="p">:</span> <span class="n"><span title="float">float</span></span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n"><span title="float">float</span></span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">gap</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Self">Self</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_size</span><span class="p">(</span><span class="n">width</span><span class="p">:</span> <span class="n"><span title="float">float</span></span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n"><span title="float">float</span></span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">gap</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Self">Self</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3156,15 +3219,15 @@ them one by one.</p>
                 <code>count</code>
             </td>
             <td>
-                  <code><span title="int">int</span></code>
+                  <code><span title="int">int</span> | None</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of sheets.</p>
+                <p>Number of sheets you have. None or 0 = as many as the parts need.</p>
               </div>
             </td>
             <td>
-                  <code>1</code>
+                  <code>None</code>
             </td>
           </tr>
           <tr class="doc-section-item">

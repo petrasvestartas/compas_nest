@@ -3275,6 +3275,24 @@ a sheet exactly. The layout is taken only if it places more parts or needs fewer
                   <code>True</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>thin_outlines</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Search with fewer points on circles and free curves, as the Grasshopper components do: faster for parts with many
+points. An outline never gets smaller, so parts cannot overlap; curved parts may lie up to 0.1 % of their diagonal
+further apart, and never more than <code>curve_tolerance</code>. Corners and straight edges stay.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 

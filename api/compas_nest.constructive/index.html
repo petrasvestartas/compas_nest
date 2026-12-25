@@ -2782,13 +2782,13 @@ component of the same engine is OpenNestConstructive.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Time limit in seconds. The solve may end earlier. If the time is too short to place everything once, parts
-stay unplaced. 0 = no limit, then the same input gives the same layout as
-long as <code>workers</code> is 1.</p>
+                <p>Time limit in seconds. The solve takes all of it, also for a small job, unless <code>restarts</code> ends it. If the time is
+too short to place everything once, parts stay unplaced. 0 = no limit, then the same input gives the same layout
+as long as <code>workers</code> is 1.</p>
               </div>
             </td>
             <td>
-                  <code>60.0</code>
+                  <code>10.0</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -2913,11 +2913,12 @@ long as <code>workers</code> is 1.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of constructions per worker.</p>
+                <p>Number of constructions per worker. 0 = until the time is over, or 4 without a time limit. A number ends the solve
+early only without a time limit, with <code>layout_search=False</code> or with <code>input_order</code>.</p>
               </div>
             </td>
             <td>
-                  <code>4</code>
+                  <code>0</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -2950,7 +2951,7 @@ with <a class="autorefs autorefs-internal" title="            snapshot" href="..
               </div>
             </td>
             <td>
-                  <code>False</code>
+                  <code>True</code>
             </td>
           </tr>
           <tr class="doc-section-item">
