@@ -12,6 +12,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 * `opennest` searches wider with `placement_type=1`, unless the order is strict: about one point denser in the same time. The same seed gives another layout than before.
 * A sheet that is too small for `sheet_spacing`, or has a hole that cannot be grown by it, is left out and a warning names it. The other sheets keep their numbers.
   Before, one such sheet could stop the solve. A `ValueError` comes only when no sheet is left.
+* `rotations=0` of `opennest` and `opennest_constructive`, and `num_rotations=0` of `opennest_collision`, leave the angles to the solver, as in C# and C++.
+  Before, two solvers did not turn the parts and the third one stopped with an error. 1 still means not turned.
 * Boost is no longer part of the engines. Layouts of `opennest(mode=0)`, and of `opennest_constructive` with parts in holes, can differ slightly.
 
 ### Fixed

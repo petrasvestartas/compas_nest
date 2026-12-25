@@ -37,7 +37,7 @@ class opennest_collision:
         Rounds of pushing parts apart. About 4000 packs tightly, 1 gives a rough preview. The same number and seed
         give the same layout.
     num_rotations
-        Number of start angles; parts end at any angle. 1 = parts are not turned. To limit the angles of a part, use
+        Number of start angles; parts end at any angle. 1 = parts are not turned, 0 = the default. To limit the angles of a part, use
         `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part].
     spacing
         Smallest distance between two parts.
@@ -121,7 +121,7 @@ class opennest_collision:
 
     def _params(self) -> Any:
         p = _nest_physics.NpParams()
-        p.num_rotations = max(1, int(self.num_rotations))
+        p.num_rotations = int(self.num_rotations) if self.num_rotations > 0 else 3600  # 0 leaves the angles to the solver
         p.simplify_tolerance = float(self.simplify_tolerance)
         p.seed = int(self.seed)
         p.n_starts = int(self.n_starts)

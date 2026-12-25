@@ -56,7 +56,7 @@ class opennest_constructive:
         too short to place everything once, parts stay unplaced. 0 = no limit, then the same input gives the same layout
         as long as `workers` is 1.
     rotations
-        Number of angles per part, in steps of 360 / `rotations` degrees. `rotations` of
+        Number of angles per part, in steps of 360 / `rotations` degrees. 1 = parts stay as drawn, 0 = the default. `rotations` of
         [nest_geo.add_part][compas_nest.nest_geo.add_part] goes first.
     angles
         Allowed angles in degrees, in place of `rotations`.
@@ -153,7 +153,7 @@ class opennest_constructive:
         p.beam_width, p.branch_parts, p.position_limit = 8, 4, 32
         p.workers = int(self.workers)
         p.seed = int(self.seed)
-        p.rotations = int(self.rotations)
+        p.rotations = int(self.rotations) if self.rotations > 0 else 8  # 0 leaves the angles to the solver
         p.time_limit = max(0.0, float(self.time_budget_secs))
         p.restarts = int(self.restarts) or (1000000 if p.time_limit > 0 else 4)
         p.flags = (

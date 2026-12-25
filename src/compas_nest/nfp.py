@@ -46,7 +46,7 @@ class opennest:
     generations
         Generations of the genetic algorithm.
     rotations
-        Number of angles per part, in steps of 360 / `rotations` degrees. 1 = parts stay as drawn. A part that fits on
+        Number of angles per part, in steps of 360 / `rotations` degrees. 1 = parts stay as drawn, 0 = the default. A part that fits on
         no sheet at any of the steps gets an angle at which it fits, for example a long part that only fits
         diagonally. To limit a part strictly, use `rotations` of
         [nest_geo.add_part][compas_nest.nest_geo.add_part].
@@ -195,7 +195,7 @@ class opennest:
             raise ValueError("placement_type must be 0, 1, 2 or 3, not {!r}".format(self.placement_type))
         p = _nfp_nest.NfpParams()
         p.placementType = int(self.placement_type)
-        p.rotations = max(1, int(self.rotations))
+        p.rotations = int(self.rotations) if self.rotations > 0 else 8  # 0 leaves the angles to the solver
         p.mutationRate = int(self.mutation_rate)
         p.populationSize = max(1, int(self.population_size))
         p.seed = int(self.seed)
