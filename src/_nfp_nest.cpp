@@ -59,6 +59,8 @@ public:
         p.spacing = enlarged * spacing;
         p.sheetSpacing = enlarged * engine_sheet_spacing;
         options.structSize = static_cast<int>(sizeof options);
+        // the rule of on_core::NestJob, for the layouts of the other interfaces
+        if (std::clamp(p.placementType, 0, 3) == 1 && options.inputOrder != 2) options.extendedSearch = 1;
         // OpenNest 2.103: with less than half the spacing at the sheet edge, the tidy finish lets parts run over corners
         // that point into the sheet.
         if (2.0 * engine_sheet_spacing < spacing)

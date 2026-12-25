@@ -995,3 +995,10 @@ def test_sheets_that_are_too_small_are_left_out(solver):
 
     with pytest.raises(ValueError, match="no sheet can be used"):
         solver(sheet_spacing=9.0).solve(geo, nest_sheets([stock.sheets[0], stock.sheets[2]]))
+
+
+@pytest.mark.parametrize("option, widened", [({}, True), ({"input_order": "loose"}, True), ({"input_order": "strict"}, False), ({"placement_type": 0}, False)])
+def test_extended_search_as_in_the_other_interfaces(option, widened, straight_parts, stock):
+    """On with the gravity placement, unless the order is strict. There is no way to switch it off."""
+    layouts = [opennest(generations=4, verbose=False, extended_search=on, **option).solve(straight_parts, stock).placements for on in (False, True)]
+    assert (layouts[0] == layouts[1]) == widened
