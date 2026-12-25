@@ -15,6 +15,7 @@ from compas_nest import cut_lines
 from compas_nest import nest_geo
 from compas_nest import nest_sheets
 from compas_nest import offset_geo
+from compas_nest import offset_polyline
 from compas_nest import opennest
 from compas_nest import opennest_collision
 from compas_nest import opennest_constructive
@@ -933,3 +934,29 @@ def test_as_many_sheets_as_needed(solver):
     assert len(limited.unplaced) > 0 and len(limited.sheets.sheets) == 2
     side_by_side = solver().solve(geo, nest_sheets.from_size(100, 90, gap=7))
     assert not side_by_side.unplaced and [o[0] for o in side_by_side.sheet_origins[:3]] == pytest.approx([0, 107, 214])
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_large_distances_are_kept_exactly(solver):
+    """Arcs of an offset are chords: with a coarse tolerance parts come up to 0.2 % too close, here 0.1 units. Round and sharp parts, large distances."""
+    geo = nest_geo()
+    circle = [[40 * math.cos(math.radians(3 * k)), 40 * math.sin(math.radians(3 * k)), 0] for k in range(120)]
+    geo.add_part(Polyline(circle + circle[:1]), copies=6)
+    geo.add_part(ring((0, 0), (90, 12), (24, 78)), copies=6)
+    sheets = nest_sheets()
+    sheets.add_sheet(rect(700, 600), holes=[rect(40, 40, 330, 280)], count=None)
+    for spacing, edge in ((50.0, 50.0), (20.0, 50.0), (50.0, 20.0)):
+        result = solver(spacing=spacing, sheet_spacing=edge).solve(geo, sheets)
+        assert not result.unplaced
+        for group in result.placed_polylines():
+            free = polygon(result.sheets.sheets[group["sheet_id"]]["outline"], result.sheets.sheets[group["sheet_id"]]["holes"])
+            shapes = [polygon(part["outline"]) for part in group["parts"]]
+            for i, shape in enumerate(shapes):
+                assert free.covers(shape) and shape.distance(free.boundary) >= edge - 0.01
+                assert all(shape.distance(other) >= spacing - 0.01 for other in shapes[:i])
+
+
+def test_round_ring_smaller_than_the_offset_vanishes():
+    for radius in (3, 7.5, 9.9):
+        points = [[radius * math.cos(math.radians(5 * k)), radius * math.sin(math.radians(5 * k)), 0] for k in range(72)]
+        assert offset_polyline(Polyline(points + points[:1]), -10) is None

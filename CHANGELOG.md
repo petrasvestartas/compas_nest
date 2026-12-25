@@ -7,19 +7,28 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.7.0] 2026-12-25
+
 ### Changed
 
 * `nest_sheets.from_size` without `count` gives as many sheets as the parts need. Before, it was one sheet and the other parts were left
   out: write `count=1` for that. A number stays a limit.
-* `opennest_constructive` searches as in Grasshopper and C#: `layout_search` is on, and it takes the whole time, `time_budget_secs` = 10.
-  Before, it ended after 4 constructions, 60 seconds at most, with looser layouts. For the old behaviour:
-  `opennest_constructive(layout_search=False, restarts=4, time_budget_secs=60)`.
+* `time_budget_secs` of `opennest_constructive` is 10 seconds, not 60, and the solver takes all of it.
+* `layout_search` of `opennest_constructive` is on, as in Grasshopper and C#: tighter layouts. Before, it was off.
+* `restarts` of `opennest_constructive` is 0: until the time is over. Before, it ended after 4 constructions. The old behaviour is
+  `opennest_constructive(time_budget_secs=60, layout_search=False, restarts=4)`.
+* The library for outlines, Clipper2, is 2.0.1 instead of 1.4.0. The same seed can give another layout than before.
 
 ### Added
 
 * `add_sheet(..., count=None)`: as many of this sheet as the parts need. The copies lie to the right of the given sheets.
 * `sheets` of a result: the sheets of the layout, with these copies.
 * `thin_outlines` of `opennest`: search with fewer points on circles and free curves, as the Grasshopper components do. Off by default, so layouts stay the same.
+
+### Fixed
+
+* A round sheet or sheet hole smaller than the margin vanishes when it is offset inwards. Before, it could come back larger.
+* Rare outlines on which Clipper2 used up all memory or crashed now run through.
 
 ## [0.6.4] 2026-12-24
 
