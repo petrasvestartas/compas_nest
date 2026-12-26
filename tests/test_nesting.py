@@ -110,7 +110,7 @@ def test_offset_geo_and_sheets(geo, sheets):
 def test_larger_sheets_keep_grown_parts_out_of_holes():
     """A part that was made larger by as much may touch the hole, also at its corners, but not reach into it."""
     sheets = nest_sheets()
-    sheets.add_sheet(rect(0, 0, 100, 100), holes=[rect(40, 40, 60, 60)])
+    sheets.add_sheet(rect(0, 0, 100, 100), holes=[rect(40, 40, 20, 20)])
     larger = offset_sheets(sheets, -5.0).sheets[0]
     assert _area(larger["outline"]) == pytest.approx(110 * 110)
     hole = Polygon([p[:2] for p in larger["holes"][0]])

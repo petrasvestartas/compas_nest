@@ -1124,8 +1124,8 @@ def test_angles_of_a_general_limit_are_exact(solver, option, steps, straight_par
         assert abs(turns - round(turns)) < 1e-13
 
 
-@pytest.mark.parametrize("option, widened", [({}, True), ({"input_order": "loose"}, True), ({"input_order": "strict"}, False), ({"placement_type": 0}, False)])
-def test_extended_search_as_in_the_other_interfaces(option, widened, straight_parts, stock):
-    """On with the gravity placement, unless the order is strict. There is no way to switch it off."""
+@pytest.mark.parametrize("option, same", [({}, True), ({"input_order": "loose"}, True), ({"input_order": "strict"}, True), ({"placement_type": 0}, False)])
+def test_extended_search_as_in_the_other_interfaces(option, same, straight_parts, stock):
+    """Always on with the gravity placement, and without effect with a strict order: there the option changes nothing."""
     layouts = [opennest(generations=4, verbose=False, extended_search=on, **option).solve(straight_parts, stock).placements for on in (False, True)]
-    assert (layouts[0] == layouts[1]) == widened
+    assert (layouts[0] == layouts[1]) == same

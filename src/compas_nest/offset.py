@@ -96,10 +96,10 @@ def offset_sheets(sheets: nest_sheets, distance: float) -> nest_sheets:
     """
     out = nest_sheets(name=sheets.name)
     for sheet in sheets.sheets:
-        rings = [_nfp_nest.sheet_ring(_ring_xy(ring)[1], float(distance), k > 0) for k, ring in enumerate([sheet["outline"], *sheet.get("holes", [])])]
-        if not all(rings):
+        outline = _nfp_nest.sheet_ring(_ring_xy(sheet["outline"])[1], float(distance), False)
+        holes = [_nfp_nest.sheet_ring(_ring_xy(hole)[1], float(distance), True) for hole in sheet.get("holes", [])]
+        if not outline or not all(holes):
             continue
-        outline, *holes = [_polyline(xy) for xy in rings]
-        out.add_sheet(outline, holes=holes)
+        out.add_sheet(_polyline(outline), holes=[_polyline(hole) for hole in holes])
         out.sheets[-1].update({key: sheet[key] for key in ("count", "gap") if key in sheet})  # type: ignore[typeddict-item]
     return out
