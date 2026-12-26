@@ -26,7 +26,7 @@ using namespace nb::literals;
 using regions::ptr;
 
 static std::atomic<bool> stop{false};   // cancel() ends the tidy finish too
-constexpr int LOOSE_ORDER = 131072, STRICT_ORDER = 262144, AREA_FIRST = 512;   // NcParams.flags
+constexpr int LOOSE_ORDER = 131072, STRICT_ORDER = 262144, AREA_FIRST = 512, STRIP = 2048 | 4096;   // NcParams.flags
 constexpr double TURN = 2.0 * 3.14159265358979323846;
 
 // The most equal steps of a full turn that lead from every allowed angle to an allowed angle. 1 = no turn does.
@@ -77,7 +77,15 @@ public:
         std::vector<regions::Pose> found = place_parts(p, angles, mirror, fill_holes);
         const int quarters = angles.empty() ? regions::quarter_steps(steps) : quarter_steps(angles);
         if (again && !stop && regions::search_again(again, found, quarters, started)) keep(found);
-        if (tidy && !stop) job.tidy(found, angles.empty() ? steps : equal_steps(angles), fill_holes, stop);
+        if (tidy && !stop)
+        {
+            if (!angles.empty())   // the finish turns a part from where it stands, and those left out may get a place
+                for (regions::Pose &pose : found) if (pose.sheet < 0 && job.rotations[pose.group] <= 0) pose.angle = angles.front();
+            const int order = part_order(p), limit = sheet_limit(p);
+            // a strip saves length in one direction, the finish would choose the direction of the rest itself
+            const on_core::TidyFill fill = p.flags & STRIP ? on_core::TidyFill::none : regions::free_places(order);
+            job.tidy(found, angles.empty() ? steps : equal_steps(angles), fill_holes, fill, order == 0, limit, stop);
+        }
         return read(found);
     }
 
@@ -91,12 +99,19 @@ public:
     }
 
 private:
+    static int part_order(const NcParams &p) { return p.flags & STRICT_ORDER ? 2 : p.flags & LOOSE_ORDER ? 1 : 0; }
+
+    int sheet_limit(const NcParams &p) const
+    {
+        const int count = static_cast<int>(job.sheets.size());
+        return p.max_sheets > 0 ? std::min(p.max_sheets, count) : count;
+    }
+
     // The engine knows one rectangle with keep-outs. The core gives it one run of equal sheets after the other, each
     // with the parts that are left, and any other outline as a rectangle with keep-outs.
     std::vector<regions::Pose> place_parts(NcParams p, const std::vector<double> &angles, bool mirror, bool fill_holes)
     {
-        const int order = p.flags & STRICT_ORDER ? 2 : p.flags & LOOSE_ORDER ? 1 : 0;
-        const int sheet_count = static_cast<int>(job.sheets.size()), usable = p.max_sheets > 0 ? std::min(p.max_sheets, sheet_count) : sheet_count;
+        const int order = part_order(p), usable = sheet_limit(p);
         {
             const std::lock_guard<std::mutex> lock(mutex);
             shown.clear();

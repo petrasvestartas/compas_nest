@@ -110,8 +110,9 @@ class opennest:
         Wider genetic search: each part also carries its own placement rule, and whole parts are moved in the order. Always
         on with `placement_type=1`, unless the order is strict. True = in the other cases too. Not used with `mode=0`.
     tidy
-        When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
-        leaves out more parts. False = the layout as the search left it.
+        When the search is done, lay loose parts edge to edge and equal parts in pairs, and fill free places with parts of
+        the emptiest sheet and parts left out. Never needs more material for the same parts, and never leaves out more.
+        False = the layout as the search left it.
         Here some equal parts are also joined in pairs before the search, which takes about 10 % more time. Not used
         with `input_order` and `mode=0`.
     exact_fit

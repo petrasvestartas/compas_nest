@@ -81,7 +81,8 @@ public:
         }
         if (tidy && !stop)
         {
-            job.tidy(at, p.num_rotations == 1 ? 1 : 0, p.part_holes_mode != 0, stop);
+            // with fit_mode 1 one sheet is to be filled, the parts left out open no other
+            job.tidy(at, p.num_rotations == 1 ? 1 : 0, p.part_holes_mode != 0, regions::free_places(0), p.fit_mode != 1, p.max_sheets, stop);
         }
         return read(at);
     }

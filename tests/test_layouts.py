@@ -642,8 +642,55 @@ def test_tidy_parts_share_more_edges(solver, straight_parts):
     sheets = nest_sheets.from_size(160, 120, count=5)
     tidy, plain = (solver(tidy=on, exact_fit=False).solve(straight_parts, sheets) for on in (True, False))
     assert shared_length(tidy) > shared_length(plain)
-    # the same search came before: every copy is still on its sheet
-    assert [p["sheet_id"] for p in tidy.placements] == [p["sheet_id"] for p in plain.placements]
+    assert len(tidy.placed) == len(plain.placed) and tidy.n_sheets <= plain.n_sheets
+
+
+def quick(solver, **options):
+    """A short search that leaves free places."""
+    work = {opennest: {"generations": 1}, opennest_collision: {"iterations": 30}, opennest_constructive: {"time_budget_secs": 0, "restarts": 1, "layout_search": False}}
+    return solver(spacing=1.0, exact_fit=False, verbose=False, **work[solver], **options)
+
+
+def filled(solver, geo, sheets, **options):
+    """Sheet of every copy without and with the finish. The layout with it is checked."""
+    plain, tidy = (quick(solver, tidy=on, **options).solve(geo, sheets) for on in (False, True))
+    check(tidy, sheets, 1.0)
+    return [[p["sheet_id"] for p in result.placements] for result in (plain, tidy)]
+
+
+FREE_PLACES = [(opennest, {}), (opennest_collision, {}), (opennest_constructive, {}), (opennest_constructive, {"input_order": "loose"})]
+
+
+@pytest.mark.parametrize("solver, options", FREE_PLACES)
+def test_parts_left_out_fill_free_places(solver, options, straight_parts):
+    plain, tidy = filled(solver, straight_parts, nest_sheets.from_size(160, 120, count=2), **options)
+    assert tidy.count(-1) < plain.count(-1)
+
+
+@pytest.mark.parametrize("solver, options", FREE_PLACES[1:])
+def test_parts_of_the_last_sheet_fill_free_places(solver, options, straight_parts):
+    plain, tidy = filled(solver, straight_parts, nest_sheets.from_size(160, 120, count=5), **options)
+    assert max(tidy) == max(plain) == 2 and tidy.count(2) < plain.count(2)
+    if options:  # the order is loose
+        assert all(after <= before for before, after in zip(plain, tidy))
+
+
+@pytest.mark.parametrize("count", [2, 5])
+@pytest.mark.parametrize("options", [{"input_order": "strict"}, {"strip": "x"}])
+def test_free_places_stay_with_a_strict_order_and_strip(options, straight_parts, count):
+    plain, tidy = filled(opennest_constructive, straight_parts, nest_sheets.from_size(160, 120, count=count), **options)
+    assert tidy == plain
+
+
+def test_one_sheet_to_fill_stays_one_sheet(straight_parts):
+    plain, tidy = filled(opennest_collision, straight_parts, nest_sheets.from_size(160, 120, count=5), fit_mode=1, seed=2)
+    assert set(tidy) == set(plain) == {-1, 0} and tidy.count(-1) < plain.count(-1)
+
+
+@pytest.mark.parametrize("solver", solvers())
+def test_free_places_keep_max_sheets(solver, straight_parts):
+    result = solver(max_sheets=2, spacing=1.0).solve(straight_parts, nest_sheets.from_size(160, 120, count=5))
+    assert {p["sheet_id"] for p in result.placements} == {-1, 0, 1}
 
 
 @pytest.mark.parametrize("solver", solvers())
@@ -659,8 +706,9 @@ def test_tidy_keeps_rotation_limits(solver, straight_parts, limit):
 
 @pytest.mark.parametrize("angles", [[10, 190], [0, 30], [5, 95, 185, 275]])
 @pytest.mark.parametrize("mirror", [False, True])
-def test_tidy_keeps_given_angles(straight_parts, angles, mirror):
-    sheets = nest_sheets.from_size(160, 120, count=6)
+@pytest.mark.parametrize("count", [2, 6])  # with 2, parts that are left out may get a place at the end
+def test_tidy_keeps_given_angles(straight_parts, angles, mirror, count):
+    sheets = nest_sheets.from_size(160, 120, count=count)
     result = opennest_constructive(angles=angles, mirror=mirror, time_budget_secs=0, restarts=1, verbose=False).solve(straight_parts, sheets)
     assert {round(math.degrees(p["angle"]), 4) % 360 for p in result.placed} <= set(angles)
     check(result, sheets)

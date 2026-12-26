@@ -197,15 +197,26 @@ inline void inset_sheet(Region &sheet, double spacing, double edge, const std::s
     }
 }
 
+// The free places the finish may fill with this order of the parts: 0 off, 1 loose, 2 strict. The rule of C# and C++.
+inline on_core::TidyFill free_places(int order)
+{
+    return order == 0 ? on_core::TidyFill::any : order == 1 ? on_core::TidyFill::earlier : on_core::TidyFill::own;
+}
+
 // ---- parts and sheets of one solve -------------------------------------------------------------------
 
-// The engines count angles in single precision. A part with a limit gets the multiple of its step that is meant, as
-// on_core::NestJob::exact_result does it.
+// The engines count angles in single precision. A part with a limit gets the multiple of its step that is meant, any part the
+// quarter turn it is next to, as in on_core::NestJob.
 inline double exact_angle(double angle, int steps)
 {
-    if (steps < 1) return angle;
-    const double turn = 2.0 * 3.14159265358979323846, meant = std::round(angle * steps / turn) * turn / steps, off = std::fabs(meant - angle);
-    return off > 1e-13 && off < 1e-5 ? meant + 0.0 : angle;
+    const double turn = 2.0 * 3.14159265358979323846;
+    const auto snap = [&](int n, double reach) {
+        const double meant = std::round(angle * n / turn) * turn / n, off = std::fabs(meant - angle);
+        if (off > 1e-13 && off < reach) angle = meant + 0.0;
+    };
+    if (steps > 0) snap(steps, 1e-5);
+    else snap(4, 1.4e-8);
+    return angle;
 }
 
 struct Layout   // one entry per copy, copies of a part next to each other; sheet -1 = not placed
@@ -293,8 +304,10 @@ public:
 
     // The tidy finish of the OpenNest core for engines that have none: loose parts edge to edge, equal parts in pairs.
     // steps: equal steps by which parts without their own limit may turn, 0 = any angle. fill_holes: parts may move
-    // into the holes of others.
-    void tidy(std::vector<Pose> &at, int steps, bool fill_holes, const std::atomic<bool> &stop) const
+    // into the holes of others. fill: which free places of other sheets parts may take, see free_places(). free_sheets: parts
+    // left out may also go to sheets nothing lies on. sheet_limit: so many sheets may be used. As on_core::NestJob::tidy.
+    void tidy(std::vector<Pose> &at, int steps, bool fill_holes, on_core::TidyFill fill, bool free_sheets, int sheet_limit,
+              const std::atomic<bool> &stop) const
     {
         const auto rings = [](const Region &r, bool holes) {
             std::vector<Ring> all{r.outer};
@@ -305,10 +318,14 @@ public:
         for (size_t i = 0; i < drawn.size(); i++)
             shapes.push_back({rings(drawn[i], fill_holes), rotations[i] > 0 ? rotations[i] : steps});
         std::vector<on_core::TidySheet> on;
-        for (const Region &s : sheets) on.push_back({rings(s, true)});
+        int last = 0;
+        for (const Pose &pose : at) last = std::max(last, pose.sheet);
+        const bool open = free_sheets && std::any_of(at.begin(), at.end(), [](const Pose &pose) { return pose.sheet < 0; });
+        for (int i = 0; i < (open ? sheet_limit : last + 1); i++) on.push_back({rings(sheets[i], true)});
         on_core::TidySettings settings;
         settings.gap = gap;
         settings.edge_gap = 0.5 * gap;   // the sheets already have the rest of the edge distance taken off
+        settings.fill = fill;
         settings.stopped = [&stop] { return stop.load(); };
         on_core::tidy_layout(shapes, on, at, settings);
     }

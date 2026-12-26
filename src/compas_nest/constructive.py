@@ -87,8 +87,10 @@ class opennest_constructive:
     verbose
         Print the result.
     tidy
-        When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
-        leaves out more parts. False = the layout as the search left it. Not used with `input_order`.
+        When the search is done, lay loose parts edge to edge and equal parts in pairs, and fill free places with parts of
+        the emptiest sheet and parts left out. Never needs more material for the same parts, and never leaves out more.
+        False = the layout as the search left it.
+        With `input_order="loose"` parts only go to earlier sheets, with "strict" and with `strip` none changes its sheet.
     input_order
         Place parts in the order you added them, all copies of one part together. "off" or False = the engine
         chooses the order. "loose" or True = a later part may still fill a gap on an earlier sheet. "strict" = no
@@ -195,7 +197,7 @@ class opennest_constructive:
         again = None
         if self.exact_fit:
             again = ExactFit(**arrays, max_sheets=params.max_sheets, seed=params.seed, order=order, fill_holes=holes)
-        mirror, tidy = bool(self.mirror), bool(self.tidy) and order == 0  # tidying mixes the order
+        mirror, tidy = bool(self.mirror), bool(self.tidy)
         handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, holes, again.run if again else None, tidy)}, given, usable)
         handle._job, handle._again = job, again
         return handle

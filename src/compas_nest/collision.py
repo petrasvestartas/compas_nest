@@ -69,8 +69,9 @@ class opennest_collision:
     n_threads
         Threads for `fit_mode=3`. 0 = 4 threads.
     tidy
-        When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
-        leaves out more parts. False = the layout as the search left it.
+        When the search is done, lay loose parts edge to edge and equal parts in pairs, and fill free places with parts of
+        the emptiest sheet and parts left out. Never needs more material for the same parts, and never leaves out more.
+        False = the layout as the search left it.
     exact_fit
         When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
         a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts or needs fewer sheets.
