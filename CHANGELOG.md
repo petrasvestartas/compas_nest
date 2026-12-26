@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.8.0] 2026-12-26
+
 ### Changed
 
 * `opennest` searches wider with `placement_type=1`, unless the order is strict: about one point denser in the same time. The same seed gives another layout than before.
