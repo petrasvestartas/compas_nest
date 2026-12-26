@@ -160,39 +160,16 @@ inline void grow_part(Region &part, double spacing, const std::string &what)
     part.holes = std::move(holes);
 }
 
-// Moves a ring towards the parts by e, or less: where the ring has a corner that points at the parts, moving both
-// sides by e would let a grown part come closer to the corner than the clearance. The step is reduced until every
-// old corner is within e of the new ring.
-inline Ring approach(const Ring &ring, double e, bool shrink)
-{
-    for (double f = 1.0; f > 0.01; f *= 0.95)
-    {
-        Ring moved = on_core::offset_ring(view(ring), f * e, shrink, 0.0);
-        if (moved.empty()) continue;
-        double worst = 0.0, edge = 0.0;
-        for (size_t i = 0; i < ring.size(); i += 2)
-            worst = std::max(worst, on_core::dist_to_ring(view(moved), ring[i], ring[i + 1], edge));
-        if (worst <= e * (1.0 + 1e-6)) return moved;
-    }
-    return ring;
-}
-
 // Sheets keep parts that have already grown by half the spacing `edge` away from outline and holes.
 inline void inset_sheet(Region &sheet, double spacing, double edge, const std::string &what)
 {
     const double d = edge - 0.5 * spacing;
     if (std::fabs(d) <= 1e-9 * std::max(edge, spacing)) return;
-    if (d < 0.0)
-    {
-        sheet.outer = approach(sheet.outer, -d, false);
-        for (Ring &h : sheet.holes) h = approach(h, -d, true);
-        return;
-    }
-    sheet.outer = on_core::offset_ring(view(sheet.outer), d, true, 0.0);
+    sheet.outer = on_core::sheet_ring(view(sheet.outer), d, false);
     if (sheet.outer.empty()) throw std::invalid_argument(what + ": no area is left inside the edge spacing");
     for (Ring &h : sheet.holes)
     {
-        h = on_core::offset_ring(view(h), d, false, 0.0);
+        h = on_core::sheet_ring(view(h), d, true);
         if (h.empty()) throw std::invalid_argument(what + ": a hole has no area");
     }
 }

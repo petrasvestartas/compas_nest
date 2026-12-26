@@ -107,6 +107,50 @@ def test_spacing(solver, parts, stock, spacing, edge):
     check(result, stock, spacing, edge)
 
 
+def star(rnd, size, x=0.0, y=0.0):
+    """A random outline with sharp corners, some of them inward."""
+    n = rnd.randint(3, 7)
+    turns = [2 * math.pi * (i + rnd.uniform(-0.3, 0.3)) / n for i in range(n)]
+    return ring(*[(size * r * math.cos(a), size * r * math.sin(a)) for a in turns for r in [rnd.uniform(0.35, 1)]], at=(x, y))
+
+
+def small_margin_job(seed):
+    """Sharp parts, sheets with inward corners and with sharp holes."""
+    rnd = random.Random(seed)
+    geo, sheets = nest_geo(), nest_sheets()
+    for _ in range(6):
+        geo.add_part(star(rnd, rnd.uniform(12, 30)), copies=3)
+    for x in (0, 300, 600):
+        w, h = rnd.uniform(90, 130), rnd.uniform(70, 100)
+        corner = (rnd.uniform(0.4, 0.7) * w, rnd.uniform(0.4, 0.7) * h)
+        outline = ring((0, 0), (w, 0), (w, 0.4 * h), corner, (0.5 * w, h), (0, h), at=(x, 0))
+        sheets.add_sheet(outline, holes=[star(rnd, 12, x + 0.25 * w, 0.4 * h)])
+    return geo, sheets
+
+
+def check_strictly(result, sheets, spacing, margin, tolerance=2e-3):
+    """Depth and distance of every part, not the area it covers beyond the edge."""
+    for group in result.placed_polylines():
+        sheet = sheets.sheets[group["sheet_id"]]
+        free = polygon(sheet["outline"], sheet["holes"])
+        shapes = [polygon(part["outline"], part["holes"]) for part in group["parts"]]
+        for i, shape in enumerate(shapes):
+            assert shape.buffer(-tolerance).within(free), "part outside the sheet or in a hole of it"
+            assert free.boundary.distance(shape) >= margin - tolerance, "too close to the edge"
+            for other in shapes[:i]:
+                assert shape.distance(other) >= spacing - tolerance, "parts too close"
+
+
+@pytest.mark.parametrize("solver", solvers())
+@pytest.mark.parametrize("margin", [0.0, 2.0, 4.0])  # none, a quarter and half of the spacing
+@pytest.mark.parametrize("seed", range(3))
+def test_edge_distance_below_half_the_spacing(solver, margin, seed):
+    geo, sheets = small_margin_job(seed)
+    result = solver(spacing=8.0, sheet_spacing=margin).solve(geo, sheets)
+    assert len(result.placed) >= 6
+    check_strictly(result, sheets, 8.0, margin)
+
+
 @pytest.mark.parametrize("solver", solvers())
 @pytest.mark.parametrize("unit", [0.001, 1 / 25.4])
 def test_metres_and_inches(solver, unit):

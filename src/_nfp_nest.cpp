@@ -68,11 +68,6 @@ public:
         options.structSize = static_cast<int>(sizeof options);
         // the rule of on_core::NestJob, for the layouts of the other interfaces
         if (std::clamp(p.placementType, 0, 3) == 1 && options.inputOrder != 2) options.extendedSearch = 1;
-        // OpenNest 2.103: with less than half the spacing at the sheet edge, the tidy finish lets parts run over corners
-        // that point into the sheet.
-        if (2.0 * engine_sheet_spacing < spacing)
-            for (const regions::Region &s : job.sheets)
-                if (!s.holes.empty() || !on_core::frame_keepouts(static_cast<int>(s.outer.size() / 2), s.outer.data()).empty()) options.tidy = 0;
         // With exact outlines the engine only uses the curve tolerance to drop points closer than 1 % of it to a
         // straight line. That is a fixed length, too much for parts drawn in metres, so tie it to the smallest part.
         if (p.exactNfp)
@@ -252,6 +247,16 @@ NB_MODULE(_nfp_nest, m)
         },
         "xy"_a, "distance"_a,
         "Offset one closed ring (interleaved x, y): distance > 0 grows it, < 0 shrinks it. Mitred corners.");
+
+    m.def(
+        "sheet_ring",
+        [](const std::vector<double> &xy, double distance, bool hole)
+        {
+            regions::check_ring(xy, "sheet");
+            return on_core::sheet_ring(regions::view(xy), distance, hole);
+        },
+        "xy"_a, "distance"_a, "hole"_a,
+        "Outline or hole of a sheet with this margin, empty when nothing is left. Below 0 the sheet gets larger.");
 
     // sheet_problems(...) -> per sheet 0 usable, 1 nothing is left of the outline, 2 a hole cannot be grown
     m.def(

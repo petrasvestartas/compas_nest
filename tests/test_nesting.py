@@ -2,6 +2,8 @@ import pytest
 from compas.data import json_dumps
 from compas.data import json_loads
 from compas.geometry import Polyline
+from shapely.geometry import Point
+from shapely.geometry import Polygon
 
 from compas_nest import nest_geo
 from compas_nest import nest_sheets
@@ -103,6 +105,18 @@ def test_offset_geo_and_sheets(geo, sheets):
     s2 = offset_sheets(sheets, 2.0)
     assert _area(s2.sheets[0]["outline"]) < _area(sheets.sheets[0]["outline"])  # sheet outer shrunk
     assert _area(s2.sheets[0]["holes"][0]) > _area(sheets.sheets[0]["holes"][0])  # sheet hole grown
+
+
+def test_larger_sheets_keep_grown_parts_out_of_holes():
+    """A part that was made larger by as much may touch the hole, also at its corners, but not reach into it."""
+    sheets = nest_sheets()
+    sheets.add_sheet(rect(0, 0, 100, 100), holes=[rect(40, 40, 60, 60)])
+    larger = offset_sheets(sheets, -5.0).sheets[0]
+    assert _area(larger["outline"]) == pytest.approx(110 * 110)
+    hole = Polygon([p[:2] for p in larger["holes"][0]])
+    assert hole.area < 400
+    for corner in ((40, 40), (60, 40), (60, 60), (40, 60)):
+        assert hole.distance(Point(corner)) <= 5.0 + 1e-3
 
 
 def test_offset_clearance_end_to_end(geo, sheets):

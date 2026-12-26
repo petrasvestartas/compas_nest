@@ -8,6 +8,7 @@ from compas.geometry import Polyline
 
 from compas_nest import _nfp_nest
 
+from .datastructures import _ring_xy
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 
@@ -38,6 +39,10 @@ def offset_polyline(polyline: Polyline, distance: float) -> Polyline | None:
     xy = _nfp_nest.offset([float(v) for p in points for v in (p[0], p[1])], float(distance))
     if not xy:
         return None
+    return _polyline(xy)
+
+
+def _polyline(xy: list[float]) -> Polyline:
     ring = [[x, y, 0.0] for x, y in zip(xy[0::2], xy[1::2])]
     return Polyline(ring + ring[:1])
 
@@ -81,7 +86,8 @@ def offset_sheets(sheets: nest_sheets, distance: float) -> nest_sheets:
     sheets
         The sheets.
     distance
-        Offset of outlines and holes. Sheets that vanish are left out.
+        Offset of outlines and holes. Sheets that vanish, or with a hole that cannot be made larger, are left out.
+        Negative makes sheets larger, for parts that were made larger by more than their distance to the edge.
 
     Returns
     -------
@@ -90,10 +96,10 @@ def offset_sheets(sheets: nest_sheets, distance: float) -> nest_sheets:
     """
     out = nest_sheets(name=sheets.name)
     for sheet in sheets.sheets:
-        outline = offset_polyline(sheet["outline"], -distance)
-        if outline is None:
+        rings = [_nfp_nest.sheet_ring(_ring_xy(ring)[1], float(distance), k > 0) for k, ring in enumerate([sheet["outline"], *sheet.get("holes", [])])]
+        if not all(rings):
             continue
-        holes = [offset_polyline(hole, distance) for hole in sheet.get("holes", [])]
-        out.add_sheet(outline, holes=[hole for hole in holes if hole is not None])
+        outline, *holes = [_polyline(xy) for xy in rings]
+        out.add_sheet(outline, holes=holes)
         out.sheets[-1].update({key: sheet[key] for key in ("count", "gap") if key in sheet})  # type: ignore[typeddict-item]
     return out

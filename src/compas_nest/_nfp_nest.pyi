@@ -171,6 +171,11 @@ def offset(xy: Sequence[float], distance: float) -> list[float]:
     Offset one closed ring (interleaved x, y): distance > 0 grows it, < 0 shrinks it. Mitred corners.
     """
 
+def sheet_ring(xy: Sequence[float], distance: float, hole: bool) -> list[float]:
+    """
+    Outline or hole of a sheet with this margin, empty when nothing is left. Below 0 the sheet gets larger.
+    """
+
 def sheet_problems(sheets: Sequence[Sequence[Sequence[float]]], margin: float) -> list[int]:
     """
     Whether each sheet can be used with this margin: 0 yes, 1 nothing is left of the outline, 2 a hole cannot be grown.
