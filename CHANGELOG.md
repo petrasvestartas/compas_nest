@@ -23,6 +23,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 * Angles of parts with a rotation limit are exact. Before, `opennest` and `opennest_collision` were off by up to some hundred-thousandths of a degree.
 * `opennest` with a `sheet_spacing` below half of `spacing`: parts could reach over sheet holes and inward corners of the sheet, in all versions so far.
   `offset_sheets` with a negative distance made sheet holes too small at the corners, for every solver.
+* `opennest` with a strict order sometimes left a sheet empty, or a part out, although the part fits there.
 * On some round sheets `opennest_collision` did not end and `opennest_constructive` stopped with an error.
 * With `mode=0` and exact outlines, finely drawn parts could overlap by up to about 0.01.
 

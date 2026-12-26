@@ -66,8 +66,8 @@ public:
         p.spacing = enlarged * spacing;
         p.sheetSpacing = enlarged * engine_sheet_spacing;
         options.structSize = static_cast<int>(sizeof options);
-        // the rule of on_core::NestJob, for the layouts of the other interfaces
-        if (std::clamp(p.placementType, 0, 3) == 1 && options.inputOrder != 2) options.extendedSearch = 1;
+        // the rule of on_core::NestJob, for the layouts of the other interfaces; the engine leaves it out with a strict order
+        if (std::clamp(p.placementType, 0, 3) == 1) options.extendedSearch = 1;
         // With exact outlines the engine only uses the curve tolerance to drop points closer than 1 % of it to a
         // straight line. That is a fixed length, too much for parts drawn in metres, so tie it to the smallest part.
         if (p.exactNfp)

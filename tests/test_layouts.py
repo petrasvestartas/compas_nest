@@ -662,6 +662,18 @@ def straight_parts():
     return geo
 
 
+@pytest.mark.parametrize("shape", [rect(100, 50), ring((0, 0), (100, 0), (100, 20), (30, 20), (30, 50), (0, 50))], ids=["rectangle", "L"])
+@pytest.mark.parametrize("options", [{}, {"mode": 0}, {"smart_rotations": True}])
+def test_one_rotation_is_never_turned(shape, options):
+    """Also when a quarter turn is the only way onto the sheet. With two steps the solver may look for an angle that fits."""
+    geo, sheets = nest_geo(), nest_sheets.from_size(60, 120, count=1)
+    geo.add_part(shape)
+    assert not opennest(rotations=1, generations=2, verbose=False, **options).solve(geo, sheets).placed
+    assert opennest(rotations=2, generations=2, verbose=False, **options).solve(geo, sheets).placed
+    geo.parts[0]["rotations"] = 2  # the limit of a part is strict
+    assert not opennest(rotations=2, generations=2, verbose=False, **options).solve(geo, sheets).placed
+
+
 @pytest.mark.parametrize("solver", solvers())
 @pytest.mark.parametrize("unit", [1, 0.001])
 @pytest.mark.parametrize("spacing, edge", [(0, None), (2, None), (2, 5), (4, 0), (6, 0), (0, 3)])

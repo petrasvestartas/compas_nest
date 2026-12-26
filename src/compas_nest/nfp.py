@@ -108,7 +108,7 @@ class opennest:
         drawn. Meant for parts with many points; it does not help with simple parts.
     extended_search
         Wider genetic search: each part also carries its own placement rule, and whole parts are moved in the order. Always
-        on with `placement_type=1`, unless the order is strict. True = in the other cases too. Not used with `mode=0`.
+        on with `placement_type=1`; True = with the other types too. No effect with `input_order="strict"` and `mode=0`.
     tidy
         When the search is done, lay loose parts edge to edge and equal parts in pairs, and fill free places with parts of
         the emptiest sheet and parts left out. Never needs more material for the same parts, and never leaves out more.
