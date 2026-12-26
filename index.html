@@ -2649,7 +2649,8 @@ into the holes of larger ones, and sheets can have any outline. The solvers are 
 <li><strong>Sheets.</strong> <code>nest_sheets.from_size(100, 50)</code> gives as many sheets as the parts need, <code>count=3</code> at most three. A result knows
   its <code>sheets</code>.</li>
 <li><strong>Distances.</strong> <code>spacing</code> is the smallest distance between two parts, <code>sheet_spacing</code> the smallest distance to the
-  edge and the holes of a sheet. Without <code>sheet_spacing</code>, the edge gets the same distance as the parts.</li>
+  edge and the holes of a sheet. Without <code>sheet_spacing</code>, the edge gets the same distance as the parts. A sheet that is too
+  small for it is left out, and a warning names it.</li>
 <li><strong>Rotation limits.</strong> <code>geo.add_part(outline, rotations=1)</code> keeps a part as drawn, <code>rotations=2</code> allows half turns,
   <code>rotations=4</code> quarter turns. Parts without a limit follow the settings of the solver. See
   <a href="examples/09_rotation_limits/">rotation limits</a>.</li>

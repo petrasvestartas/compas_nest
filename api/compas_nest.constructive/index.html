@@ -2800,7 +2800,7 @@ as long as <code>workers</code> is 1.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of angles per part, in steps of 360 / <code>rotations</code> degrees. <code>rotations</code> of
+                <p>Number of angles per part, in steps of 360 / <code>rotations</code> degrees. 1 = parts stay as drawn, 0 = the default. <code>rotations</code> of
 <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a> goes first.</p>
               </div>
             </td>
@@ -2865,7 +2865,8 @@ as long as <code>workers</code> is 1.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Smallest distance from parts to the edge and the holes of a sheet. None = the same as <code>spacing</code>.</p>
+                <p>Smallest distance from parts to the edge and the holes of a sheet. None = the same as <code>spacing</code>. A sheet that
+is too small for it, or has a hole that cannot be grown by it, is not used, and a warning names it.</p>
               </div>
             </td>
             <td>
@@ -3012,8 +3013,10 @@ not for parts with their own limit.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
-leaves out more parts. False = the layout as the search left it. Not used with <code>input_order</code>.</p>
+                <p>When the search is done, lay loose parts edge to edge and equal parts in pairs, and fill free places with parts of
+the emptiest sheet and parts left out. Never needs more material for the same parts, and never leaves out more.
+False = the layout as the search left it.
+With <code>input_order="loose"</code> parts only go to earlier sheets, with "strict" and with <code>strip</code> none changes its sheet.</p>
               </div>
             </td>
             <td>

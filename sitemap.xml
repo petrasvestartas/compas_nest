@@ -2,194 +2,194 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/changelog/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/contributing/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/credits/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/installation/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/license/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/migration/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.collision/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.constructive/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.cutting/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.datastructures/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.handle/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.labels/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.nfp/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.offset/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.pack/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.result/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.text/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.types/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.unroll/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/api/compas_nest.viewer/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/01_collision_viewer/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/02_nfp_viewer/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/03_nfp_animated/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/04_collision_dataset/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/05_attributes/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/06_pack_array/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/07_pack_distance/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/08_text/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/09_rotation_limits/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/10_input_order/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/11_constructive/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/12_diagonal/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/13_cut_lines/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/14_tidy/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/15_labels/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/16_first_nest/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/17_three_solvers/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/18_mesh_panels/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/19_nest_in_holes/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/20_offcuts/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/21_grain/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/22_labels_and_cuts/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/23_snapshots/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/24_timber_joints/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
     <url>
          <loc>https://petrasvestartas.github.io/compas_nest/examples/25_unroll/</loc>
-         <lastmod>2026-12-25</lastmod>
+         <lastmod>2026-12-26</lastmod>
     </url>
 </urlset>

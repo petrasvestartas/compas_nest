@@ -2799,7 +2799,7 @@ give the same layout.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of start angles; parts end at any angle. 1 = parts are not turned. To limit the angles of a part, use
+                <p>Number of start angles; parts end at any angle. 1 = parts are not turned, 0 = the default. To limit the angles of a part, use
 <code>rotations</code> of <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a>.</p>
               </div>
             </td>
@@ -2994,7 +2994,8 @@ iterations. 3 = all parts, first decide which large parts share a sheet; slower,
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Smallest distance from parts to the edge and the holes of a sheet. None = the same as <code>spacing</code>.</p>
+                <p>Smallest distance from parts to the edge and the holes of a sheet. None = the same as <code>spacing</code>. A sheet that
+is too small for it, or has a hole that cannot be grown by it, is not used, and a warning names it.</p>
               </div>
             </td>
             <td>
@@ -3026,8 +3027,9 @@ iterations. 3 = all parts, first decide which large parts share a sheet; slower,
             </td>
             <td>
               <div class="doc-md-description">
-                <p>When the search is done, lay loose parts edge to edge and equal parts in pairs. Never uses more sheets, and never
-leaves out more parts. False = the layout as the search left it.</p>
+                <p>When the search is done, lay loose parts edge to edge and equal parts in pairs, and fill free places with parts of
+the emptiest sheet and parts left out. Never needs more material for the same parts, and never leaves out more.
+False = the layout as the search left it.</p>
               </div>
             </td>
             <td>
