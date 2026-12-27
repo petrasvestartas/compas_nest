@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.9.0] 2026-12-27
+
 ### Added
 
 * `opennest(any_sheet_order=True)` also tries the largest sheets first. Off, as before, sheets are filled in the order you added them.
