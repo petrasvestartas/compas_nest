@@ -26,15 +26,16 @@ endif()
 
 # ---------------------------------------------------------------------------
 # OpenNest C++ engine sources — the SAME source tree as the OpenNest repo, vendored as a git submodule
-# (external/nest -> github.com/petrasvestartas/OpenNest). The engines live under src/ there, so compas_nest
+# (external/nest -> github.com/petrasvestartas/OpenNest). The engines live under src/cpp there, so compas_nest
 # always builds the exact engine OpenNest ships; updating = bumping the submodule. No CGAL/Boost/Eigen
 # download — the engines are self-contained.
 # ---------------------------------------------------------------------------
 set(NEST_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/nest")
-set(PHYSICS_DIR "${NEST_DIR}/src/nest_physics_cpp")
-set(NFP_DIR "${NEST_DIR}/src/opennest_cpp")
-set(CONSTRUCTIVE_DIR "${NEST_DIR}/src/nest_constructive_cpp")
-set(CORE_DIR "${NEST_DIR}/src/opennest_core")
+set(PHYSICS_DIR "${NEST_DIR}/src/cpp/collision")
+set(NFP_DIR "${NEST_DIR}/src/cpp/nfp")
+set(THIRD_PARTY_DIR "${NEST_DIR}/src/cpp/third_party")
+set(CONSTRUCTIVE_DIR "${NEST_DIR}/src/cpp/constructive")
+set(CORE_DIR "${NEST_DIR}/src/cpp/core")
 
 if(NOT EXISTS "${PHYSICS_DIR}/nest_physics_capi.cpp")
     message(FATAL_ERROR
@@ -60,15 +61,15 @@ find_package(nanobind CONFIG REQUIRED)
 # Shared by all modules: Clipper2 and the OpenNest geometry helpers
 # ---------------------------------------------------------------------------
 add_library(nest_geometry STATIC
-    "${NFP_DIR}/src/clipper2/clipper.engine.cpp"
-    "${NFP_DIR}/src/clipper2/clipper.offset.cpp"
-    "${NFP_DIR}/src/clipper2/clipper.rectclip.cpp"
+    "${THIRD_PARTY_DIR}/clipper2/clipper.engine.cpp"
+    "${THIRD_PARTY_DIR}/clipper2/clipper.offset.cpp"
+    "${THIRD_PARTY_DIR}/clipper2/clipper.rectclip.cpp"
     "${CORE_DIR}/clearance.cpp"
     "${CORE_DIR}/ring_math.cpp"
     "${CORE_DIR}/sheet_layout.cpp"
     "${CORE_DIR}/tidy_layout.cpp")
 set_target_properties(nest_geometry PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
-target_include_directories(nest_geometry PUBLIC "${NFP_DIR}/src" "${CORE_DIR}" "${PHYSICS_DIR}" "${CONSTRUCTIVE_DIR}/include")
+target_include_directories(nest_geometry PUBLIC "${NFP_DIR}" "${THIRD_PARTY_DIR}" "${CORE_DIR}" "${PHYSICS_DIR}" "${CONSTRUCTIVE_DIR}/include")
 if(MSVC)
     target_compile_definitions(nest_geometry PUBLIC _USE_MATH_DEFINES)
     target_compile_options(nest_geometry PUBLIC /wd4244 /wd4267 /wd4305)
@@ -79,12 +80,12 @@ endif()
 # The solve of the OpenNest core with the NFP and the part-by-part engine, linked into each of the three solver modules: an engine holds one solve
 # only, so solves of different solvers can run side by side.
 add_library(nfp_engine STATIC
-    "${NFP_DIR}/src/capi/nfp_nest_capi.cpp"
-    "${NFP_DIR}/src/GeometryUtil.cpp"
-    "${NFP_DIR}/src/NfpWorker.cpp"
-    "${NFP_DIR}/src/GeneticAlgorithm.cpp"
-    "${NFP_DIR}/src/NestingEngine.cpp"
-    "${NFP_DIR}/src/NestingContext.cpp"
+    "${NFP_DIR}/capi/nfp_nest_capi.cpp"
+    "${NFP_DIR}/GeometryUtil.cpp"
+    "${NFP_DIR}/NfpWorker.cpp"
+    "${NFP_DIR}/GeneticAlgorithm.cpp"
+    "${NFP_DIR}/NestingEngine.cpp"
+    "${NFP_DIR}/NestingContext.cpp"
     "${CORE_DIR}/engines.cpp"
     "${CORE_DIR}/nest_job.cpp"
     "${CORE_DIR}/nest_solve.cpp"

@@ -1,4 +1,4 @@
-// nanobind binding of the NFP engine (external/nest/src/opennest_cpp/src/capi/nfp_nest_capi.h), and of the
+// nanobind binding of the NFP engine (external/nest/src/cpp/nfp/capi/nfp_nest_capi.h), and of the
 // geometry helpers in the same library: grid layout, offset, engraving text, cutting lines, labels.
 //
 // run() releases the GIL, so that other Python threads can call progress(), fitness(), layout() and cancel().

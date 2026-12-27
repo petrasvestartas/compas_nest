@@ -7,7 +7,7 @@ name = "compas_nest"
 description = "2D irregular nesting (OpenNest) for COMPAS."
 readme = "README.md"
 license = "MIT"
-license-files = ["LICENSE", "CREDITS.md", "external/nest/LICENSE", "external/nest/src/opennest_cpp/src/clipper2/LICENSE"]
+license-files = ["LICENSE", "CREDITS.md", "external/nest/LICENSE", "external/nest/src/cpp/third_party/clipper2/LICENSE"]
 requires-python = ">=3.12"
 authors = [{ name = "Petras Vestartas", email = "petrasvestartas@gmail.com" }]
 keywords = ["nesting", "packing", "cutting stock", "fabrication", "compas"]
@@ -88,10 +88,14 @@ cmake.build-type = "Release"
 sdist.exclude = ["external/nest/", "docs/", ".github/", "data/", "examples/"]
 sdist.include = [
     "external/nest/LICENSE*",
-    "external/nest/src/nest_constructive_cpp/**",
-    "external/nest/src/nest_physics_cpp/**",
-    "external/nest/src/opennest_core/**",
-    "external/nest/src/opennest_cpp/src/**",
+    "external/nest/src/cpp/collision/**",
+    "external/nest/src/cpp/constructive/**",
+    "external/nest/src/cpp/core/**",
+    "external/nest/src/cpp/nfp/*.cpp",
+    "external/nest/src/cpp/nfp/*.h",
+    "external/nest/src/cpp/nfp/capi/**",
+    "external/nest/src/cpp/nfp/worker/**",
+    "external/nest/src/cpp/third_party/clipper2/**",
 ]
 
 [tool.scikit-build.metadata.version]
