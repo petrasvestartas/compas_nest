@@ -54,8 +54,8 @@ class opennest_constructive:
         a small job, unless `restarts` ends it. If the time is too short to place everything once, parts stay
         unplaced. 0 = no limit, then the same input gives the same layout as long as `workers` is 1.
     rotations
-        Number of angles per part, in steps of 360 / `rotations` degrees: a part that fits at none of them is left
-        out. 1 = parts stay as drawn. 0 = no limit: steps of 45 degrees, and any angle in the search of
+        Number of angles per part, in steps of 360 / `rotations` degrees. An exact limit, except with `align_rotations`: a part
+        that fits at none of them is left out. 1 = parts stay as drawn. 0 = no limit: steps of 45 degrees, and any angle in the search of
         `fewer_sheets`. `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part] goes first.
     angles
         Allowed angles in degrees, in place of `rotations`.
@@ -104,8 +104,9 @@ class opennest_constructive:
         Allow small parts inside the holes of larger ones.
     fewer_sheets
         For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
-        against edge as far as `rotations` allows, 0 = any angle. Takes about 30 seconds more, at most 90; the same seed gives the same layout. Not used
-        with `input_order` and `angles`. A `time_budget_secs` that you give holds for this search too.
+        against edge in the steps of `rotations`. 0, or more than 2 with `align_rotations`, = any angle. Takes about 30
+        seconds more, at most 90; the same seed gives the same layout. Not used with `input_order` and `angles`. A
+        `time_budget_secs` that you give holds for this search too.
 
     """
 

@@ -16,8 +16,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
-* `rotations=n` of `opennest` is an exact limit: a part gets only steps of 360 / `n`, as in C#, C++ and the plug-ins. A part that fits at none of them is
-  left out. For an angle at which it fits, for example a diagonal, set `smart_rotations=True`.
+* `rotations=n` of `opennest` is an exact limit, except with `smart_rotations=True`: a part gets only steps of 360 / `n`, as in C# and C++. A part that
+  fits at none of them is left out. For an angle at which it fits, for example a diagonal, set `smart_rotations=True`.
 * `opennest` makes three searches where it made one, and one for more than 1000 parts. Layouts are denser and differ from those before; `attempts=1` is faster.
 * The search behind `exact_fit` ends after a fixed amount of work, not by the clock: the same seed gives the same layout, also on a busy computer. It takes
   typically a few seconds, up to about 23 seconds for a large job on a busy computer, and at most as long again as `time_budget_secs`, when that is given. It also takes a layout with less sheet area or a larger rest, and tries one sheet less.

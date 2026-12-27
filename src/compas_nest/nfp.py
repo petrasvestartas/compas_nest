@@ -46,8 +46,8 @@ class opennest:
     generations
         Generations of the genetic algorithm.
     rotations
-        Number of angles per part, in steps of 360 / `rotations` degrees, and no others: a part that fits at none of them
-        is left out. 1 = parts stay as drawn. 0 = no limit: steps of 45 degrees, and any angle in the search of
+        Number of angles per part, in steps of 360 / `rotations` degrees. An exact limit, except with `smart_rotations`: a part
+        that fits at none of them is left out. 1 = parts stay as drawn. 0 = no limit: steps of 45 degrees, and any angle in the search of
         `fewer_sheets`. `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part] goes first.
     placement_type
         How parts are pulled together. 0 = smallest bounding rectangle, 1 = compact towards one side (gravity), 2 = smallest
@@ -130,8 +130,9 @@ class opennest:
         No effect with `input_order`.
     fewer_sheets
         For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
-        against edge as far as `rotations` allows, 0 = any angle. Takes about 30 seconds more, at most 90; the same seed gives the same layout. Not used
-        with `input_order` and another `mode` than 1. `time_budget_secs` holds for this search too.
+        against edge in the steps of `rotations`. 0, or more than 2 with `smart_rotations`, = any angle. Takes about 30
+        seconds more, at most 90; the same seed gives the same layout. Not used with `input_order` and another `mode` than 1.
+        `time_budget_secs` holds for this search too.
 
     """
 
