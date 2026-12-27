@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## [0.9.1] 2026-12-28
+
+The first version with the changes of 0.9.0, which is not on PyPI: its package for Windows could not be built.
 
 ### Added
 
@@ -16,6 +18,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 * The first example of the readme reads its sheet and parts from OBJ files.
 * Fewer examples: 14 instead of 25.
+
+### Fixed
+
+* The package for Windows builds again.
 
 ## [0.9.0] 2026-12-27
 

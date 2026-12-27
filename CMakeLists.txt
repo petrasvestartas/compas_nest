@@ -101,7 +101,9 @@ add_library(nfp_engine STATIC
     "${CONSTRUCTIVE_DIR}/capi.cpp"
     "${CONSTRUCTIVE_DIR}/engine.cpp"
     "${CONSTRUCTIVE_DIR}/geometry.cpp")
-target_compile_definitions(nfp_engine PRIVATE ON_LINKED_ENGINES NC_BUILD)
+target_compile_definitions(nfp_engine PRIVATE ON_LINKED_ENGINES)
+# for the modules too: Windows would look for the functions of the part-by-part engine in a DLL
+target_compile_definitions(nfp_engine PUBLIC NC_BUILD)
 set_target_properties(nfp_engine PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
 target_link_libraries(nfp_engine PUBLIC nest_geometry)
 if(MSVC)
