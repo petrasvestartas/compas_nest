@@ -32,7 +32,7 @@ Original **OpenNest** Grasshopper plugin, the C++ nesting engines, and the enhan
 ## Python binding
 
 - **nanobind** — Wenzel Jakob. C++ ↔ Python bindings. <https://github.com/wjakob/nanobind>
-- **COMPAS** & **compas_viewer** — the framework and viewer this package integrates with.
+- **COMPAS** & **[COMPAS Desktop](https://github.com/compas-dev/compas_desktop)** — the framework and viewer this package integrates with.
   <https://compas.dev>
 - **compas_cgal** — the binding/build/deploy pattern this package follows.
   <https://github.com/compas-dev/compas_cgal>

@@ -1,7 +1,6 @@
-"""Record the two examples that show a running solve, from the window of COMPAS Desktop.
+"""Record the example that shows a running solve, from the window of COMPAS Desktop.
 
-    python docs/make_images.py            # both
-    python docs/make_images.py 03         # one of them
+    python docs/make_images.py
 
 The other pictures are made by tools/screens/capture.py.
 
@@ -34,7 +33,7 @@ ROOT = Path(__file__).parent.parent
 SIZE = (1600, 1000)
 GIF_SIZE = (1440, 900)
 ANIMATED = {"03": 120, "04": 1200}  # recorded until the solve ends, or for this many seconds
-FRAMES = 21  # of a recording
+ANIMATED = {"03": 120}  # recorded until the solve ends, or for this many seconds
 
 show = Viewer.show
 
