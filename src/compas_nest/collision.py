@@ -81,6 +81,9 @@ class opennest_collision:
         For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
         against edge. Takes about 30 seconds more, at most 90; the same seed gives the same layout. Not used with
         `fit_mode` 1 and 2. `time_budget_secs` holds for this search too.
+    kerf
+        Full width of the cut. `spacing` is at least the kerf and `sheet_spacing` at least half of it. [cut_lines][compas_nest.cut_lines]
+        then gives the path of the tool, so that parts keep the size they were drawn with. 0 = no room for the cut.
 
     """
 
@@ -105,6 +108,7 @@ class opennest_collision:
         tidy: bool = True,
         exact_fit: bool = True,
         fewer_sheets: bool = True,
+        kerf: float = 0.0,
     ) -> None:
         self.iterations = iterations
         self.num_rotations = num_rotations
@@ -124,6 +128,7 @@ class opennest_collision:
         self.tidy = tidy
         self.exact_fit = exact_fit
         self.fewer_sheets = fewer_sheets
+        self.kerf = kerf
 
     def _params(self) -> Any:
         p = _nest_physics.NpParams()
@@ -156,16 +161,16 @@ class opennest_collision:
         collision_solve
 
         """
-        gaps = edge_spacing(self.spacing, self.sheet_spacing)
-        given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=False, **gaps)
-        job = _nest_physics.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps)
+        gaps, room = edge_spacing(self.spacing, self.sheet_spacing, self.kerf)
+        given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=False, **room)
+        job = _nest_physics.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps, kerf=float(self.kerf))
         params, max_sheets = self._params(), max(0, int(self.max_sheets))
         steps = bool(self.exact_fit), bool(self.tidy), bool(self.fewer_sheets)
 
         def run() -> dict[str, Any]:
             return {"layout": job.run(params, max_sheets, *steps), "overlaps": job.overlaps()}
 
-        return collision_solve(geo, sheets, job, run, given, usable)
+        return collision_solve(geo, sheets, job, run, given, usable, float(self.kerf))
 
     def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:
         """Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.

@@ -1,5 +1,6 @@
 """Containers for the parts to nest and the sheets to nest into."""
 
+import math
 import os
 import warnings
 from collections.abc import Sequence
@@ -35,7 +36,7 @@ class nest_geo(Data):
     Parameters
     ----------
     parts
-        Parts as dictionaries with `outline`, `holes`, `copies`, `rotations` and `attributes`. Use
+        Parts as dictionaries with `outline`, `holes`, `copies`, `rotations`, `grain`, `not_opposite` and `attributes`. Use
         [add_part][compas_nest.nest_geo.add_part] to add them one by one.
     name
         Name of the container.
@@ -56,6 +57,7 @@ class nest_geo(Data):
                     "copies": int(part.get("copies", 1)),
                     "rotations": int(part.get("rotations", 0)),
                     "attributes": list(part.get("attributes", [])),
+                    **({"grain": float(part["grain"]), "not_opposite": bool(part.get("not_opposite", False))} if part.get("grain") is not None else {}),
                 }
                 for part in self.parts
             ]
@@ -72,6 +74,8 @@ class nest_geo(Data):
         copies: int = 1,
         attributes: Sequence[Geometry] | None = None,
         rotations: int = 0,
+        grain: float | None = None,
+        not_opposite: bool = False,
     ) -> int:
         """Add a part.
 
@@ -86,8 +90,13 @@ class nest_geo(Data):
         attributes
             Geometry that moves with the part, such as points, lines or text.
         rotations
-            Angles this part may use. 0 = the setting of the solver. 1 = none, the part stays as drawn, for example
-            because of the grain direction. 2 = 0 and 180 degrees. 4 = quarter turns. N = steps of 360 / N degrees.
+            Angles this part may use. 0 = the setting of the solver. 1 = none, the part stays as drawn. 2 = 0 and 180 degrees. 4 = quarter turns. N = steps of 360 / N degrees.
+        grain
+            Direction of the grain of the part in the drawing, in degrees from x, counter-clockwise. The part lies with it along the
+            grain of the sheet. None = no grain, the part turns as `rotations` allows.
+        not_opposite
+            True = the grain points the same way on every part, for patterns with a top and a bottom. False = parts may also be
+            turned by 180 degrees.
 
         Returns
         -------
@@ -104,17 +113,25 @@ class nest_geo(Data):
                 "attributes": list(attributes or []),
             }
         )
+        if grain is not None:
+            if not math.isfinite(grain):
+                raise ValueError("grain must be an angle in degrees, or None, not {!r}".format(grain))
+            self.parts[-1]["grain"] = float(grain)
+            self.parts[-1]["not_opposite"] = bool(not_opposite)
         return len(self.parts) - 1
 
     def _to_arrays(self) -> dict[str, Any]:
         """Flat arrays of all parts, in the coordinates they were drawn in, for the engine bindings."""
-        arrays: dict[str, list] = {key: [] for key in ("part_sizes", "part_xy", "copies", "rotations", "part_hole_counts", "part_hole_sizes", "part_hole_xy")}
+        arrays: dict[str, list] = {key: [] for key in ("part_sizes", "part_xy", "copies", "rotations", "part_hole_counts", "part_hole_sizes", "part_hole_xy", "part_grain", "part_not_opposite")}
         for part in self.parts:
             n, xy = _ring_xy(part["outline"])
             arrays["part_sizes"].append(n)
             arrays["part_xy"] += xy
             arrays["copies"].append(max(1, int(part.get("copies", 1))))
             arrays["rotations"].append(max(0, int(part.get("rotations", 0))))
+            grain = part.get("grain")
+            arrays["part_grain"].append(math.nan if grain is None else float(grain))
+            arrays["part_not_opposite"].append(int(part.get("not_opposite", False)))
             holes = part.get("holes", [])
             arrays["part_hole_counts"].append(len(holes))
             for hole in holes:
@@ -130,7 +147,7 @@ class nest_sheets(Data):
     Parameters
     ----------
     sheets
-        Sheets as dictionaries with `outline` and `holes`. Use [add_sheet][compas_nest.nest_sheets.add_sheet] to add
+        Sheets as dictionaries with `outline`, `holes` and `grain`. Use [add_sheet][compas_nest.nest_sheets.add_sheet] to add
         them one by one.
     name
         Name of the container.
@@ -149,7 +166,7 @@ class nest_sheets(Data):
     def __from_data__(cls, data: dict[str, Any]) -> Self:
         return cls(sheets=data["sheets"])
 
-    def add_sheet(self, outline: Polyline, holes: Sequence[Polyline] | None = None, count: int | None = 1) -> int:
+    def add_sheet(self, outline: Polyline, holes: Sequence[Polyline] | None = None, count: int | None = 1, grain: float = 0.0) -> int:
         """Add a sheet.
 
         Parameters
@@ -161,6 +178,9 @@ class nest_sheets(Data):
         count
             How many of this sheet you have, all in the same place. None or 0 = as many as the parts need: the first where
             it is drawn, the others to the right of everything. See `sheets` of [nest_result][compas_nest.nest_result].
+        grain
+            Direction of the grain of the sheet in the drawing, in degrees from x, counter-clockwise. Sheets of one nest may differ by
+            90 degrees only. 0 = along x. Only counts for parts with a grain.
 
         Returns
         -------
@@ -170,15 +190,19 @@ class nest_sheets(Data):
         """
         if count is not None and count < 0:
             raise ValueError("count must not be negative")
+        if not math.isfinite(grain):
+            raise ValueError("grain must be an angle in degrees, not {!r}".format(grain))
         first = len(self.sheets)
         for _ in range(count or 1):
             self.sheets.append({"outline": outline, "holes": list(holes or [])})
+            if grain:
+                self.sheets[-1]["grain"] = float(grain)
         if not count:
             self.sheets[-1]["count"] = 0
         return first
 
     @classmethod
-    def from_size(cls, width: float, height: float, count: int | None = None, gap: float | None = None) -> Self:
+    def from_size(cls, width: float, height: float, count: int | None = None, gap: float | None = None, grain: float = 0.0) -> Self:
         """Make equal rectangular sheets, side by side.
 
         Parameters
@@ -191,6 +215,9 @@ class nest_sheets(Data):
             Number of sheets you have. None or 0 = as many as the parts need.
         gap
             Distance between sheets. None = a tenth of the width.
+        grain
+            Direction of the grain of the sheet in the drawing, in degrees from x, counter-clockwise. Sheets of one nest may differ by
+            90 degrees only. 0 = along x. Only counts for parts with a grain.
 
         Returns
         -------
@@ -201,7 +228,7 @@ class nest_sheets(Data):
         sheets = cls()
         for i in range(count or 1):
             x = i * (width + gap)
-            sheets.add_sheet(Polyline([[x, 0, 0], [x + width, 0, 0], [x + width, height, 0], [x, height, 0], [x, 0, 0]]), count=1 if count else None)
+            sheets.add_sheet(Polyline([[x, 0, 0], [x + width, 0, 0], [x + width, height, 0], [x, height, 0], [x, 0, 0]]), count=1 if count else None, grain=grain)
         if not count:
             sheets.sheets[0]["gap"] = float(gap)
         return sheets
@@ -244,7 +271,7 @@ class nest_sheets(Data):
         out = nest_sheets(name=self.name)
         for index, dx, dy in found:
             sheet = self.sheets[index]
-            out.add_sheet(sheet["outline"].translated([dx, dy, 0]), [hole.translated([dx, dy, 0]) for hole in sheet.get("holes", [])])
+            out.add_sheet(sheet["outline"].translated([dx, dy, 0]), [hole.translated([dx, dy, 0]) for hole in sheet.get("holes", [])], grain=sheet.get("grain", 0.0))
         return out, [at for at, (index, _, _) in enumerate(found) if not problems[index]]
 
     def origins(self) -> list[tuple[float, float]]:
@@ -259,13 +286,14 @@ class nest_sheets(Data):
 
     def _to_arrays(self, usable: Sequence[int]) -> dict[str, Any]:
         """Flat arrays of the sheets with these indices, each one relative to its origin, for the engine bindings."""
-        arrays: dict[str, list] = {key: [] for key in ("sheet_sizes", "sheet_xy", "sheet_hole_counts", "sheet_hole_sizes", "sheet_hole_xy")}
+        arrays: dict[str, list] = {key: [] for key in ("sheet_sizes", "sheet_xy", "sheet_hole_counts", "sheet_hole_sizes", "sheet_hole_xy", "sheet_grain")}
         origins = self.origins()
         for index in usable:
             sheet, origin = self.sheets[index], origins[index]
             n, xy = _ring_xy(sheet["outline"], *origin)
             arrays["sheet_sizes"].append(n)
             arrays["sheet_xy"] += xy
+            arrays["sheet_grain"].append(float(sheet.get("grain", 0.0)))
             holes = sheet.get("holes", [])
             arrays["sheet_hole_counts"].append(len(holes))
             for hole in holes:

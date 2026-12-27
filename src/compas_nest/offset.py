@@ -74,6 +74,8 @@ def offset_geo(geo: nest_geo, distance: float) -> nest_geo:
             copies=part.get("copies", 1),
             attributes=part.get("attributes"),
             rotations=part.get("rotations", 0),
+            grain=part.get("grain"),
+            not_opposite=part.get("not_opposite", False),
         )
     return out
 
@@ -101,5 +103,5 @@ def offset_sheets(sheets: nest_sheets, distance: float) -> nest_sheets:
         if not outline or not all(holes):
             continue
         out.add_sheet(_polyline(outline), holes=[_polyline(hole) for hole in holes])
-        out.sheets[-1].update({key: sheet[key] for key in ("count", "gap") if key in sheet})  # type: ignore[typeddict-item]
+        out.sheets[-1].update({key: sheet[key] for key in ("count", "gap", "grain") if key in sheet})  # type: ignore[typeddict-item]
     return out

@@ -44,6 +44,11 @@ class nest_result(Data):
         Pairs of parts that overlap, from the collision engine only. Do not cut a layout with overlaps.
     sheets
         The sheets of the layout: those that were given, then the copies in use of a sheet without a number.
+    kerf
+        Full width of the cut that the solver left room for. [cut_lines][compas_nest.cut_lines] uses it.
+    messages
+        What you should know about the layout, one sentence each: parts left out, a spacing raised to the kerf, holes and notches
+        that are too narrow for it.
     name
         Name of the result.
 
@@ -59,6 +64,8 @@ class nest_result(Data):
         name: str | None = None,
         overlaps: int | None = None,
         sheets: nest_sheets | None = None,
+        kerf: float = 0.0,
+        messages: list[str] | None = None,
     ) -> None:
         super().__init__(name=name)
         self.placements = placements
@@ -68,6 +75,8 @@ class nest_result(Data):
         self.fitness = fitness
         self.overlaps = overlaps
         self.sheets = sheets
+        self.kerf = kerf
+        self.messages: list[str] = messages or []
 
     @property
     def __data__(self) -> dict[str, Any]:
@@ -79,6 +88,8 @@ class nest_result(Data):
             "fitness": self.fitness,
             "overlaps": self.overlaps,
             "sheets": self.sheets,
+            "kerf": self.kerf,
+            "messages": self.messages,
         }
 
     @classmethod
@@ -91,6 +102,8 @@ class nest_result(Data):
             data.get("fitness"),
             overlaps=data.get("overlaps"),
             sheets=data.get("sheets"),
+            kerf=data.get("kerf", 0.0),
+            messages=data.get("messages"),
         )
 
     @property

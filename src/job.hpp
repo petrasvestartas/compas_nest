@@ -17,6 +17,7 @@
 #include <stdexcept>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "engines.h"
@@ -77,8 +78,9 @@ public:
         const std::vector<int> &rotations, const std::vector<int> &part_hole_counts, const std::vector<int> &part_hole_sizes,
         const std::vector<double> &part_hole_xy, const std::vector<int> &sheet_sizes, const std::vector<double> &sheet_xy,
         const std::vector<int> &sheet_hole_counts, const std::vector<int> &sheet_hole_sizes, const std::vector<double> &sheet_hole_xy,
-        double spacing, double sheet_spacing)
-        : copies(copies), spacing(spacing), sheet_spacing(sheet_spacing)
+        double spacing, double sheet_spacing,
+        const std::vector<double> &part_grain, const std::vector<int> &part_not_opposite, const std::vector<double> &sheet_grain, double kerf)
+        : copies(copies), spacing(spacing), sheet_spacing(sheet_spacing), kerf(kerf)
     {
         const std::vector<on_core::Rings> parts = rings_of({part_sizes, part_xy, part_hole_counts, part_hole_sizes, part_hole_xy}, "part");
         const std::vector<on_core::Rings> sheets = rings_of({sheet_sizes, sheet_xy, sheet_hole_counts, sheet_hole_sizes, sheet_hole_xy}, "sheet");
@@ -86,6 +88,13 @@ public:
             throw std::invalid_argument("one number of copies and one rotation limit per part are needed");
         for (const on_core::Rings &sheet : sheets) nest.add_drawn_sheet({sheet, 0}, 1);
         for (size_t i = 0; i < parts.size(); i++) nest.add_drawn_part({parts[i], 0, copies[i], rotations[i], static_cast<int>(i)});
+        // NaN = no grain
+        if (part_grain.size() != parts.size() || part_not_opposite.size() != parts.size() || sheet_grain.size() != sheets.size())
+            throw std::invalid_argument("one grain per part and per sheet is needed");
+        for (size_t i = 0; i < sheets.size(); i++)
+            if (sheet_grain[i] != 0) nest.set_sheet_grain(static_cast<int>(i), sheet_grain[i]);
+        for (size_t i = 0; i < parts.size(); i++)
+            if (!std::isnan(part_grain[i])) nest.set_part_grain(static_cast<int>(i), part_grain[i], part_not_opposite[i] != 0);
     }
 
     Layout layout() { return read(nest.live_drawn()); }     // the best one of the running solve
@@ -97,6 +106,7 @@ public:
         on_nest_options o = on_core::default_options(solver);
         o.spacing = spacing;
         o.margin = sheet_spacing;
+        o.kerf = kerf;
         return o;
     }
 
@@ -104,6 +114,13 @@ public:
     {
         nest.solve(o);
         return read(nest.drawn_result().parts);
+    }
+
+    std::vector<std::pair<int, std::string>> messages() const        // of the last run(): ON_MESSAGE_ code and one sentence
+    {
+        std::vector<std::pair<int, std::string>> out;
+        for (const auto &m : nest.messages) out.emplace_back(m.code, m.text);
+        return out;
     }
 
     on_core::NestJob nest;
@@ -134,7 +151,7 @@ private:
     }
 
     std::vector<int> copies;
-    double spacing, sheet_spacing;
+    double spacing, sheet_spacing, kerf;
 };
 
 // The class Job of a module, without its run().
@@ -144,10 +161,12 @@ inline nb::class_<Job> bind(nb::module_ &m)
     using Ints = const std::vector<int> &;
     using Numbers = const std::vector<double> &;
     return nb::class_<Job>(m, "Job")
-        .def(nb::init<Ints, Numbers, Ints, Ints, Ints, Ints, Numbers, Ints, Numbers, Ints, Ints, Numbers, double, double>(),
+        .def(nb::init<Ints, Numbers, Ints, Ints, Ints, Ints, Numbers, Ints, Numbers, Ints, Ints, Numbers, double, double, Numbers, Ints, Numbers, double>(),
              "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
-             "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a, "spacing"_a, "sheet_spacing"_a)
+             "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a, "spacing"_a, "sheet_spacing"_a,
+             "part_grain"_a, "part_not_opposite"_a, "sheet_grain"_a, "kerf"_a)
         .def("layout", &Job::layout, nb::call_guard<nb::gil_scoped_release>(), "Best layout of the running solve.")
+        .def("messages", &Job::messages, "What the user should know about the last run(): kind and sentence.")
         .def("cancel", &Job::cancel, "Ask the solve to stop soon.");
 }
 
