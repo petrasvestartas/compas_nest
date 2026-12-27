@@ -19,6 +19,7 @@ hide: [toc]
   `cut_lines(result, tolerance=0.5)` for outlines in millimetres.
 - For exact sizes give the solver the full width of the cut, for example `opennest(kerf=2)`: `cut_lines(result)` is then the path of the tool.
 - Every part is cut all around, also where it lies on the edge of the sheet.
+- `check_cuts(result, kerf=2)` says what would go wrong, in plain words: parts too near, edges and corners the tool does not reach, grain, kerf set twice.
 - `cut_lines` also takes polylines from anywhere else.
 
 !!! warning "Before you cut"

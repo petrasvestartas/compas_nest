@@ -57,7 +57,7 @@ class nest_geo(Data):
                     "copies": int(part.get("copies", 1)),
                     "rotations": int(part.get("rotations", 0)),
                     "attributes": list(part.get("attributes", [])),
-                    **({"grain": float(part["grain"]), "not_opposite": bool(part.get("not_opposite", False))} if part.get("grain") is not None else {}),
+                    **({"grain": float(part.get("grain", 0.0)), "not_opposite": bool(part.get("not_opposite", False))} if part.get("grain") is not None else {}),
                 }
                 for part in self.parts
             ]
@@ -122,7 +122,9 @@ class nest_geo(Data):
 
     def _to_arrays(self) -> dict[str, Any]:
         """Flat arrays of all parts, in the coordinates they were drawn in, for the engine bindings."""
-        arrays: dict[str, list] = {key: [] for key in ("part_sizes", "part_xy", "copies", "rotations", "part_hole_counts", "part_hole_sizes", "part_hole_xy", "part_grain", "part_not_opposite")}
+        arrays: dict[str, list] = {
+            key: [] for key in ("part_sizes", "part_xy", "copies", "rotations", "part_hole_counts", "part_hole_sizes", "part_hole_xy", "part_grain", "part_not_opposite")
+        }
         for part in self.parts:
             n, xy = _ring_xy(part["outline"])
             arrays["part_sizes"].append(n)

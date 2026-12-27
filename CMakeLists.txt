@@ -93,6 +93,7 @@ add_library(nfp_engine STATIC
     "${CORE_DIR}/nest_kerf.cpp"
     "${CORE_DIR}/nest_report.cpp"
     "${CORE_DIR}/nest_solve.cpp"
+    "${CORE_DIR}/pack_together.cpp"
     "${CORE_DIR}/sheet_groups.cpp"
     "${CORE_DIR}/fewer_sheets.cpp"
     "${CORE_DIR}/constructive_fill.cpp"
@@ -129,10 +130,13 @@ endfunction()
 nest_module(_nest_physics "${PHYSICS_DIR}/nest_physics_capi.cpp")
 target_link_libraries(_nest_physics PRIVATE nfp_engine)
 
-# NFP engine, and the cutting lines and labels of its library
+# NFP engine, and the cutting lines, labels and check before cutting of its library
 nest_module(_nfp_nest
+    "${CORE_DIR}/check_cuts.cpp"
     "${CORE_DIR}/cut_lines.cpp"
-    "${CORE_DIR}/part_labels.cpp")
+    "${CORE_DIR}/part_labels.cpp"
+    "${CORE_DIR}/tool_path.cpp"
+    "${CORE_DIR}/tool_room.cpp")
 target_link_libraries(_nfp_nest PRIVATE nfp_engine)
 
 # Part-by-part engine

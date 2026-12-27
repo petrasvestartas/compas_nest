@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "capi/nfp_nest_capi.h"
+#include "check_cuts.h"
 #include "cut_lines.h"
 #include "kerf.h"
 #include "part_labels.h"
@@ -316,4 +317,46 @@ NB_MODULE(_nfp_nest, m)
         },
         "line_counts"_a, "sizes"_a, "xy"_a, "kinds"_a, "boxes"_a, "height"_a, "min_height"_a, "moved_parts"_a, "moves"_a,
         "A place for a text inside every part, moved with its copies. Kinds: 0 outline or hole, 1 line to keep clear of.");
+
+    // check_cuts(...) -> per finding (kind, (level, part, copy, other part, other copy, sheet, ring, edge, count), on the sheet, x, y, amount, text), summary
+    using Rings = std::vector<std::vector<double>>;
+    using Drawn = std::tuple<std::string, Rings, Rings, double, bool, int>;
+    using Numbers = std::tuple<int, int, int, int, int, int, int, int, int>;
+    m.def(
+        "check_cuts",
+        [](const std::vector<std::pair<Rings, double>> &sheets, const std::vector<Drawn> &parts,
+           const std::vector<std::tuple<int, int, std::vector<double>>> &placed, const Rings &lines, double kerf, double tolerance, int first_number)
+        {
+            on_core::CheckInput in;
+            in.lines = lines;
+            in.kerf = kerf;
+            in.tolerance = tolerance;
+            in.first_number = first_number;
+            for (const auto &[rings, grain] : sheets) in.sheets.push_back({rings, grain});
+            for (const auto &[name, rings, marks, grain, one_way, copies] : parts)
+            {
+                on_core::CheckPart part;
+                part.name = name;
+                part.rings = rings;
+                part.marks = marks;
+                part.grain = grain;
+                part.one_way = one_way;
+                part.copies = copies;
+                in.parts.push_back(std::move(part));
+            }
+            for (const auto &[part, sheet, m] : placed)
+            {
+                if (part < 0 || part >= static_cast<int>(parts.size()) || sheet >= static_cast<int>(sheets.size()) || m.size() != 6)
+                    throw std::invalid_argument("check_cuts: a placement names a part or sheet that is not there");
+                in.placed.push_back({part, sheet, {m[0], m[1], m[2], m[3], m[4], m[5], 0.0}});
+            }
+            const on_core::CheckResult result = on_core::check_cuts(in);
+            std::vector<std::tuple<int, Numbers, bool, double, double, double, std::string>> out;
+            for (const on_core::Finding &f : result.findings)
+                out.emplace_back(f.kind, Numbers{f.level, f.part, f.copy, f.other_part, f.other_copy, f.sheet, f.ring, f.edge, f.count},
+                                 f.placed, f.x, f.y, f.amount, f.text);
+            return std::make_pair(std::move(out), result.summary);
+        },
+        "sheets"_a, "parts"_a, "placed"_a, "lines"_a, "kerf"_a, "tolerance"_a, "first_number"_a, nb::call_guard<nb::gil_scoped_release>(),
+        "What would go wrong when a nest is cut.");
 }

@@ -101,6 +101,7 @@ nav:
       - Unroll: api/compas_nest.unroll.md
       - Pack: api/compas_nest.pack.md
       - Cutting lines: api/compas_nest.cutting.md
+      - Check before cutting: api/compas_nest.checking.md
       - Labels: api/compas_nest.labels.md
       - Text: api/compas_nest.text.md
       - Viewer: api/compas_nest.viewer.md

@@ -225,3 +225,14 @@ def place_labels(
     """
     A place for a text inside every part, moved with its copies. Kinds: 0 outline or hole, 1 line to keep clear of.
     """
+
+def check_cuts(
+    sheets: Sequence[tuple[Sequence[Sequence[float]], float]],
+    parts: Sequence[tuple[str, Sequence[Sequence[float]], Sequence[Sequence[float]], float, bool, int]],
+    placed: Sequence[tuple[int, int, Sequence[float]]],
+    lines: Sequence[Sequence[float]],
+    kerf: float,
+    tolerance: float,
+    first_number: int,
+) -> tuple[list[tuple[int, tuple[int, int, int, int, int, int, int, int, int], bool, float, float, float, str]], str]:
+    """What would go wrong when a nest is cut."""

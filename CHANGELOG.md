@@ -16,6 +16,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 * `kerf` in all three solvers: room for the width of the cut. `cut_lines` then gives the path of the tool, and parts keep the size they were drawn with.
 * `grain` and `not_opposite` of `nest_geo.add_part`, `grain` of `nest_sheets.add_sheet` and `from_size`: parts lie with their grain along that of the sheet.
+* `check_cuts(result)` says what would go wrong when the nest is cut, with the place and a sentence for each: parts closer than the kerf, edges and corners the
+  tool does not reach, parts over the edge or against the grain, engravings outside a part, a kerf that is set twice. The same check as in Grasshopper and Rhino.
 * `messages` of `nest_result`: parts left out, a spacing raised to the kerf, holes and notches that are too narrow for it.
 
 ### Changed

@@ -23,6 +23,9 @@ TEMP = os.path.abspath(os.path.join(HOME, "temp"))
 from .datastructures import nest_geo  # noqa: E402
 from .datastructures import nest_sheets  # noqa: E402
 from .result import nest_result  # noqa: E402
+from .checking import check_cuts  # noqa: E402
+from .checking import check_result  # noqa: E402
+from .checking import finding  # noqa: E402
 from .collision import collision_solve  # noqa: E402
 from .collision import opennest_collision  # noqa: E402
 from .constructive import constructive_solve  # noqa: E402
@@ -56,6 +59,9 @@ __all__ = [
     "constructive_solve",
     "cut_lines",
     "cut_result",
+    "check_cuts",
+    "check_result",
+    "finding",
     "part_labels",
     "offset_polyline",
     "offset_geo",

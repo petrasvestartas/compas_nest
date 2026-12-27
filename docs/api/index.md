@@ -12,6 +12,7 @@ Everything below can be imported from `compas_nest`, except the viewer.
 - [Unroll](compas_nest.unroll.md): `unroll`, `unroll_result`, curved surfaces laid flat
 - [Pack](compas_nest.pack.md): `pack`, parts in rows without nesting
 - [Cutting lines](compas_nest.cutting.md): `cut_lines`, `cut_result`, shared lines of touching parts cut once
+- [Check before cutting](compas_nest.checking.md): `check_cuts`, `check_result`, `finding`, what would go wrong with your kerf
 - [Labels](compas_nest.labels.md): `part_labels`, a name or number on every nested part
 - [Text](compas_nest.text.md): `text_to_polylines`, engraving font
 - [Viewer](compas_nest.viewer.md): `add_result`, `add_cut_lines`, `show` and `animate` in `compas_nest.viewer`, for COMPAS Desktop
