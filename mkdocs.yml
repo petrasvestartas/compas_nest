@@ -92,6 +92,7 @@ nav:
   - API Reference:
       - api/index.md
       - Data structures: api/compas_nest.datastructures.md
+      - Files: api/compas_nest.files.md
       - NFP engine: api/compas_nest.nfp.md
       - Collision engine: api/compas_nest.collision.md
       - Part-by-part engine: api/compas_nest.constructive.md

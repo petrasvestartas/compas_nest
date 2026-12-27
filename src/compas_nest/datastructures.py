@@ -13,6 +13,7 @@ from compas.geometry import Polyline
 
 from compas_nest import _nfp_nest
 
+from .files import read_polygons
 from .types import Part
 from .types import Sheet
 
@@ -66,6 +67,27 @@ class nest_geo(Data):
     @classmethod
     def __from_data__(cls, data: dict[str, Any]) -> Self:
         return cls(parts=data["parts"])
+
+    @classmethod
+    def from_file(cls, path: str | os.PathLike[str], tolerance: float = 0.0) -> Self:
+        """Read parts from an OBJ, PLY or JSON file, one of every polygon. See [read_polygons][compas_nest.read_polygons].
+
+        Parameters
+        ----------
+        path
+            The file.
+        tolerance
+            A length: smaller differences do not count. 0 = 1 / 100000 of the size of the file.
+
+        Returns
+        -------
+        nest_geo
+
+        """
+        geo = cls()
+        for polygon in read_polygons(path, tolerance):
+            geo.add_part(polygon["outline"], polygon["holes"])
+        return geo
 
     def add_part(
         self,
@@ -202,6 +224,27 @@ class nest_sheets(Data):
         if not count:
             self.sheets[-1]["count"] = 0
         return first
+
+    @classmethod
+    def from_file(cls, path: str | os.PathLike[str], tolerance: float = 0.0) -> Self:
+        """Read sheets from an OBJ, PLY or JSON file, one of every polygon. See [read_polygons][compas_nest.read_polygons].
+
+        Parameters
+        ----------
+        path
+            The file.
+        tolerance
+            A length: smaller differences do not count. 0 = 1 / 100000 of the size of the file.
+
+        Returns
+        -------
+        nest_sheets
+
+        """
+        sheets = cls()
+        for polygon in read_polygons(path, tolerance):
+            sheets.add_sheet(polygon["outline"], polygon["holes"])
+        return sheets
 
     @classmethod
     def from_size(cls, width: float, height: float, count: int | None = None, gap: float | None = None, grain: float = 0.0) -> Self:

@@ -8,7 +8,7 @@ from compas.geometry import Geometry
 from compas.geometry import Polyline
 from compas.geometry import Transformation
 
-__all__ = ["FlatPart", "Label", "Part", "PlacedPart", "PlacedSheet", "Placement", "Sheet"]
+__all__ = ["FilePolygon", "FlatPart", "Label", "Part", "PlacedPart", "PlacedSheet", "Placement", "Sheet"]
 
 
 class Part(TypedDict):
@@ -74,6 +74,14 @@ class Label(TypedDict):
     angle: float
     height: float
     polylines: list[Polyline]
+
+
+class FilePolygon(TypedDict):
+    """An outline with holes from a file, see [read_polygons][compas_nest.read_polygons]. `name` is that of its object, or empty."""
+
+    name: str
+    outline: Polyline
+    holes: list[Polyline]
 
 
 class FlatPart(TypedDict):
