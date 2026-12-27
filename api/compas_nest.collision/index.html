@@ -1816,6 +1816,8 @@
       
         
       
+        
+      
     
     
     
@@ -2298,6 +2300,34 @@
     
   
     Cutting lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
   
 
     
@@ -3046,14 +3076,49 @@ False = the layout as the search left it.</p>
             <td>
               <div class="doc-md-description">
                 <p>When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
-a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts or needs fewer sheets.
-The search is the one of <code>opennest</code>. It is stopped after a tenth of the time of the solve, 0.25 to 3 seconds;
-a job that needs longer may then give different layouts for the same seed.
+a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts, needs less sheet area, or
+leaves a larger rest. The search is the one of <code>opennest</code>; it takes typically a few seconds,
+up to about 23 seconds for a large job on a busy computer, and at most as long again as a <code>time_budget_secs</code> that you give.
 Not used with <code>fit_mode=1</code>.</p>
               </div>
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fewer_sheets</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
+against edge. Takes about 40 seconds more, at most two minutes; the same seed gives the same layout. Not used with
+<code>fit_mode</code> 1 and 2. <code>time_budget_secs</code> holds for this search too.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kerf</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Full width of the cut. <code>spacing</code> is at least the kerf and <code>sheet_spacing</code> at least half of it. <a class="autorefs autorefs-internal" title="            cut_lines" href="../compas_nest.cutting/#compas_nest.cut_lines">cut_lines</a>
+then gives the path of the tool, so that parts keep the size they were drawn with. 0 = no room for the cut.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
             </td>
           </tr>
       </tbody>

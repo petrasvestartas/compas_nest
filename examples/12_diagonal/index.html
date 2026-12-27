@@ -1851,6 +1851,8 @@
       
         
       
+        
+      
     
     
     
@@ -2192,6 +2194,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/compas_nest.labels/" class="md-nav__link">
         
   
@@ -2498,7 +2528,7 @@
 
 
 <h1 id="longer-than-the-sheet">Longer than the sheet<a class="headerlink" href="#longer-than-the-sheet" title="Permanent link">&para;</a></h1>
-<p>The beam is longer than the sheet. <code>opennest</code> finds the angle at which it fits.</p>
+<p>The beam is longer than the sheet. With <code>smart_rotations=True</code>, <code>opennest</code> finds the angle at which it fits.</p>
 <p><a href="../../images/12_diagonal.png"><img alt="Longer than the sheet: the script in VS Code and its result in COMPAS Desktop" class="wide" loading="lazy" src="../../images/12_diagonal.png" /><img alt="Longer than the sheet" class="tall" loading="lazy" src="../../images/12_diagonal_tall.png" /></a></p>
 <p><a class="md-button" download="12_diagonal.py" href="../../files/12_diagonal.py">Download the script</a></p>
 <div class="highlight"><span class="filename">12_diagonal.py</span><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
@@ -2524,7 +2554,7 @@
 <span class="n">parts</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">outline</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">200</span><span class="p">)),</span> <span class="n">copies</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
 <span class="n">sheets</span> <span class="o">=</span> <span class="n">nest_sheets</span><span class="o">.</span><span class="n">from_size</span><span class="p">(</span><span class="mi">1200</span><span class="p">,</span> <span class="mi">800</span><span class="p">)</span>
 
-<span class="n">result</span> <span class="o">=</span> <span class="n">opennest</span><span class="p">(</span><span class="n">spacing</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">opennest</span><span class="p">(</span><span class="n">spacing</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">smart_rotations</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"beam at"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">placed</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"angle"</span><span class="p">]),</span> <span class="mi">1</span><span class="p">))</span>
 
 <span class="n">scene</span> <span class="o">=</span> <span class="n">Scene</span><span class="p">()</span>
@@ -2533,7 +2563,7 @@
 </code></pre></div>
 <details class="note">
 <summary>More</summary>
-<p>A part with its own limit gets only the steps of that limit: with <code>rotations=12</code> it fits at 30 degrees, with <code>rotations=8</code> it stays out. <code>opennest_collision</code> finds the angle as well, <code>opennest_constructive</code> needs a fitting step or a list of angles. Parts without a place are in <code>result.unplaced</code>.</p>
+<p>Without it, and with an own limit of the part, only the steps count: with <code>rotations=12</code> it fits at 30 degrees, with <code>rotations=8</code> it stays out. <code>opennest_collision</code> finds the angle as well, <code>opennest_constructive</code> needs a fitting step or a list of angles. Parts without a place are in <code>result.unplaced</code>.</p>
 </details>
 
 

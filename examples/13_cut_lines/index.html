@@ -1851,6 +1851,8 @@
       
         
       
+        
+      
     
     
     
@@ -2172,6 +2174,34 @@
     
   
     Cutting lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
   
 
     
@@ -2542,12 +2572,15 @@
 <li>Nest with <code>spacing=0</code>, so that the parts touch.</li>
 <li><code>opennest</code> places parts so that they really touch. <code>opennest_collision</code> leaves small gaps: use
   <code>cut_lines(result, tolerance=0.5)</code> for outlines in millimetres.</li>
+<li>For exact sizes give the solver the full width of the cut, for example <code>opennest(kerf=2)</code>: <code>cut_lines(result)</code> is then the path of the tool.</li>
 <li>Every part is cut all around, also where it lies on the edge of the sheet.</li>
+<li><code>check_cuts(result, kerf=2)</code> says what would go wrong, in plain words: parts too near, edges and corners the tool does not reach, grain, kerf set twice.</li>
 <li><code>cut_lines</code> also takes polylines from anywhere else.</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Before you cut</p>
-<p>A cut has a width, the kerf. On a shared line each part loses half of it: for exact sizes, nest with a distance. Parts can
+<p>Without <code>kerf</code>, each part loses half of the width of the cut on a shared line. With it, the laser software must not compensate
+a second time: set its kerf offset to 0. Parts can
 move when they are cut loose, so use tabs or hold the sheet down.</p>
 </div>
 

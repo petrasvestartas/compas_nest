@@ -1816,6 +1816,8 @@
       
         
       
+        
+      
     
     
     
@@ -2270,6 +2272,34 @@
     
   
     Cutting lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
   
 
     
@@ -2828,6 +2858,39 @@ that were not placed.</p>
             <td>
               <div class="doc-md-description">
                 <p>The sheets of the layout: those that were given, then the copies in use of a sheet without a number.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kerf</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Full width of the cut that the solver left room for. <a class="autorefs autorefs-internal" title="            cut_lines" href="../compas_nest.cutting/#compas_nest.cut_lines">cut_lines</a> uses it.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>messages</code>
+            </td>
+            <td>
+                  <code><span title="list">list</span>[<span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What you should know about the layout, one sentence each: parts left out, a spacing raised to the kerf, holes and notches
+that are too narrow for it.</p>
               </div>
             </td>
             <td>

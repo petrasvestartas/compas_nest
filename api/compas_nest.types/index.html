@@ -1816,6 +1816,8 @@
       
         
       
+        
+      
     
     
     
@@ -2140,6 +2142,34 @@
     
   
     Cutting lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
   
 
     
@@ -2718,7 +2748,8 @@
 
 
 
-        <p>A part to nest. <code>rotations</code> limits its angles, see <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a>.</p>
+        <p>A part to nest. <code>rotations</code> limits its angles, see <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a>. <code>grain</code> and <code>not_opposite</code> are only there when
+the part has a grain.</p>
 
 
 
@@ -2766,7 +2797,8 @@
 
 
 
-        <p>A sheet to nest into. Parts stay out of the holes. <code>count</code> = 0: as many of it as the parts need, <code>gap</code> apart.</p>
+        <p>A sheet to nest into. Parts stay out of the holes. <code>count</code> = 0: as many of it as the parts need, <code>gap</code> apart.
+<code>grain</code> in degrees, only there when it is not 0.</p>
 
 
 

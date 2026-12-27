@@ -1816,6 +1816,8 @@
       
         
       
+        
+      
     
     
     
@@ -2318,6 +2320,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../compas_nest.labels/" class="md-nav__link">
         
   
@@ -2778,17 +2808,17 @@ component of the same engine is OpenNestConstructive.</p>
                 <code>time_budget_secs</code>
             </td>
             <td>
-                  <code><span title="float">float</span></code>
+                  <code><span title="float">float</span> | None</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Time limit in seconds. The solve takes all of it, also for a small job, unless <code>restarts</code> ends it. If the time is
-too short to place everything once, parts stay unplaced. 0 = no limit, then the same input gives the same layout
-as long as <code>workers</code> is 1.</p>
+                <p>Time limit in seconds. None = 10, and the search of <code>fewer_sheets</code> on top. The solve takes all of it, also for
+a small job, unless <code>restarts</code> ends it. If the time is too short to place everything once, parts stay
+unplaced. 0 = no limit, then the same input gives the same layout as long as <code>workers</code> is 1.</p>
               </div>
             </td>
             <td>
-                  <code>10.0</code>
+                  <code>None</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -2800,12 +2830,13 @@ as long as <code>workers</code> is 1.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of angles per part, in steps of 360 / <code>rotations</code> degrees. 1 = parts stay as drawn, 0 = the default. <code>rotations</code> of
-<a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a> goes first.</p>
+                <p>Number of angles per part, in steps of 360 / <code>rotations</code> degrees. An exact limit, except with <code>align_rotations</code>: a part
+that fits at none of them is left out. 1 = parts stay as drawn. 0 = no limit: steps of 45 degrees, and any angle in the search of
+<code>fewer_sheets</code>. <code>rotations</code> of <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a> goes first.</p>
               </div>
             </td>
             <td>
-                  <code>8</code>
+                  <code>0</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -3051,9 +3082,9 @@ part goes to an earlier sheet than the part before it. <code>layout_search</code
             <td>
               <div class="doc-md-description">
                 <p>When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
-a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts or needs fewer sheets.
-The search is the one of <code>opennest</code>. It is stopped after a tenth of the time of the solve, 0.25 to 3 seconds;
-a job that needs longer may then give different layouts for the same seed.
+a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts, needs less sheet area, or
+leaves a larger rest. The search is the one of <code>opennest</code>; it takes typically a few seconds,
+up to about 23 seconds for a large job on a busy computer, and at most as long again as a <code>time_budget_secs</code> that you give.
 Not used if <code>angles</code> leave out 0.</p>
               </div>
             </td>
@@ -3075,6 +3106,42 @@ Not used if <code>angles</code> leave out 0.</p>
             </td>
             <td>
                   <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fewer_sheets</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
+against edge in the steps of <code>rotations</code>. 0, or more than 2 with <code>align_rotations</code>, = any angle. Takes about 40
+seconds more, at most 120; the same seed gives the same layout. Not used with <code>input_order</code> and <code>angles</code>. A
+<code>time_budget_secs</code> that you give holds for this search too.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kerf</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Full width of the cut. <code>spacing</code> is at least the kerf and <code>sheet_spacing</code> at least half of it. <a class="autorefs autorefs-internal" title="            cut_lines" href="../compas_nest.cutting/#compas_nest.cut_lines">cut_lines</a>
+then gives the path of the tool, so that parts keep the size they were drawn with. 0 = no room for the cut.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
             </td>
           </tr>
       </tbody>

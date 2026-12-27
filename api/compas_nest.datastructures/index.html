@@ -1816,6 +1816,8 @@
       
         
       
+        
+      
     
     
     
@@ -2296,6 +2298,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../compas_nest.labels/" class="md-nav__link">
         
   
@@ -2737,7 +2767,7 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Parts as dictionaries with <code>outline</code>, <code>holes</code>, <code>copies</code>, <code>rotations</code> and <code>attributes</code>. Use
+                <p>Parts as dictionaries with <code>outline</code>, <code>holes</code>, <code>copies</code>, <code>rotations</code>, <code>grain</code>, <code>not_opposite</code> and <code>attributes</code>. Use
 <a class="autorefs autorefs-internal" title="            add_part" href="#compas_nest.nest_geo.add_part">add_part</a> to add them one by one.</p>
               </div>
             </td>
@@ -2793,7 +2823,7 @@
 
 
 <a href="#compas_nest.nest_geo.add_part" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_part</span><span class="p">(</span><span class="n">outline</span><span class="p">:</span> <span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">,</span> <span class="n">holes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">copies</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">attributes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Geometry">Geometry</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">rotations</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_part</span><span class="p">(</span><span class="n">outline</span><span class="p">:</span> <span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">,</span> <span class="n">holes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">copies</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">attributes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Geometry">Geometry</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">rotations</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">grain</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">not_opposite</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2885,12 +2915,45 @@
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Angles this part may use. 0 = the setting of the solver. 1 = none, the part stays as drawn, for example
-because of the grain direction. 2 = 0 and 180 degrees. 4 = quarter turns. N = steps of 360 / N degrees.</p>
+                <p>Angles this part may use. 0 = the setting of the solver. 1 = none, the part stays as drawn. 2 = 0 and 180 degrees. 4 = quarter turns. N = steps of 360 / N degrees.</p>
               </div>
             </td>
             <td>
                   <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>grain</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Direction of the grain of the part in the drawing, in degrees from x, counter-clockwise. The part lies with it along the
+grain of the sheet. None = no grain, the part turns as <code>rotations</code> allows.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>not_opposite</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>True = the grain points the same way on every part, for patterns with a top and a bottom. False = parts may also be
+turned by 180 degrees.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
             </td>
           </tr>
       </tbody>
@@ -2972,7 +3035,7 @@ because of the grain direction. 2 = 0 and 180 degrees. 4 = quarter turns. N = st
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Sheets as dictionaries with <code>outline</code> and <code>holes</code>. Use <a class="autorefs autorefs-internal" title="            add_sheet" href="#compas_nest.nest_sheets.add_sheet">add_sheet</a> to add
+                <p>Sheets as dictionaries with <code>outline</code>, <code>holes</code> and <code>grain</code>. Use <a class="autorefs autorefs-internal" title="            add_sheet" href="#compas_nest.nest_sheets.add_sheet">add_sheet</a> to add
 them one by one.</p>
               </div>
             </td>
@@ -3052,7 +3115,7 @@ them one by one.</p>
 
 
 <a href="#compas_nest.nest_sheets.add_sheet" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_sheet</span><span class="p">(</span><span class="n">outline</span><span class="p">:</span> <span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">,</span> <span class="n">holes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">add_sheet</span><span class="p">(</span><span class="n">outline</span><span class="p">:</span> <span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">,</span> <span class="n">holes</span><span class="p">:</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">grain</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="int">int</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3120,6 +3183,23 @@ it is drawn, the others to the right of everything. See <code>sheets</code> of <
                   <code>1</code>
             </td>
           </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>grain</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Direction of the grain of the sheet in the drawing, in degrees from x, counter-clockwise. Sheets of one nest may differ by
+90 degrees only. 0 = along x. Only counts for parts with a grain.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
+            </td>
+          </tr>
       </tbody>
     </table>
 
@@ -3163,7 +3243,7 @@ it is drawn, the others to the right of everything. See <code>sheets</code> of <
   </span>
 
 <a href="#compas_nest.nest_sheets.from_size" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_size</span><span class="p">(</span><span class="n">width</span><span class="p">:</span> <span class="n"><span title="float">float</span></span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n"><span title="float">float</span></span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">gap</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Self">Self</span></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">from_size</span><span class="p">(</span><span class="n">width</span><span class="p">:</span> <span class="n"><span title="float">float</span></span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n"><span title="float">float</span></span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="n"><span title="int">int</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">gap</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">grain</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="typing.Self">Self</span></span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -3244,6 +3324,23 @@ it is drawn, the others to the right of everything. See <code>sheets</code> of <
             </td>
             <td>
                   <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>grain</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Direction of the grain of the sheet in the drawing, in degrees from x, counter-clockwise. Sheets of one nest may differ by
+90 degrees only. 0 = along x. Only counts for parts with a grain.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
             </td>
           </tr>
       </tbody>

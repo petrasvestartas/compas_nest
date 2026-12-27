@@ -1816,6 +1816,8 @@
       
         
       
+        
+      
     
     
     
@@ -2329,6 +2331,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../compas_nest.labels/" class="md-nav__link">
         
   
@@ -2821,14 +2851,13 @@ engine is OpenNest2.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Number of angles per part, in steps of 360 / <code>rotations</code> degrees. 1 = parts stay as drawn, 0 = the default. A part that fits on
-no sheet at any of the steps gets an angle at which it fits, for example a long part that only fits
-diagonally. To limit a part strictly, use <code>rotations</code> of
-<a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a>.</p>
+                <p>Number of angles per part, in steps of 360 / <code>rotations</code> degrees. An exact limit, except with <code>smart_rotations</code>: a part
+that fits at none of them is left out. 1 = parts stay as drawn. 0 = no limit: steps of 45 degrees, and any angle in the search of
+<code>fewer_sheets</code>. <code>rotations</code> of <a class="autorefs autorefs-internal" title="            add_part" href="../compas_nest.datastructures/#compas_nest.nest_geo.add_part">nest_geo.add_part</a> goes first.</p>
               </div>
             </td>
             <td>
-                  <code>8</code>
+                  <code>0</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -3082,7 +3111,7 @@ is too small for it, or has a hole that cannot be grown by it, is not used, and 
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Time limit in seconds, in place of <code>generations</code>. 0 = no limit.</p>
+                <p>Time limit in seconds for all <code>attempts</code> together, in place of <code>generations</code>. 0 = no limit.</p>
               </div>
             </td>
             <td>
@@ -3294,6 +3323,76 @@ further apart, and never more than <code>curve_tolerance</code>. Corners and str
             </td>
             <td>
                   <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>attempts</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Complete searches from different orders of the parts. The best layout is kept: more parts placed, then less sheet area,
+then the larger rest of a sheet. 0 = 3, and 1 for more than 1000 parts or with another <code>mode</code> than 1.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>any_sheet_order</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The sheets may be used in any order: the largest ones first are tried as well. False = in the order you added them.
+No effect with <code>input_order</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>fewer_sheets</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
+against edge in the steps of <code>rotations</code>. 0, or more than 2 with <code>smart_rotations</code>, = any angle. Takes about 40
+seconds more, at most 120; the same seed gives the same layout. Not used with <code>input_order</code> and another <code>mode</code> than 1.
+<code>time_budget_secs</code> holds for this search too.</p>
+              </div>
+            </td>
+            <td>
+                  <code>True</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kerf</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Full width of the cut. <code>spacing</code> is at least the kerf and <code>sheet_spacing</code> at least half of it. <a class="autorefs autorefs-internal" title="            cut_lines" href="../compas_nest.cutting/#compas_nest.cut_lines">cut_lines</a>
+then gives the path of the tool, so that parts keep the size they were drawn with. 0 = no room for the cut.</p>
+              </div>
+            </td>
+            <td>
+                  <code>0.0</code>
             </td>
           </tr>
       </tbody>

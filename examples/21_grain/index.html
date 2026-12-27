@@ -1851,6 +1851,8 @@
       
         
       
+        
+      
     
     
     
@@ -2172,6 +2174,34 @@
     
   
     Cutting lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
   
 
     
@@ -2535,6 +2565,8 @@
 <span class="n">add_result</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
 <span class="n">show</span><span class="p">(</span><span class="n">scene</span><span class="p">)</span>
 </code></pre></div>
+<p>For parts drawn in any direction: <code>add_part(outline, grain=30)</code> in degrees from X, and <code>add_sheet(outline, grain=90)</code>. The solver lays them along each other;
+<code>not_opposite=True</code> forbids half turns.</p>
 
 
 

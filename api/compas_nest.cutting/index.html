@@ -18,7 +18,7 @@
         <link rel="prev" href="../compas_nest.pack/">
       
       
-        <link rel="next" href="../compas_nest.labels/">
+        <link rel="next" href="../compas_nest.checking/">
       
       
         
@@ -1816,6 +1816,8 @@
       
         
       
+        
+      
     
     
     
@@ -2257,6 +2259,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../compas_nest.checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check before cutting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../compas_nest.labels/" class="md-nav__link">
         
   
@@ -2627,20 +2657,20 @@
 
 
 <a href="#compas_nest.cut_lines" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="doc-signature highlight"><pre><span></span><code><span class="nf">cut_lines</span><span class="p">(</span><span class="n">layout</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span> <span class="o">|</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">],</span> <span class="n">tolerance</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            cut_result (compas_nest.cutting.cut_result)" href="#compas_nest.cut_result">cut_result</a></span>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">cut_lines</span><span class="p">(</span><span class="n">layout</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_result (compas_nest.result.nest_result)" href="../compas_nest.result/#compas_nest.nest_result">nest_result</a></span> <span class="o">|</span> <span class="n"><span title="collections.abc.Sequence">Sequence</span></span><span class="p">[</span><span class="n"><span title="compas.geometry.Polyline">Polyline</span></span><span class="p">],</span> <span class="n">tolerance</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="n"><span title="bool">bool</span></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">sheets</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="            nest_sheets (compas_nest.datastructures.nest_sheets)" href="../compas_nest.datastructures/#compas_nest.nest_sheets">nest_sheets</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">kerf</span><span class="p">:</span> <span class="n"><span title="float">float</span></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-internal" title="            cut_result (compas_nest.cutting.cut_result)" href="#compas_nest.cut_result">cut_result</a></span>
 </code></pre></div>
 
     <div class="doc doc-contents first">
 
         <p>Turn parts that touch into cutting lines in which every shared line appears only once.</p>
 <p>The lines are joined to as few polylines as possible, so a laser cuts less and starts less often. Nest with
-<code>spacing=0</code>, so that parts touch. <a class="autorefs autorefs-internal" title="            opennest" href="../compas_nest.nfp/#compas_nest.opennest">opennest</a> suits best, because its parts really touch.
+the <code>kerf</code> of your machine, or with <code>spacing=0</code> if the width of the cut does not matter. <a class="autorefs autorefs-internal" title="            opennest" href="../compas_nest.nfp/#compas_nest.opennest">opennest</a> suits best, because its parts really touch.
 <a class="autorefs autorefs-internal" title="            opennest_collision" href="../compas_nest.collision/#compas_nest.opennest_collision">opennest_collision</a> leaves small gaps: use a tolerance of about 0.5 mm, in the unit
 of your outlines.</p>
 <p>Before you cut:</p>
 <ul>
-<li>A cut has a width, the kerf. On a shared line each part loses half of it, and the machine cannot compensate for
-  that, because there is a part on both sides. For exact sizes, nest with a distance and do not use this function.</li>
+<li>A cut has a width, the kerf. Without <code>kerf</code>, each part loses half of it on a shared line, and the machine cannot
+  compensate for that, because there is a part on both sides.</li>
 <li>Parts can move when they are cut loose, and a neighbour that uses the same line is then cut wrong. Use tabs, or
   hold the sheet down.</li>
 <li>Lines that cross are not split. Do not use layouts with overlapping parts.</li>
@@ -2721,6 +2751,24 @@ come before its outline, and sheets one after the other.</p>
               <div class="doc-md-description">
                 <p>The sheets of the layout. They only give the lines of polylines their <code>sheet_ids</code>; a result knows its sheets.
 Parts are always cut all around, also on the edge of a sheet.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>kerf</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Full width of the cut, the same as in the solver. The lines become the path of the tool, so that parts keep the size they were
+drawn with. Set the kerf offset of the laser software to 0. None = the kerf of the result, and 0 for polylines.
+0 = the outlines themselves.</p>
               </div>
             </td>
             <td>
@@ -3080,13 +3128,13 @@ Parts are always cut all around, also on the edge of a sheet.</p>
         
         
           
-          <a href="../compas_nest.labels/" class="md-footer__link md-footer__link--next" aria-label="Next: Labels">
+          <a href="../compas_nest.checking/" class="md-footer__link md-footer__link--next" aria-label="Next: Check before cutting">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Labels
+                Check before cutting
               </div>
             </div>
             <div class="md-footer__button md-icon">

@@ -21,7 +21,7 @@ parts.add_part(beam)
 parts.add_part(outline((0, 0), (300, 0), (0, 200)), copies=6)
 sheets = nest_sheets.from_size(1200, 800)
 
-result = opennest(spacing=10).solve(parts, sheets)
+result = opennest(spacing=10, smart_rotations=True).solve(parts, sheets)
 print("beam at", round(math.degrees(result.placed[0]["angle"]), 1))
 
 scene = Scene()
