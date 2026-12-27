@@ -79,7 +79,7 @@ class opennest_collision:
         Not used with `fit_mode=1`.
     fewer_sheets
         For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
-        against edge. Takes about 30 seconds more, at most 90; the same seed gives the same layout. Not used with
+        against edge. Takes about 40 seconds more, at most two minutes; the same seed gives the same layout. Not used with
         `fit_mode` 1 and 2. `time_budget_secs` holds for this search too.
     kerf
         Full width of the cut. `spacing` is at least the kerf and `sheet_spacing` at least half of it. [cut_lines][compas_nest.cut_lines]

@@ -96,6 +96,7 @@ add_library(nfp_engine STATIC
     "${CORE_DIR}/pack_together.cpp"
     "${CORE_DIR}/sheet_groups.cpp"
     "${CORE_DIR}/fewer_sheets.cpp"
+    "${CORE_DIR}/full_sheets.cpp"
     "${CORE_DIR}/constructive_fill.cpp"
     "${CONSTRUCTIVE_DIR}/capi.cpp"
     "${CONSTRUCTIVE_DIR}/engine.cpp"

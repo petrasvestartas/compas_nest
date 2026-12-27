@@ -5,6 +5,7 @@ import importlib.metadata
 import importlib.util
 import inspect
 import re
+import shutil
 from pathlib import Path
 
 import compas
@@ -26,6 +27,11 @@ ROOT = Path(__file__).parent.parent
 PAGES = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
 
 
+def test_readme_shows_the_first_example():
+    code = (ROOT / "examples" / "first_nest" / "first_nest.py").read_text(encoding="utf-8")
+    assert code in PAGES[0].read_text(encoding="utf-8")
+
+
 def blocks():
     for page in PAGES:
         for i, code in enumerate(re.findall(r"^```python\n(.*?)^```", page.read_text(encoding="utf-8"), re.S | re.M)):
@@ -36,6 +42,8 @@ def blocks():
 @pytest.mark.parametrize("code", list(blocks()))
 def test_code_in_the_documentation(code, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    for data in (ROOT / "examples" / "first_nest").glob("*.json"):
+        shutil.copy(data, tmp_path)
     if "compas_nest.viewer" in code:
         monkeypatch.setattr("compas_nest.viewer.show", lambda *args, **kwargs: None)
         monkeypatch.setattr("compas_nest.viewer.animate", lambda *args, **kwargs: None)

@@ -12,13 +12,14 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 * `opennest(any_sheet_order=True)` also tries the largest sheets first. Off, as before, sheets are filled in the order you added them.
 * `opennest(attempts=...)`: complete searches from different orders of the parts; the best layout is kept.
 * `fewer_sheets` in all three solvers, on by default: with up to about 13 parts on each of several equal sheets, a search after the solve finds which parts
-  share a sheet. It takes typically 30, at most about 90 seconds more.
-
+  share a sheet, and then moves all parts at once onto one sheet fewer. It takes typically 40 seconds more, at most about two minutes.
 * `kerf` in all three solvers: room for the width of the cut. `cut_lines` then gives the path of the tool, and parts keep the size they were drawn with.
 * `grain` and `not_opposite` of `nest_geo.add_part`, `grain` of `nest_sheets.add_sheet` and `from_size`: parts lie with their grain along that of the sheet.
 * `check_cuts(result)` says what would go wrong when the nest is cut, with the place and a sentence for each: parts closer than the kerf, edges and corners the
   tool does not reach, parts over the edge or against the grain, engravings outside a part, a kerf that is set twice. The same check as in Grasshopper and Rhino.
 * `messages` of `nest_result`: parts left out, a spacing raised to the kerf, holes and notches that are too narrow for it.
+* The first example of the readme loads its sheet and parts from files: `examples/first_nest`.
+* Five data sets for larger nests in `data`: a cardboard shell, steel parts, gaskets, furniture and kitchen cabinets. `tools/readme/pictures.py` nests and draws them.
 
 ### Changed
 
@@ -31,6 +32,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 * `rotations` of `opennest` and `opennest_constructive` is 0 by default, no limit: steps of 45 degrees as before, and any angle in the search of `fewer_sheets`.
   For only the steps set `rotations=8`.
 * All steps of a solve are now those of the OpenNest core, the same as in C#, C++ and the plug-ins.
+* Sheets with holes or that are no rectangles: all three solvers find most layouts without waste, and parts lie round the corners of a hole too.
+* `opennest_collision` needs about a sixth less time for the same layouts. When all parts fit one sheet it goes on for a larger rest, which takes about three times as long.
 
 ## [0.8.0] 2026-12-26
 
