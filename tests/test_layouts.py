@@ -1142,8 +1142,7 @@ def test_angles_of_a_general_limit_are_exact(solver, option, steps, straight_par
 def test_extended_search_as_in_the_other_interfaces(option, same, straight_parts, stock):
     """Always on with the gravity placement, and without effect with a strict order: there the option changes nothing."""
     layouts = [
-        [opennest(generations=4, seed=seed, verbose=False, extended_search=on, **option).solve(straight_parts, stock).placements for seed in (1, 2, 3)]
-        for on in (False, True)
+        [opennest(generations=4, seed=seed, verbose=False, extended_search=on, **option).solve(straight_parts, stock).placements for seed in (1, 2, 3)] for on in (False, True)
     ]
     assert (layouts[0] == layouts[1]) == same
 
