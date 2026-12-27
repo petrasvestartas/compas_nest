@@ -1,70 +1,97 @@
 # compas_nest
 
-**Documentation: https://petrasvestartas.github.io/compas_nest/**
+**Fits your parts onto as few sheets as possible, in Python.** For [COMPAS](https://compas.dev), with the solvers of [OpenNest](https://github.com/petrasvestartas/OpenNest).
 
-![A shell of hexagonal panels comes apart, its panels are nested on one sheet and go back](https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/shell_to_sheet.gif)
+[<img src="https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/support.png" alt="Support me on Ko-fi" height="60">](https://ko-fi.com/petrasvestartas)
 
-2D nesting for [COMPAS](https://compas.dev): place irregular parts on sheets with little waste. Parts and sheets can
-have holes, and sheets can have any outline. The solvers are the C++ engines of
-[OpenNest](https://github.com/petrasvestartas/OpenNest), the nesting plug-in for Rhino and Grasshopper.
+**Start with:** [Install](#install) · [First nest](#first-nest) · [Show the result](#show-the-result)<br>**Read more:** [Documentation](https://petrasvestartas.github.io/compas_nest/) · [Examples](https://petrasvestartas.github.io/compas_nest/examples/) · [Changes](https://petrasvestartas.github.io/compas_nest/changelog/)
 
 ## Three solvers
 
-| Class | How it works | Use it for |
-|---|---|---|
-| `opennest` | No-fit polygons and a genetic algorithm | Most jobs. Parts never overlap. Can keep the order of the parts. |
-| `opennest_collision` | Lets parts overlap, then pushes them apart | Parts that may turn to any angle, tight single sheets |
-| `opennest_constructive` | Places part after part, tries many orders | A few fixed angles, mirrored parts |
+<table>
+<tr><th colspan="2">opennest</th></tr>
+<tr align="center">
+<td width="50%"><img src="https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/readme/cardboard_shell.svg" alt="Cardboard shell, 56 plates"><br><b>Cardboard shell</b><br>56 plates, 2 sheets, 1 s</td>
+<td width="50%"><img src="https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/readme/steel_parts.svg" alt="Steel parts, 71 parts"><br><b>Steel parts</b><br>71 parts, 1 sheet, 2 s</td>
+</tr>
+<tr><th colspan="2">opennest_collision</th></tr>
+<tr align="center">
+<td width="50%"><img src="https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/readme/strips.svg" alt="Curved strips, 48 strips"><br><b>Curved strips</b><br>48 strips, 1 sheet, 66 s</td>
+<td width="50%"><img src="https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/readme/gaskets.svg" alt="Gaskets, 53 gaskets"><br><b>Gaskets</b><br>53 gaskets, 1 sheet, 24 s</td>
+</tr>
+<tr><th colspan="2">opennest_constructive</th></tr>
+<tr align="center">
+<td width="50%"><img src="https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/readme/furniture.svg" alt="Plywood furniture, 33 parts"><br><b>Plywood furniture</b><br>33 parts, 1 sheet, 30 s</td>
+<td width="50%"><img src="https://raw.githubusercontent.com/petrasvestartas/compas_nest/main/docs/images/readme/kitchen.svg" alt="Kitchen cabinets, 68 panels"><br><b>Kitchen cabinets</b><br>68 panels, 4 boards, 20 s</td>
+</tr>
+</table>
 
-All three take the same parts and sheets, a distance between parts, a distance to the sheet edge, and a rotation
-limit per part.
+Times on a Lenovo Legion Pro 7 (Intel Core i9-13900HX, 32 GB), Ubuntu 26.04. `opennest_constructive` uses all the time it is given.
+
+Small parts also go into the openings of large ones. [The settings of these pictures](https://github.com/petrasvestartas/compas_nest/blob/main/tools/readme/pictures.py)
 
 ## Install
 
-```bash
+For Python 3.12 and newer and COMPAS 3, on Windows, Mac and Linux.
+
+```sh
 pip install compas_nest
 ```
 
-Needs COMPAS 3 and Python 3.12 or newer. There are wheels for Windows (x64), macOS (Intel and Apple silicon) and
-Linux (x86_64). Results can be shown in [COMPAS Desktop](https://github.com/compas-dev/compas_desktop), see the
-[installation page](https://petrasvestartas.github.io/compas_nest/installation/#the-viewer).
+For COMPAS 2: `pip install "compas_nest<0.2"`. Coming from version 0.1: [what to change](https://petrasvestartas.github.io/compas_nest/migration/).
 
-Coming from version 0.1? See the [migration notes](https://petrasvestartas.github.io/compas_nest/migration/). For
-COMPAS 2, use `pip install "compas_nest<0.2"`.
+## First nest
 
-## Quick start
+It nests the steel parts of the picture. Save [sheet.json](https://github.com/petrasvestartas/compas_nest/blob/main/examples/first_nest/sheet.json) and [parts.json](https://github.com/petrasvestartas/compas_nest/blob/main/examples/first_nest/parts.json) next to your script:
 
 ```python
-from compas.geometry import Polyline
-from compas_nest import nest_geo, nest_sheets, opennest
+from compas import json_load
 
+from compas_nest import opennest
 
-def rect(x, y, w, h):
-    return Polyline([[x, y, 0], [x + w, y, 0], [x + w, y + h, 0], [x, y + h, 0], [x, y, 0]])
+sheets = json_load("sheet.json")
+parts = json_load("parts.json")
 
-
-geo = nest_geo()
-geo.add_part(rect(0, 0, 20, 10), copies=3)
-geo.add_part(rect(0, 0, 15, 15), holes=[rect(5, 5, 5, 5)], copies=2, rotations=1)  # rotations=1: never turned
-
-sheets = nest_sheets()
-sheets.add_sheet(rect(0, 0, 100, 100), holes=[rect(40, 40, 10, 10)])
-
-result = opennest(spacing=1.0, sheet_spacing=2.0).solve(geo, sheets)
-
-for sheet in result.placed_polylines():
-    print("sheet", sheet["sheet_id"], "->", len(sheet["parts"]), "parts")
-
-result.to_json("quickstart.json")  # placed outlines, holes and transformations
+solver = opennest(spacing=4, verbose=False)
+result = solver.solve(parts, sheets)
+for p in result.placements:
+    print(p["sheet_id"], p["tx"], p["ty"], p["angle"])
 ```
 
-Curved shells can be nested too: `unroll` lays surfaces that bend in one direction flat.
+To make such files, fill `nest_sheets` and `nest_geo` with outlines and holes and save them with `compas.json_dump`:
 
-More in the [examples](https://petrasvestartas.github.io/compas_nest/examples/) and the
-[API reference](https://petrasvestartas.github.io/compas_nest/api/). To build from source, see
-[Contributing](https://petrasvestartas.github.io/compas_nest/contributing/).
+```python
+from compas import json_dump
+from compas.geometry import Polyline
+from compas_nest import nest_geo
 
-## License and credits
+square = [[0, 0, 0], [9, 0, 0], [9, 9, 0], [0, 9, 0], [0, 0, 0]]
+parts = nest_geo()
+parts.add_part(Polyline(square), copies=30)
+json_dump(parts, "parts.json")
+```
 
-MIT, see [LICENSE](https://github.com/petrasvestartas/compas_nest/blob/main/LICENSE). The work this package builds on
-is listed in [CREDITS.md](https://github.com/petrasvestartas/compas_nest/blob/main/CREDITS.md).
+Other solvers: `opennest_collision`, `opennest_constructive`.
+
+## Show the result
+
+In [COMPAS Desktop](https://github.com/compas-dev/compas_desktop), see [how to install it](https://petrasvestartas.github.io/compas_nest/installation/#the-viewer):
+
+```py
+from compas.scene import Scene
+from compas_nest.viewer import add_result, show
+
+scene = Scene()
+add_result(scene, result, sheets)
+show(scene)
+```
+
+Or keep it as a file, with the outlines, holes and transformations:
+
+```py
+result.to_json("result.json")
+```
+
+## License
+
+[MIT](https://github.com/petrasvestartas/compas_nest/blob/main/LICENSE), by Petras Vestartas.

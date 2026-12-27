@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+### Added
+
+* The first example of the readme loads its sheet and parts from files: `examples/first_nest`.
+* Five data sets for larger nests in `data`: a cardboard shell, steel parts, gaskets, furniture and kitchen cabinets. `tools/readme/pictures.py` nests and draws them.
+
 ## [0.8.0] 2026-12-26
 
 ### Changed
