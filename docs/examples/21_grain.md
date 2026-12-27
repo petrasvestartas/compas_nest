@@ -13,3 +13,6 @@ hide: [toc]
 ```python title="21_grain.py"
 --8<-- "examples/21_grain.py"
 ```
+
+For parts drawn in any direction: `add_part(outline, grain=30)` in degrees from X, and `add_sheet(outline, grain=90)`. The solver lays them along each other;
+`not_opposite=True` forbids half turns.
