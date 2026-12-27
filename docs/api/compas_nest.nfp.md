@@ -1,4 +1,4 @@
-# NFP engine
+# OpenNest engine
 
 ::: compas_nest.opennest
 

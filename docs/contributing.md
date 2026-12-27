@@ -20,6 +20,7 @@ uv sync --locked --reinstall-package compas_nest
 |---|---|
 | `invoke check` | Lint and check the format with Ruff |
 | `invoke format` | Fix both |
+| `clang-format -i src/*.cpp src/*.hpp` | Format the C++ code |
 | `invoke typecheck` | Check the types with Pyright |
 | `invoke test` | Run the tests, including the code on these pages |
 | `invoke docs` | Build this documentation, with warnings as errors |
@@ -34,7 +35,7 @@ uv run --no-sync python -m nanobind.stubgen -m compas_nest._nfp_nest -o src/comp
 
 ## Release
 
-Every push to `main` builds the wheels, tests them, and publishes them on PyPI. Put `[skip ci]` in the message of the
+The style is that of [OpenNest](https://github.com/petrasvestartas/OpenNest/blob/main/DEVELOPING.md#style-of-the-code). Every push to `main` builds the wheels, tests them, and publishes them on PyPI. Put `[skip ci]` in the message of the
 last commit to avoid that. The version comes from the git tags: a tag `v0.2.0` on the pushed commit gives 0.2.0, later
 commits give 0.2.0.post1 and so on. Push the tag together with the commit:
 

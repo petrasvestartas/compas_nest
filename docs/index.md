@@ -26,6 +26,8 @@ Start with `opennest`. If all parts have to go on one tight sheet, try `opennest
 
 ## What all solvers have in common
 
+- **Files.** `nest_geo.from_file("parts.obj")` and `nest_sheets.from_file("sheet.obj")` read outlines with holes from OBJ, PLY and
+  JSON files. See [files](api/compas_nest.files.md).
 - **Sheets.** `nest_sheets.from_size(100, 50)` gives as many sheets as the parts need, `count=3` at most three. A result knows
   its `sheets`.
 - **Distances.** `spacing` is the smallest distance between two parts, `sheet_spacing` the smallest distance to the
@@ -34,6 +36,11 @@ Start with `opennest`. If all parts have to go on one tight sheet, try `opennest
 - **Rotation limits.** `geo.add_part(outline, rotations=1)` keeps a part as drawn, `rotations=2` allows half turns,
   `rotations=4` quarter turns. Parts without a limit follow the settings of the solver. See
   [rotation limits](examples/09_rotation_limits.md).
+- **Kerf and grain.** `kerf` leaves room for the width of the cut, and `cut_lines` gives the path of the tool. Parts and
+  sheets can have a `grain`. `check_cuts` says what would go wrong when the nest is cut. See [grain](examples/21_grain.md)
+  and [cutting lines](examples/13_cut_lines.md).
+- **Fewer sheets.** With few parts on each of several equal sheets, a search after the solve tries to save a sheet. It takes
+  typically 40 seconds more; `fewer_sheets=False` turns it off.
 - **Units.** Lengths are in the unit of your outlines, whatever it is: millimetres, metres or inches. The outlines are
   not changed, only moved and turned. Angles in results are in radians.
 - **Curved surfaces.** `unroll` lays cylinders, cones and other surfaces that bend in one direction flat, before the
