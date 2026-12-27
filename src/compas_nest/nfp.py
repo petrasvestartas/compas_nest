@@ -130,8 +130,8 @@ class opennest:
         No effect with `input_order`.
     fewer_sheets
         For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
-        against edge in the steps of `rotations`. 0, or more than 2 with `smart_rotations`, = any angle. Takes about 30
-        seconds more, at most 90; the same seed gives the same layout. Not used with `input_order` and another `mode` than 1.
+        against edge in the steps of `rotations`. 0, or more than 2 with `smart_rotations`, = any angle. Takes about 40
+        seconds more, at most 120; the same seed gives the same layout. Not used with `input_order` and another `mode` than 1.
         `time_budget_secs` holds for this search too.
     kerf
         Full width of the cut. `spacing` is at least the kerf and `sheet_spacing` at least half of it. [cut_lines][compas_nest.cut_lines]
