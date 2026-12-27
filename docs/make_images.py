@@ -32,8 +32,8 @@ import compas_nest.viewer
 ROOT = Path(__file__).parent.parent
 SIZE = (1600, 1000)
 GIF_SIZE = (1440, 900)
-ANIMATED = {"03": 120, "04": 1200}  # recorded until the solve ends, or for this many seconds
 ANIMATED = {"03": 120}  # recorded until the solve ends, or for this many seconds
+FRAMES = 21  # of a recording
 
 show = Viewer.show
 
