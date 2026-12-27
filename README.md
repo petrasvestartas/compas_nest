@@ -54,8 +54,14 @@ parts = json_load("parts.json")
 
 solver = opennest(spacing=4, verbose=False)
 result = solver.solve(parts, sheets)
-for p in result.placements:
-    print(p["sheet_id"], p["tx"], p["ty"], p["angle"])
+
+for part in result.placements:
+    print(
+        part["sheet_id"],
+        part["tx"],
+        part["ty"],
+        part["angle"],
+    )
 ```
 
 To make such files, fill `nest_sheets` and `nest_geo` with outlines and holes and save them with `compas.json_dump`:
@@ -63,11 +69,14 @@ To make such files, fill `nest_sheets` and `nest_geo` with outlines and holes an
 ```python
 from compas import json_dump
 from compas.geometry import Polyline
+
 from compas_nest import nest_geo
 
 square = [[0, 0, 0], [9, 0, 0], [9, 9, 0], [0, 9, 0], [0, 0, 0]]
+
 parts = nest_geo()
 parts.add_part(Polyline(square), copies=30)
+
 json_dump(parts, "parts.json")
 ```
 
