@@ -14,6 +14,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 * `fewer_sheets` in all three solvers, on by default: with up to about 13 parts on each of several equal sheets, a search after the solve finds which parts
   share a sheet. It takes typically 30, at most about 90 seconds more.
 
+* `kerf` in all three solvers: room for the width of the cut. `cut_lines` then gives the path of the tool, and parts keep the size they were drawn with.
+* `grain` and `not_opposite` of `nest_geo.add_part`, `grain` of `nest_sheets.add_sheet` and `from_size`: parts lie with their grain along that of the sheet.
+* `messages` of `nest_result`: parts left out, a spacing raised to the kerf, holes and notches that are too narrow for it.
+
 ### Changed
 
 * `rotations=n` of `opennest` is an exact limit, except with `smart_rotations=True`: a part gets only steps of 360 / `n`, as in C# and C++. A part that

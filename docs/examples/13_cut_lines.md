@@ -17,9 +17,11 @@ hide: [toc]
 - Nest with `spacing=0`, so that the parts touch.
 - `opennest` places parts so that they really touch. `opennest_collision` leaves small gaps: use
   `cut_lines(result, tolerance=0.5)` for outlines in millimetres.
+- For exact sizes give the solver the full width of the cut, for example `opennest(kerf=2)`: `cut_lines(result)` is then the path of the tool.
 - Every part is cut all around, also where it lies on the edge of the sheet.
 - `cut_lines` also takes polylines from anywhere else.
 
 !!! warning "Before you cut"
-    A cut has a width, the kerf. On a shared line each part loses half of it: for exact sizes, nest with a distance. Parts can
+    Without `kerf`, each part loses half of the width of the cut on a shared line. With it, the laser software must not compensate
+    a second time: set its kerf offset to 0. Parts can
     move when they are cut loose, so use tabs or hold the sheet down.

@@ -1,11 +1,14 @@
 """What the three solvers share: a solve running on a background thread."""
 
+import math
 import sys
 import threading
 import time
 from collections.abc import Callable
 from types import ModuleType
 from typing import Any
+
+from compas_nest import _nfp_nest
 
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
@@ -28,8 +31,9 @@ class solve_handle:
     _busy: threading.Lock
     _job: Any
 
-    def __init__(self, geo: nest_geo, sheets: nest_sheets, job: Any, run: Callable[[], dict[str, Any]], given: int, usable: list[int]) -> None:
+    def __init__(self, geo: nest_geo, sheets: nest_sheets, job: Any, run: Callable[[], dict[str, Any]], given: int, usable: list[int], kerf: float = 0.0) -> None:
         self.geo = geo
+        self._kerf = kerf
         self._job = job
         self._sheets, self._given = sheets, given  # so many of the sheets were given, the others are copies
         self._usable = usable  # indices of the sheets the engine knows
@@ -86,12 +90,15 @@ class solve_handle:
             self._thread.join(0.05)
         if self._error is not None:
             raise self._error
-        return self._result(**self._output)
+        result = self._result(**self._output)
+        result.messages = [text for _, text in self._job.messages()]
+        return result
 
     def _result(self, layout: tuple[Any, ...], **more: Any) -> nest_result:
         part, sheet, *pose = layout
         layout = (part, [self._usable[s] if s >= 0 else -1 for s in sheet], *pose)
         result = nest_result._from_engine(layout, geo=self.geo, sheet_origins=self.sheet_origins, **more)
+        result.kerf = self._kerf
         shown = max([self._given, *(p["sheet_id"] + 1 for p in result.placements)])
         result.sheets, result.sheet_origins = nest_sheets(self._sheets.sheets[:shown]), self.sheet_origins[:shown]
         return result
@@ -148,9 +155,12 @@ def part_order(value: bool | str) -> int:
     return ORDERS[value]
 
 
-def edge_spacing(spacing: float, sheet_spacing: float | None) -> dict[str, Any]:
-    """Checked spacing and sheet spacing. Without a sheet spacing, the edge gets the same distance as the parts."""
-    edge = spacing if sheet_spacing is None else sheet_spacing
+def edge_spacing(spacing: float, sheet_spacing: float | None, kerf: float = 0.0) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Checked spacing and sheet spacing, as asked for and with room for the kerf. Without a sheet spacing, the edge gets the same distance as the parts."""
+    if not (kerf >= 0 and math.isfinite(kerf)):
+        raise ValueError("kerf must be 0 or more, not {!r}".format(kerf))
+    edge = max(spacing, 0.5 * kerf) if sheet_spacing is None else sheet_spacing
     if not (spacing >= 0 and edge >= 0):
         raise ValueError("spacing and sheet_spacing must not be negative")
-    return {"spacing": float(spacing), "sheet_spacing": float(edge)}
+    room, edge_room = _nfp_nest.kerf_room(float(kerf), float(spacing), float(edge))
+    return {"spacing": float(spacing), "sheet_spacing": float(edge)}, {"spacing": room, "sheet_spacing": edge_room}

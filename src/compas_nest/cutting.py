@@ -1,6 +1,7 @@
 """Cutting lines for parts that touch: every shared line is cut once."""
 
 import math
+import warnings
 from collections.abc import Sequence
 from typing import Any
 from typing import Self
@@ -109,18 +110,19 @@ def cut_lines(
     tolerance: float | None = None,
     order: bool = True,
     sheets: nest_sheets | None = None,
+    kerf: float | None = None,
 ) -> cut_result:
     """Turn parts that touch into cutting lines in which every shared line appears only once.
 
     The lines are joined to as few polylines as possible, so a laser cuts less and starts less often. Nest with
-    `spacing=0`, so that parts touch. [opennest][compas_nest.opennest] suits best, because its parts really touch.
+    the `kerf` of your machine, or with `spacing=0` if the width of the cut does not matter. [opennest][compas_nest.opennest] suits best, because its parts really touch.
     [opennest_collision][compas_nest.opennest_collision] leaves small gaps: use a tolerance of about 0.5 mm, in the unit
     of your outlines.
 
     Before you cut:
 
-    - A cut has a width, the kerf. On a shared line each part loses half of it, and the machine cannot compensate for
-      that, because there is a part on both sides. For exact sizes, nest with a distance and do not use this function.
+    - A cut has a width, the kerf. Without `kerf`, each part loses half of it on a shared line, and the machine cannot
+      compensate for that, because there is a part on both sides.
     - Parts can move when they are cut loose, and a neighbour that uses the same line is then cut wrong. Use tabs, or
       hold the sheet down.
     - Lines that cross are not split. Do not use layouts with overlapping parts.
@@ -140,6 +142,10 @@ def cut_lines(
     sheets
         The sheets of the layout. They only give the lines of polylines their `sheet_ids`; a result knows its sheets.
         Parts are always cut all around, also on the edge of a sheet.
+    kerf
+        Full width of the cut, the same as in the solver. The lines become the path of the tool, so that parts keep the size they were
+        drawn with. Set the kerf offset of the laser software to 0. None = the kerf of the result, and 0 for polylines.
+        0 = the outlines themselves.
 
     Returns
     -------
@@ -148,6 +154,10 @@ def cut_lines(
     """
     if tolerance is not None and not (tolerance > 0 and math.isfinite(tolerance)):
         raise ValueError("tolerance must be greater than 0, or None, not {!r}".format(tolerance))
+    if kerf is None:
+        kerf = layout.kerf if isinstance(layout, nest_result) else 0.0
+    if not (kerf >= 0 and math.isfinite(kerf)):
+        raise ValueError("kerf must be 0 or more, not {!r}".format(kerf))
     polylines: list[Polyline] = []
     kinds: list[int] = []
     sheet_ids: list[int] = []
@@ -171,6 +181,17 @@ def cut_lines(
     points: list[Point] = [point for line in polylines for point in line.points]
     xy = [float(value) for point in points for value in (point.x, point.y)]
     sizes = [len(line.points) for line in polylines]
+    if kerf > 0:
+        sizes, xy, sources, kinds, states, used, close = _nfp_nest.kerf_lines(sizes, xy, kinds, sheet_ids, float(kerf))
+        heights = [z for source, size in zip(sources, sizes) for z in [polylines[source].points[0].z] * size]
+        points = [Point(x, y, z) for x, y, z in zip(xy[::2], xy[1::2], heights)]
+        sheet_ids = [sheet_ids[source] for source in sources] if sheet_ids else []
+        tolerance = tolerance or used
+        if close:
+            warnings.warn("Parts are closer than the kerf: set the same kerf in the solver.", stacklevel=2)
+        closed = sum(1 for state in states if state & 1)
+        if closed:
+            warnings.warn("{} hole(s) not cut: narrower than the kerf.".format(closed), stacklevel=2)
     counts, at, on_sheet, shared, report, starts = _nfp_nest.cut_lines(sizes, xy, kinds, sheet_ids, tolerance or 0.0, bool(order))
     lines, first = [], 0
     for count in counts:

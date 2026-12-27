@@ -133,6 +133,9 @@ class opennest:
         against edge in the steps of `rotations`. 0, or more than 2 with `smart_rotations`, = any angle. Takes about 30
         seconds more, at most 90; the same seed gives the same layout. Not used with `input_order` and another `mode` than 1.
         `time_budget_secs` holds for this search too.
+    kerf
+        Full width of the cut. `spacing` is at least the kerf and `sheet_spacing` at least half of it. [cut_lines][compas_nest.cut_lines]
+        then gives the path of the tool, so that parts keep the size they were drawn with. 0 = no room for the cut.
 
     """
 
@@ -172,6 +175,7 @@ class opennest:
         attempts: int = 0,
         any_sheet_order: bool = False,
         fewer_sheets: bool = True,
+        kerf: float = 0.0,
     ) -> None:
         self.generations = generations
         self.rotations = rotations
@@ -206,6 +210,7 @@ class opennest:
         self.attempts = attempts
         self.any_sheet_order = any_sheet_order
         self.fewer_sheets = fewer_sheets
+        self.kerf = kerf
 
     def _params(self) -> Any:
         if self.placement_type not in (0, 1, 2, 3):
@@ -259,9 +264,10 @@ class opennest:
         nfp_solve
 
         """
-        params, options, gaps = self._params(), self._options(), edge_spacing(self.spacing, self.sheet_spacing)
-        given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=options.inputOrder == 2, **gaps)
-        job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps)
+        params, options = self._params(), self._options()
+        gaps, room = edge_spacing(self.spacing, self.sheet_spacing, self.kerf)
+        given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=options.inputOrder == 2, **room)
+        job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps, kerf=float(self.kerf))
 
         fewer = bool(self.fewer_sheets) and params.mode == 1
         attempts = max(0, int(self.attempts)) or int(params.mode != 1)
@@ -270,7 +276,7 @@ class opennest:
             layout, fitness = job.run(params, options, max(0, int(self.max_sheets)), attempts, bool(self.any_sheet_order), fewer)
             return {"layout": layout, "fitness": fitness}
 
-        return nfp_solve(geo, sheets, job, run, given, usable)
+        return nfp_solve(geo, sheets, job, run, given, usable, float(self.kerf))
 
     def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:
         """Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.

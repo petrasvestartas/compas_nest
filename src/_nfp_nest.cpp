@@ -5,6 +5,9 @@
 #include "job.hpp"
 
 #include <nanobind/stl/pair.h>
+#include <nanobind/stl/string.h>
+#include <nanobind/stl/tuple.h>
+#include <nanobind/stl/vector.h>
 
 #include <algorithm>
 #include <cmath>
@@ -15,6 +18,7 @@
 
 #include "capi/nfp_nest_capi.h"
 #include "cut_lines.h"
+#include "kerf.h"
 #include "part_labels.h"
 #include "ring_math.h"
 #include "sheet_layout.h"
@@ -234,6 +238,45 @@ NB_MODULE(_nfp_nest, m)
         },
         "sizes"_a, "xy"_a, "kinds"_a, "sheets"_a, "tolerance"_a, "order"_a, nb::call_guard<nb::gil_scoped_release>(),
         "Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet.");
+
+    // kerf_room(kerf, spacing, margin) -> spacing and margin with room for the tool
+    m.def(
+        "kerf_room",
+        [](double kerf, double spacing, double margin)
+        {
+            std::string text;
+            if (kerf > 0) on_core::kerf_room(kerf, spacing, margin, text);
+            return std::make_pair(spacing, margin);
+        },
+        "kerf"_a, "spacing"_a, "margin"_a,
+        "Spacing and margin with room for the tool: at least the kerf, and half of it.");
+
+    // kerf_lines(...) -> (points per line, xy, polyline each line comes from, kinds, state per polyline, tolerance for cut_lines, places too close)
+    m.def(
+        "kerf_lines",
+        [](const std::vector<int> &sizes, const std::vector<double> &xy, const std::vector<int> &kinds, const std::vector<int> &sheets, double kerf)
+        {
+            size_t points = 0;
+            for (int n : sizes) points += static_cast<size_t>(std::max(n, 0));
+            if (xy.size() != 2 * points || kinds.size() != sizes.size() || (!sheets.empty() && sheets.size() != sizes.size()))
+                throw std::invalid_argument("kerf_lines: array sizes do not match");
+            on_core::KerfReport report;
+            std::vector<int> counts, sources, kind;
+            std::vector<double> path;
+            for (const on_core::KerfPolyline &line :
+                 on_core::kerf_polylines(static_cast<int>(sizes.size()), sizes.data(), xy.data(), kinds.data(), ptr(sheets), kerf, report))
+            {
+                counts.push_back(static_cast<int>(line.xy.size() / 2));
+                sources.push_back(line.source);
+                kind.push_back(static_cast<int>(line.kind));
+                path.insert(path.end(), line.xy.begin(), line.xy.end());
+            }
+            int close = 0;
+            for (const on_core::KerfGap &gap : report.gaps) close += gap.tight(kerf);
+            return std::make_tuple(counts, path, sources, kind, report.states, report.tolerance, close);
+        },
+        "sizes"_a, "xy"_a, "kinds"_a, "sheets"_a, "kerf"_a, nb::call_guard<nb::gil_scoped_release>(),
+        "The path of a tool as wide as the kerf around the outlines and in the holes.");
 
     // place_labels(...) -> per move (x, y, angle, height): middle of the text box, reading direction in radians, text
     // height; height 0 = no room. Then the text height that was wanted and the smallest one.

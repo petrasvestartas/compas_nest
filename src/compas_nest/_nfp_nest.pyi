@@ -141,12 +141,18 @@ class Job:
         sheet_hole_xy: Sequence[float],
         spacing: float,
         sheet_spacing: float,
+        part_grain: Sequence[float],
+        part_not_opposite: Sequence[int],
+        sheet_grain: Sequence[float],
+        kerf: float,
     ) -> None: ...
     def run(
         self, params: NfpParams, options: NfpOptions, max_sheets: int, attempts: int, any_sheet_order: bool, fewer_sheets: bool
     ) -> tuple[tuple[list[int], list[int], list[float], list[float], list[float], list[int], int], float]: ...
     def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
+    def messages(self) -> list[tuple[int, str]]:
+        """What the user should know about the last run(): kind and sentence."""
     def cancel(self) -> None:
         """Ask the solve to stop soon."""
 
@@ -194,6 +200,16 @@ def cut_lines(
     """
     Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet.
     """
+
+def kerf_room(kerf: float, spacing: float, margin: float) -> tuple[float, float]:
+    """
+    Spacing and margin with room for the tool: at least the kerf, and half of it.
+    """
+
+def kerf_lines(
+    sizes: Sequence[int], xy: Sequence[float], kinds: Sequence[int], sheets: Sequence[int], kerf: float
+) -> tuple[list[int], list[float], list[int], list[int], list[int], float, int]:
+    """The path of a tool as wide as the kerf around the outlines and in the holes."""
 
 def place_labels(
     line_counts: Sequence[int],

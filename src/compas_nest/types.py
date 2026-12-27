@@ -12,22 +12,27 @@ __all__ = ["FlatPart", "Label", "Part", "PlacedPart", "PlacedSheet", "Placement"
 
 
 class Part(TypedDict):
-    """A part to nest. `rotations` limits its angles, see [nest_geo.add_part][compas_nest.nest_geo.add_part]."""
+    """A part to nest. `rotations` limits its angles, see [nest_geo.add_part][compas_nest.nest_geo.add_part]. `grain` and `not_opposite` are only there when
+    the part has a grain."""
 
     outline: Polyline
     holes: NotRequired[list[Polyline]]
     copies: NotRequired[int]
     rotations: NotRequired[int]
     attributes: NotRequired[list[Geometry]]
+    grain: NotRequired[float]
+    not_opposite: NotRequired[bool]
 
 
 class Sheet(TypedDict):
-    """A sheet to nest into. Parts stay out of the holes. `count` = 0: as many of it as the parts need, `gap` apart."""
+    """A sheet to nest into. Parts stay out of the holes. `count` = 0: as many of it as the parts need, `gap` apart.
+    `grain` in degrees, only there when it is not 0."""
 
     outline: Polyline
     holes: NotRequired[list[Polyline]]
     count: NotRequired[int]
     gap: NotRequired[float]
+    grain: NotRequired[float]
 
 
 class Placement(TypedDict):
