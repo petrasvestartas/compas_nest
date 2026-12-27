@@ -21,12 +21,14 @@ def polyline(points):
 
 # 1 = as drawn, 4 = quarter turns, none = the setting of the solver
 parts = nest_geo()
+
 for part in job["parts"]:
     parts.add_part(
         polyline(part["outline"]),
         copies=part["copies"],
         rotations=part["rotations"] or 0,
     )
+
 sheets = nest_sheets()
 sheets.add_sheet(polyline(job["sheets"][0]))
 
@@ -34,10 +36,12 @@ solver = opennest(rotations=12, spacing=job["spacing"])
 result = solver.solve(parts, sheets)
 
 angles = {}
+
 for place in result.placed:
     limit = parts.parts[place["part_index"]]["rotations"]
     angle = round(math.degrees(place["angle"])) % 360
     angles.setdefault(limit, set()).add(angle)
+
 for limit in sorted(angles):
     print("rotations", limit, "->", sorted(angles[limit]))
 

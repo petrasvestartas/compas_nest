@@ -17,6 +17,7 @@ def outline(*points):
 def leaf(length, width):
     xy = [(i / 12, math.sin(math.pi * i / 12)) for i in range(13)]
     xy += [(x, -y) for x, y in xy[-2:0:-1]]
+
     return outline(*[(length * x, width * y) for x, y in xy])
 
 
@@ -32,6 +33,7 @@ step = outline(
 wedge = outline((180, 0), (290, 0), (265, 140), (200, 125))
 new = outline((310, 0), (470, 0), (470, 140), (310, 140))
 sheets = nest_sheets()
+
 for sheet in (step, wedge, new):
     sheets.add_sheet(sheet)
 

@@ -22,26 +22,31 @@ plates, joints = joinery_solver_elements(
 
 # seen from above, a part is both faces and the slanted edges
 parts = nest_geo()
+
 for plate in plates:
     pair = plate.bottom_outlines, plate.top_outlines
     frame = Frame.from_points(*pair[0][0].points[:3])
     lay = Transformation.from_frame_to_frame(frame, Frame.worldXY())
     below, above = [[r.transformed(lay) for r in face] for face in pair]
     shapes = []
+
     for face in (below, above):
         rings = [[point[:2] for point in ring] for ring in face]
         shapes.append(Polygon(rings[0], rings[1:]))
+
     for a, b in zip(below, above):
         for s, t in zip(a.lines, b.lines):
             corners = [s.start, s.end, t.end, t.start]
             edge = Polygon([point[:2] for point in corners])
             shapes.append(edge.convex_hull)
+
     shape = union_all(shapes, grid_size=0.001)
     outline, *holes = [
         Polyline([[x, y, 0] for x, y in ring.coords])
         for ring in (shape.exterior, *shape.interiors)
     ]
     parts.add_part(outline, holes=holes)
+
 sheets = nest_sheets.from_size(1000, 600, count=2)
 
 solver = opennest_collision(spacing=3, fit_mode=2)

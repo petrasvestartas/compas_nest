@@ -10,8 +10,10 @@ from compas_nest.viewer import animate
 DATA = Path(__file__).parent.parent / "data"
 
 parts = nest_geo()
+
 for strip in json_load(DATA / "elements_strips.json"):
     parts.add_part(strip)
+
 sheets = nest_sheets.from_size(510, 635, count=2)
 
 # one angle per attempt makes the steps short: more to watch
