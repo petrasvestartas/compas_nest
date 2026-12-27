@@ -46,10 +46,9 @@ class opennest:
     generations
         Generations of the genetic algorithm.
     rotations
-        Number of angles per part, in steps of 360 / `rotations` degrees. 1 = parts stay as drawn, 0 = the default. A part that fits on
-        no sheet at any of the steps gets an angle at which it fits, for example a long part that only fits
-        diagonally. To limit a part strictly, use `rotations` of
-        [nest_geo.add_part][compas_nest.nest_geo.add_part].
+        Number of angles per part, in steps of 360 / `rotations` degrees, and no others: a part that fits at none of them
+        is left out. 1 = parts stay as drawn. 0 = no limit: steps of 45 degrees, and any angle in the search of
+        `fewer_sheets`. `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part] goes first.
     placement_type
         How parts are pulled together. 0 = smallest bounding rectangle, 1 = compact towards one side (gravity), 2 = smallest
         convex hull (squeeze), 3 = bottom left: as far left as possible, then as low as possible.
@@ -83,7 +82,7 @@ class opennest:
     rotation_limit
         Has no effect. Kept so that older calls still work.
     time_budget_secs
-        Time limit in seconds, in place of `generations`. 0 = no limit.
+        Time limit in seconds for all `attempts` together, in place of `generations`. 0 = no limit.
     max_sheets
         Use at most this many sheets. 0 = all sheets.
     verbose
@@ -123,13 +122,23 @@ class opennest:
         Search with fewer points on circles and free curves, as the Grasshopper components do: faster for parts with many
         points. An outline never gets smaller, so parts cannot overlap; curved parts may lie up to 0.1 % of their diagonal
         further apart, and never more than `curve_tolerance`. Corners and straight edges stay.
+    attempts
+        Complete searches from different orders of the parts. The best layout is kept: more parts placed, then less sheet area,
+        then the larger rest of a sheet. 0 = 3, and 1 for more than 1000 parts or with another `mode` than 1.
+    any_sheet_order
+        The sheets may be used in any order: the largest ones first are tried as well. False = in the order you added them.
+        No effect with `input_order`.
+    fewer_sheets
+        For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
+        against edge as far as `rotations` allows, 0 = any angle. Takes about 30 seconds more, at most 90; the same seed gives the same layout. Not used
+        with `input_order` and another `mode` than 1. `time_budget_secs` holds for this search too.
 
     """
 
     def __init__(
         self,
         generations: int = 10,
-        rotations: int = 8,
+        rotations: int = 0,
         placement_type: int = 1,
         spacing: float = 0.0,
         seed: int = 30,
@@ -159,6 +168,9 @@ class opennest:
         tidy: bool = True,
         exact_fit: bool = True,
         thin_outlines: bool = False,
+        attempts: int = 0,
+        any_sheet_order: bool = False,
+        fewer_sheets: bool = True,
     ) -> None:
         self.generations = generations
         self.rotations = rotations
@@ -190,13 +202,16 @@ class opennest:
         self.tidy = tidy
         self.exact_fit = exact_fit
         self.thin_outlines = thin_outlines
+        self.attempts = attempts
+        self.any_sheet_order = any_sheet_order
+        self.fewer_sheets = fewer_sheets
 
     def _params(self) -> Any:
         if self.placement_type not in (0, 1, 2, 3):
             raise ValueError("placement_type must be 0, 1, 2 or 3, not {!r}".format(self.placement_type))
         p = _nfp_nest.NfpParams()
         p.placementType = int(self.placement_type)
-        p.rotations = int(self.rotations) if self.rotations > 0 else 8  # 0 leaves the angles to the solver
+        p.rotations = max(0, int(self.rotations))
         p.mutationRate = int(self.mutation_rate)
         p.populationSize = max(1, int(self.population_size))
         p.seed = int(self.seed)
@@ -207,14 +222,13 @@ class opennest:
         p.numSeeds = int(self.num_seeds)
         p.useParallel = int(bool(self.use_parallel))
         p.timeBudgetSecs = max(0.0, float(self.time_budget_secs))
-        p.maxSheets = max(0, int(self.max_sheets))
         p.edgeSamples = -1  # the engine's own setting
         p.compactionPasses = 0
         p.tryAllRotations = int(bool(self.try_all_rotations))
         p.exactNfp = int(bool(self.exact_nfp))
         p.stagnationGens = int(self.stagnation) if self.stagnation > 0 else -1
         p.exactVoids = int(bool(self.exact_voids))
-        p.smartRotations = int(bool(self.smart_rotations) and p.rotations > 1)
+        p.smartRotations = int(bool(self.smart_rotations) and p.rotations != 1)
         p.rotationTiltDeg = float(self.rotation_tilt)
         return p
 
@@ -248,13 +262,14 @@ class opennest:
         given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=options.inputOrder == 2, **gaps)
         job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps)
 
+        fewer = bool(self.fewer_sheets) and params.mode == 1
+        attempts = max(0, int(self.attempts)) or int(params.mode != 1)
+
         def run() -> dict[str, Any]:
-            layout, fitness = job.run(params, options)
+            layout, fitness = job.run(params, options, max(0, int(self.max_sheets)), attempts, bool(self.any_sheet_order), fewer)
             return {"layout": layout, "fitness": fitness}
 
-        handle = nfp_solve(geo, sheets, run, given, usable)
-        handle._job = job
-        return handle
+        return nfp_solve(geo, sheets, job, run, given, usable)
 
     def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:
         """Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.

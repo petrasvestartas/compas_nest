@@ -58,9 +58,8 @@ and helps little. Six jobs with 10 generations and two seeds each:
 
 ## Angles
 
-Parts turn in steps of 360 / `rotations`, as before. New is that a part that fits on no sheet at any of these steps gets
-an angle at which it fits. In 0.1 it was left out. If only the steps are allowed, give the part its own limit with
-`geo.add_part(..., rotations=4)`.
+Parts turn in steps of 360 / `rotations`, as before. A part that fits on no sheet at any of these steps is left out. With
+`smart_rotations=True` it gets an angle at which it fits.
 
 ## Errors
 

@@ -6,7 +6,6 @@ from typing import Any
 
 from compas_nest import _nest_physics
 
-from ._exact_fit import ExactFit
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import edge_spacing
@@ -74,10 +73,14 @@ class opennest_collision:
         False = the layout as the search left it.
     exact_fit
         When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
-        a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts or needs fewer sheets.
-        The search is the one of `opennest`. It is stopped after a tenth of the time of the solve, 0.25 to 3 seconds;
-        a job that needs longer may then give different layouts for the same seed.
+        a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts, needs less sheet area, or
+        leaves a larger rest. The search is the one of `opennest`; it takes typically a few seconds,
+        up to about 23 seconds for a large job on a busy computer, and at most as long again as a `time_budget_secs` that you give.
         Not used with `fit_mode=1`.
+    fewer_sheets
+        For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
+        against edge. Takes about 30 seconds more, at most 90; the same seed gives the same layout. Not used with
+        `fit_mode` 1 and 2. `time_budget_secs` holds for this search too.
 
     """
 
@@ -101,6 +104,7 @@ class opennest_collision:
         n_threads: int = 0,
         tidy: bool = True,
         exact_fit: bool = True,
+        fewer_sheets: bool = True,
     ) -> None:
         self.iterations = iterations
         self.num_rotations = num_rotations
@@ -119,6 +123,7 @@ class opennest_collision:
         self.n_threads = n_threads
         self.tidy = tidy
         self.exact_fit = exact_fit
+        self.fewer_sheets = fewer_sheets
 
     def _params(self) -> Any:
         p = _nest_physics.NpParams()
@@ -130,7 +135,6 @@ class opennest_collision:
         p.pole_max = int(self.pole_max)
         p.final_compact = int(self.final_compact)
         p.fit_mode = int(self.fit_mode)
-        p.max_sheets = int(self.max_sheets)
         p.n_threads = int(self.n_threads)
         p.iter_mode = 0 if self.time_budget_secs > 0 else 1
         p.time_budget_secs = max(0.0, float(self.time_budget_secs))
@@ -154,21 +158,14 @@ class opennest_collision:
         """
         gaps = edge_spacing(self.spacing, self.sheet_spacing)
         given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=False, **gaps)
-        arrays = {**geo._to_arrays(), **sheets._to_arrays(usable), **gaps}
-        job = _nest_physics.Job(**arrays)
-        params, tidy = self._params(), bool(self.tidy)
-        again = None
-        if self.exact_fit and self.fit_mode != 1:
-            again = ExactFit(**arrays, max_sheets=params.max_sheets, seed=params.seed, order=0, fill_holes=params.part_holes_mode != 0)
+        job = _nest_physics.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps)
+        params, max_sheets = self._params(), max(0, int(self.max_sheets))
+        steps = bool(self.exact_fit), bool(self.tidy), bool(self.fewer_sheets)
 
         def run() -> dict[str, Any]:
-            layout = job.run(params, again.run if again else None, tidy)
-            overlaps, _, _ = _nest_physics.quality()
-            return {"layout": layout, "overlaps": overlaps}
+            return {"layout": job.run(params, max_sheets, *steps), "overlaps": job.overlaps()}
 
-        handle = collision_solve(geo, sheets, run, given, usable)
-        handle._job, handle._again = job, again
-        return handle
+        return collision_solve(geo, sheets, job, run, given, usable)
 
     def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:
         """Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.

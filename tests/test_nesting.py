@@ -178,7 +178,7 @@ def test_rotations_zero_is_the_default():
     from compas_nest import opennest_collision
     from compas_nest import opennest_constructive
 
-    for solver, name, value in ((opennest, "rotations", 8), (opennest_collision, "num_rotations", 3600), (opennest_constructive, "rotations", 8)):
+    for solver, name, value in ((opennest, "rotations", 0), (opennest_collision, "num_rotations", 3600), (opennest_constructive, "rotations", 0)):
         for given, used in ((0, value), (1, 1), (4, 4)):
             assert getattr(solver(**{name: given})._params(), name) == used
         assert getattr(solver(), name) == value

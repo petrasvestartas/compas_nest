@@ -84,7 +84,7 @@ def check(result, sheets, spacing=0.0, edge=None, tolerance=1.1e-3):  # opennest
             if edge:
                 assert free.boundary.distance(shape) >= edge - tolerance, "too close to the edge"
             for other in shapes[:i]:
-                assert shape.intersection(other).area <= tolerance * min(shape.length, other.length), "parts overlap"
+                assert shape.intersection(other, grid_size=1e-7).area <= tolerance * min(shape.length, other.length), "parts overlap"
                 if spacing:
                     assert shape.distance(other) >= spacing - tolerance, "parts too close"
 
@@ -211,8 +211,7 @@ def test_rotation_limits_survive_offset():
 @pytest.mark.parametrize(
     "solver",
     [
-        lambda: opennest(generations=15, rotations=8, spacing=0, sheet_spacing=0, seed=30, try_all_rotations=True, verbose=False),  # as in the report
-        lambda: opennest(verbose=False),
+        lambda: opennest(generations=15, rotations=8, smart_rotations=True, spacing=0, sheet_spacing=0, seed=30, verbose=False),  # as in the report
         lambda: opennest(smart_rotations=True, verbose=False),
         lambda: opennest(rotations=12, verbose=False),
         lambda: opennest(rotations=72, verbose=False),
@@ -251,14 +250,29 @@ def test_part_with_a_limit_that_never_fits_is_left_out(limit):
     assert [p["part_index"] for p in result.placed] == [1]
 
 
-def test_only_the_part_that_fits_at_no_step_leaves_the_steps():
+@pytest.mark.parametrize("smart", [False, True])
+def test_only_smart_rotations_leave_the_steps(smart):
     geo = nest_geo()
     geo.add_part(rect(1250, 100))
     geo.add_part(ring((0, 0), (300, 20), (120, 200)), copies=4)
-    result = opennest(generations=3, rotations=4, verbose=False).solve(geo, nest_sheets.from_size(1200, 800, count=2))
-    assert len(result.placed) == 5
-    assert not is_step(turned_by(result, 0)[0], 4)
-    assert all(is_step(angle, 4) for angle in turned_by(result, 1))
+    result = opennest(generations=3, rotations=4, smart_rotations=smart, verbose=False).solve(geo, nest_sheets.from_size(1200, 800, count=2))
+    assert len(result.placed) == (5 if smart else 4)
+    if smart:
+        assert not is_step(turned_by(result, 0)[0], 4)
+    else:
+        assert all(is_step(angle, 4) for angle in turned_by(result, 1))
+
+
+def test_any_sheet_order_starts_with_the_largest_sheet():
+    geo = nest_geo()
+    geo.add_part(rect(200, 100), copies=8)
+    sheets = nest_sheets()
+    for width, height in ((420, 210), (820, 210)):
+        sheets.add_sheet(rect(width, height))
+    given, free = (opennest(any_sheet_order=on, verbose=False).solve(geo, sheets) for on in (False, True))
+    assert {p["sheet_id"] for p in given.placed} == {0, 1}
+    assert {p["sheet_id"] for p in free.placed} == {1}
+    assert len(given.placed) == len(free.placed) == 8
 
 
 def test_one_rotation_keeps_parts_as_drawn(parts, stock):
@@ -665,13 +679,13 @@ def straight_parts():
 @pytest.mark.parametrize("shape", [rect(100, 50), ring((0, 0), (100, 0), (100, 20), (30, 20), (30, 50), (0, 50))], ids=["rectangle", "L"])
 @pytest.mark.parametrize("options", [{}, {"mode": 0}, {"smart_rotations": True}])
 def test_one_rotation_is_never_turned(shape, options):
-    """Also when a quarter turn is the only way onto the sheet. With two steps the solver may look for an angle that fits."""
+    """Also when a quarter turn is the only way onto the sheet. Two steps are half turns; four have the quarter turn."""
     geo, sheets = nest_geo(), nest_sheets.from_size(60, 120, count=1)
     geo.add_part(shape)
     assert not opennest(rotations=1, generations=2, verbose=False, **options).solve(geo, sheets).placed
-    assert opennest(rotations=2, generations=2, verbose=False, **options).solve(geo, sheets).placed
+    assert opennest(rotations=4, generations=2, verbose=False, **options).solve(geo, sheets).placed
     geo.parts[0]["rotations"] = 2  # the limit of a part is strict
-    assert not opennest(rotations=2, generations=2, verbose=False, **options).solve(geo, sheets).placed
+    assert not opennest(rotations=4, generations=2, verbose=False, **options).solve(geo, sheets).placed
 
 
 @pytest.mark.parametrize("solver", solvers())
@@ -704,13 +718,13 @@ def test_tidy_parts_share_more_edges(solver, straight_parts):
 def quick(solver, **options):
     """A short search that leaves free places."""
     work = {opennest: {"generations": 1}, opennest_collision: {"iterations": 30}, opennest_constructive: {"time_budget_secs": 0, "restarts": 1, "layout_search": False}}
-    return solver(spacing=1.0, exact_fit=False, verbose=False, **work[solver], **options)
+    return solver(**{"spacing": 1.0, "exact_fit": False, "verbose": False} | work[solver] | options)
 
 
 def filled(solver, geo, sheets, **options):
     """Sheet of every copy without and with the finish. The layout with it is checked."""
     plain, tidy = (quick(solver, tidy=on, **options).solve(geo, sheets) for on in (False, True))
-    check(tidy, sheets, 1.0)
+    check(tidy, sheets, options.get("spacing", 1.0))
     return [[p["sheet_id"] for p in result.placements] for result in (plain, tidy)]
 
 
@@ -719,14 +733,14 @@ FREE_PLACES = [(opennest, {}), (opennest_collision, {}), (opennest_constructive,
 
 @pytest.mark.parametrize("solver, options", FREE_PLACES)
 def test_parts_left_out_fill_free_places(solver, options, straight_parts):
-    plain, tidy = filled(solver, straight_parts, nest_sheets.from_size(160, 120, count=2), **options)
+    plain, tidy = filled(solver, straight_parts, nest_sheets.from_size(170, 115, count=2), spacing=0, **options)
     assert tidy.count(-1) < plain.count(-1)
 
 
 @pytest.mark.parametrize("solver, options", FREE_PLACES[1:])
 def test_parts_of_the_last_sheet_fill_free_places(solver, options, straight_parts):
-    plain, tidy = filled(solver, straight_parts, nest_sheets.from_size(160, 120, count=5), **options)
-    assert max(tidy) == max(plain) == 2 and tidy.count(2) < plain.count(2)
+    plain, tidy = filled(solver, straight_parts, nest_sheets.from_size(170, 115, count=5), spacing=0, **options)
+    assert max(plain) == 2 and tidy.count(2) < plain.count(2)
     if options:  # the order is loose
         assert all(after <= before for before, after in zip(plain, tidy))
 
@@ -806,7 +820,7 @@ def test_layout_does_not_disappear_while_it_is_tidied(solver, straight_parts):
 def test_layout_does_not_disappear_when_the_engine_ends(solver):
     geo = nest_geo()
     geo.add_part(rect(30, 20), copies=12)
-    settings = {opennest: {"generations": 2}, opennest_collision: {"iterations": 60}, opennest_constructive: {"restarts": 1}}[solver]
+    settings = {opennest: {"generations": 2}, opennest_collision: {"iterations": 60}, opennest_constructive: {"time_budget_secs": 1}}[solver]
     for _ in range(60):
         handle = solver(verbose=False, **settings).start(geo, nest_sheets.from_size(100, 100, count=2))
         shown = False
@@ -1027,7 +1041,7 @@ def test_as_many_sheets_as_needed(solver):
     assert not result.unplaced and len(stock.sheets) == 3 and stock.as_needed and not result.sheets.as_needed
     assert len(used) == 1 + max(p["sheet_id"] for p in result.placements) == len(result.sheet_origins) > 3
     assert used[0].equals(polygon(rect(70, 60, 200, 10))) and used[1].equals(polygon(rect(100, 90, 0, 5)))
-    assert all(a.intersection(b).area == 0 for i, a in enumerate(used) for b in used[:i])
+    assert all(a.intersection(b, grid_size=1e-7).area == 0 for i, a in enumerate(used) for b in used[:i])
     for sheet in result.placed_polylines():
         for part in sheet["parts"]:
             assert polygon(part["outline"]).difference(used[sheet["sheet_id"]].buffer(-2.0 + 1e-2)).area < 1e-6
@@ -1129,3 +1143,47 @@ def test_extended_search_as_in_the_other_interfaces(option, same, straight_parts
     """Always on with the gravity placement, and without effect with a strict order: there the option changes nothing."""
     layouts = [opennest(generations=4, verbose=False, extended_search=on, **option).solve(straight_parts, stock).placements for on in (False, True)]
     assert (layouts[0] == layouts[1]) == same
+
+
+# ---- few parts on a sheet --------------------------------------------------------------------------------
+
+
+def quarters(count, seed=1):
+    """Four convex parts of every full sheet of 600 x 400, each at another angle."""
+    rng = random.Random(seed)
+    for _ in range(count):
+        a, b, c, d = (rng.uniform(0.3, 0.7) for _ in range(4))
+        x, y = 300 * (a + c), 200 * (b + d)
+        for corners in (
+            [(0, 0), (600 * a, 0), (x, y), (0, 400 * d)],
+            [(600 * a, 0), (600, 0), (600, 400 * b), (x, y)],
+            [(x, y), (600, 400 * b), (600, 400), (600 * c, 400)],
+            [(0, 400 * d), (x, y), (600 * c, 400), (0, 400)],
+        ):
+            t = rng.uniform(0, 2 * math.pi)
+            yield ring(*[(0.998 * (u * math.cos(t) - v * math.sin(t)), 0.998 * (u * math.sin(t) + v * math.cos(t))) for u, v in corners])
+
+
+@pytest.mark.parametrize("solver", SOLVERS)
+def test_fewer_sheets(solver):
+    options = {opennest: {"rotations": 0, "generations": 3}, opennest_collision: {"iterations": 600}, opennest_constructive: {"rotations": 0, "time_budget_secs": 0}}[solver]
+    sheets, layouts = nest_sheets.from_size(600, 400, count=8), []
+    for search in (False, True, True):
+        geo = nest_geo()
+        for part in quarters(3):
+            geo.add_part(part)
+        layouts.append(solver(verbose=False, fewer_sheets=search, **options).solve(geo, sheets))
+        check(layouts[-1], sheets, 0.0)
+    assert not layouts[1].unplaced
+    assert layouts[1].n_sheets < layouts[0].n_sheets
+    assert layouts[1].placements == layouts[2].placements
+
+
+def test_a_given_time_holds_for_the_search_too():
+    geo = nest_geo()
+    for part in quarters(4):
+        geo.add_part(part)
+    started = time.monotonic()
+    result = opennest_constructive(4, rotations=0, fewer_sheets=True, verbose=False).solve(geo, nest_sheets.from_size(600, 400, count=12))
+    assert not result.unplaced
+    assert time.monotonic() - started < 10

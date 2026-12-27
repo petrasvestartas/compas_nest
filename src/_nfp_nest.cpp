@@ -2,14 +2,11 @@
 // geometry helpers in the same library: grid layout, offset, engraving text, cutting lines, labels.
 //
 // run() releases the GIL, so that other Python threads can call progress(), fitness(), layout() and cancel().
-#include <nanobind/nanobind.h>
+#include "job.hpp"
+
 #include <nanobind/stl/pair.h>
-#include <nanobind/stl/string.h>
-#include <nanobind/stl/tuple.h>
-#include <nanobind/stl/vector.h>
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
 #include <stdexcept>
 #include <string>
@@ -19,129 +16,42 @@
 #include "capi/nfp_nest_capi.h"
 #include "cut_lines.h"
 #include "part_labels.h"
-#include "regions.hpp"
+#include "ring_math.h"
 #include "sheet_layout.h"
 
-namespace nb = nanobind;
 using namespace nb::literals;
-using regions::ptr;
+using rings::ptr;
 
-class NfpJob
+// attempts: complete searches, 0 = the core decides. any_sheet_order: the largest sheets first are tried as well.
+static std::pair<solve::Layout, double> run(solve::Job &job, const NfpParams &engine, const NfpOptions &options, int max_sheets, int attempts,
+                                            bool any_sheet_order, bool fewer_sheets)
 {
-public:
-    NfpJob(const std::vector<int> &part_sizes, const std::vector<double> &part_xy, const std::vector<int> &copies,
-           const std::vector<int> &rotations, const std::vector<int> &part_hole_counts,
-           const std::vector<int> &part_hole_sizes, const std::vector<double> &part_hole_xy,
-           const std::vector<int> &sheet_sizes, const std::vector<double> &sheet_xy,
-           const std::vector<int> &sheet_hole_counts, const std::vector<int> &sheet_hole_sizes,
-           const std::vector<double> &sheet_hole_xy, double spacing, double sheet_spacing)
-        : job({part_sizes, part_xy, part_hole_counts, part_hole_sizes, part_hole_xy}, copies, rotations,
-              {sheet_sizes, sheet_xy, sheet_hole_counts, sheet_hole_sizes, sheet_hole_xy}),
-          spacing(spacing), engine_sheet_spacing(std::min(spacing, sheet_spacing))
-    {
-        // The engine's rectangle packer keeps `spacing`, not the sheet spacing, from sheet holes. What the sheet
-        // spacing asks for beyond that is taken off the sheet here, which is right for both of its solvers.
-        if (sheet_spacing > spacing)
-            for (size_t i = 0; i < job.sheets.size(); i++)
-                regions::inset_sheet(job.sheets[i], 0.0, sheet_spacing - spacing, "sheet " + std::to_string(i));
-        job.localise();
-        for (const regions::Region &p : job.parts) parts.add(p);
-        for (const regions::Region &s : job.sheets) sheets.add(s);
-        enlarged = regions::enlarge(parts, sheets);
-    }
-
-    auto run(NfpParams p, NfpOptions options)
-    {
-        // The engine keeps the layout of the solve before until the next one begins. A call without parts drops it.
-        nfp_nest_ex(0, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, 0, nullptr, nullptr, nullptr, nullptr,
-                    nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
-        // With tryAllRotations the engine leaves the 360 / rotations steps for parts without their own limit. Only the
-        // smart rotations are meant to do that, so without them every part gets the general limit as its own. A part
-        // that fits no sheet at any of these steps stays free: the engine then looks for an angle at which it fits.
-        rotations = job.rotations;
-        if (!p.smartRotations)
-            for (size_t i = 0; i < rotations.size(); i++)
-                if (rotations[i] <= 0 && (p.rotations < 2 || fits_at_a_step(job.parts[i].outer, p.rotations))) rotations[i] = p.rotations;
-        begun = true;
-        p.spacing = enlarged * spacing;
-        p.sheetSpacing = enlarged * engine_sheet_spacing;
-        options.structSize = static_cast<int>(sizeof options);
-        // the rule of on_core::NestJob, for the layouts of the other interfaces; the engine leaves it out with a strict order
-        if (std::clamp(p.placementType, 0, 3) == 1) options.extendedSearch = 1;
-        // With exact outlines the engine only uses the curve tolerance to drop points closer than 1 % of it to a
-        // straight line. That is a fixed length, too much for parts drawn in metres, so tie it to the smallest part.
-        if (p.exactNfp)
-            for (const regions::Region &part : job.parts)
-                p.curveTolerance = std::min(p.curveTolerance, 1e-3 * regions::extent(part.outer));
-        p.curveTolerance *= enlarged;
-        // only the engine's rectangle packer reads maxSheets
-        const int sheet_count = static_cast<int>(job.sheets.size());
-        const int usable = p.maxSheets > 0 ? std::min(p.maxSheets, sheet_count) : sheet_count;
-        const int n = job.instance_count();
-        std::vector<double> tx(n), ty(n), angle(n);
-        std::vector<int> sheet(n, -1), part(n, -1);
-        int used = 0;
-        double fitness = 0.0;
-        const int code = nfp_nest_ex(static_cast<int>(job.parts.size()), ptr(parts.counts), ptr(parts.xy), ptr(job.copies),
-                                     ptr(rotations), ptr(parts.hole_counts), ptr(parts.hole_sizes), ptr(parts.hole_xy),
-                                     usable, ptr(sheets.counts), ptr(sheets.xy),
-                                     ptr(sheets.hole_counts), ptr(sheets.hole_sizes), ptr(sheets.hole_xy), &p, &options,
-                                     tx.data(), ty.data(), angle.data(), sheet.data(), part.data(), &used, &fitness);
-        if (code < 0) throw std::runtime_error("the NFP engine could not use the input (code " + std::to_string(code) + ")");
-        return std::make_pair(read(tx, ty, angle, sheet), fitness);
-    }
-
-    auto layout() const
-    {
-        const int n = job.instance_count();
-        std::vector<double> tx(n), ty(n), angle(n);
-        std::vector<int> sheet(n, -1), part(n, -1);
-        int used = 0;
-        if (!begun || nfp_poll_layout(n, tx.data(), ty.data(), angle.data(), sheet.data(), part.data(), &used) <= 0)
-            std::fill(sheet.begin(), sheet.end(), -1);
-        return read(tx, ty, angle, sheet);
-    }
-
-private:
-    bool fits_at_a_step(const regions::Ring &ring, int steps) const
-    {
-        for (int k = 0; k < steps; k++)
-        {
-            const auto [w, h] = regions::size(ring, 360.0 * k / steps);
-            for (const regions::Region &sheet : job.sheets)
-            {
-                const auto [sheet_w, sheet_h] = regions::size(sheet.outer, 0.0);
-                const double room = 1e-6 * std::max(sheet_w, sheet_h) - 2 * engine_sheet_spacing;
-                if (w <= sheet_w + room && h <= sheet_h + room) return true;
-            }
-        }
-        return false;
-    }
-
-    // The engine returns the copies in input order: part 0 with all its copies, then part 1, ...
-    decltype(regions::Layout().tuple()) read(const std::vector<double> &tx, const std::vector<double> &ty,
-                                             const std::vector<double> &degrees, const std::vector<int> &sheet) const
-    {
-        constexpr double radians = 3.14159265358979323846 / 180.0;
-        regions::Layout out;
-        size_t k = 0;
-        for (size_t i = 0; i < job.parts.size(); i++)
-            for (int c = 0; c < job.copies[i]; c++, k++)
-                job.place(out, static_cast<int>(i), sheet[k], degrees[k] * radians, tx[k] / enlarged, ty[k] / enlarged, false,
-                          begun ? rotations[i] : 0);
-        return out.tuple();
-    }
-
-    regions::Job job;
-    regions::Flat parts, sheets;
-    double spacing, engine_sheet_spacing, enlarged = 1.0;
-    std::vector<int> rotations;        // steps of every part, 0 = any angle; read() needs them only after `begun`
-    std::atomic<bool> begun{false};
-};
+    on_nest_options o = job.options(ON_SOLVER_NFP);
+    NfpParams own = engine;
+    if (own.rotations <= 0) own.rotations = 8;           // 0: the solver chooses, and the search of fewer_sheets takes any angle
+    o.rotations = std::max(0, engine.rotations);
+    o.edge_angles = engine.smartRotations;
+    o.placement = std::clamp(engine.placementType, 0, 3);
+    o.seed = engine.seed;
+    o.use_holes = !options.skipHoles;
+    o.order = options.inputOrder;
+    o.tidy = options.tidy;
+    o.max_sheets = max_sheets;
+    o.attempts = attempts;
+    o.sheet_order = any_sheet_order;
+    o.fewer_sheets = fewer_sheets;
+    o.time_limit = engine.timeBudgetSecs;
+    job.nest.engine_own = {};
+    job.nest.engine_own.nfp = &own;
+    job.nest.engine_own.nfp_options = &options;
+    solve::Layout layout = job.run(o);
+    return {std::move(layout), job.nest.fitness()};
+}
 
 NB_MODULE(_nfp_nest, m)
 {
     m.doc() = "NFP and genetic-algorithm engine (nfp_nest).";
+    on_core::set_engines(solve::engines());
 
     nb::class_<NfpParams>(m, "NfpParams")
         .def(nb::init<>())
@@ -158,7 +68,6 @@ NB_MODULE(_nfp_nest, m)
         .def_rw("numSeeds", &NfpParams::numSeeds)
         .def_rw("useParallel", &NfpParams::useParallel)
         .def_rw("timeBudgetSecs", &NfpParams::timeBudgetSecs)
-        .def_rw("maxSheets", &NfpParams::maxSheets)
         .def_rw("edgeSamples", &NfpParams::edgeSamples)
         .def_rw("compactionPasses", &NfpParams::compactionPasses)
         .def_rw("tryAllRotations", &NfpParams::tryAllRotations)
@@ -179,21 +88,11 @@ NB_MODULE(_nfp_nest, m)
         .def_rw("thinOutlines", &NfpOptions::thinOutlines)
         .def_rw("exactFit", &NfpOptions::exactFit);
 
-    // layout() returns (part, sheet, angle, tx, ty, mirrored, n_sheets), one entry per copy; run() that and the fitness.
-    nb::class_<NfpJob>(m, "Job")
-        .def(nb::init<const std::vector<int> &, const std::vector<double> &, const std::vector<int> &, const std::vector<int> &,
-                      const std::vector<int> &, const std::vector<int> &, const std::vector<double> &,
-                      const std::vector<int> &, const std::vector<double> &, const std::vector<int> &,
-                      const std::vector<int> &, const std::vector<double> &, double, double>(),
-             "part_sizes"_a, "part_xy"_a, "copies"_a, "rotations"_a, "part_hole_counts"_a, "part_hole_sizes"_a, "part_hole_xy"_a,
-             "sheet_sizes"_a, "sheet_xy"_a, "sheet_hole_counts"_a, "sheet_hole_sizes"_a, "sheet_hole_xy"_a,
-             "spacing"_a, "sheet_spacing"_a)
-        .def("run", &NfpJob::run, "params"_a, "options"_a, nb::call_guard<nb::gil_scoped_release>())
-        .def("layout", &NfpJob::layout, "Best layout of the running solve.");
+    solve::bind(m).def("run", &run, "params"_a, "options"_a, "max_sheets"_a, "attempts"_a, "any_sheet_order"_a, "fewer_sheets"_a,
+                       nb::call_guard<nb::gil_scoped_release>());
 
     m.def("progress", &nfp_progress, "Generation reached so far.");
     m.def("fitness", &nfp_fitness, "Best fitness so far.");
-    m.def("cancel", &nfp_cancel, "Ask the running solve to stop.");
 
     // pack(...) -> (tx, ty), one entry per part instance
     m.def(
@@ -252,8 +151,8 @@ NB_MODULE(_nfp_nest, m)
         "sheet_ring",
         [](const std::vector<double> &xy, double distance, bool hole)
         {
-            regions::check_ring(xy, "sheet");
-            return on_core::sheet_ring(regions::view(xy), distance, hole);
+            rings::check(xy, "sheet");
+            return on_core::sheet_ring({static_cast<int>(xy.size() / 2), xy.data()}, distance, hole);
         },
         "xy"_a, "distance"_a, "hole"_a,
         "Outline or hole of a sheet with this margin, empty when nothing is left. Below 0 the sheet gets larger.");
@@ -267,7 +166,7 @@ NB_MODULE(_nfp_nest, m)
             for (size_t i = 0; i < sheets.size(); i++)
             {
                 for (size_t r = 0; r < sheets[i].size(); r++)
-                    regions::check_ring(sheets[i][r], "sheet " + std::to_string(i) + (r ? ": hole " + std::to_string(r - 1) : ": outline"));
+                    rings::check(sheets[i][r], "sheet " + std::to_string(i) + (r ? ": hole " + std::to_string(r - 1) : ": outline"));
                 out.push_back(on_core::sheet_problem(sheets[i], margin));
             }
             return out;

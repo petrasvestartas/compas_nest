@@ -7,7 +7,6 @@ from collections.abc import Callable
 from types import ModuleType
 from typing import Any
 
-from ._exact_fit import ExactFit
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .result import nest_result
@@ -27,10 +26,11 @@ class solve_handle:
 
     _engine: ModuleType
     _busy: threading.Lock
-    _again: ExactFit | None = None  # second search, runs after the engine
+    _job: Any
 
-    def __init__(self, geo: nest_geo, sheets: nest_sheets, run: Callable[[], dict[str, Any]], given: int, usable: list[int]) -> None:
+    def __init__(self, geo: nest_geo, sheets: nest_sheets, job: Any, run: Callable[[], dict[str, Any]], given: int, usable: list[int]) -> None:
         self.geo = geo
+        self._job = job
         self._sheets, self._given = sheets, given  # so many of the sheets were given, the others are copies
         self._usable = usable  # indices of the sheets the engine knows
         self.sheet_origins: list[tuple[float, float]] = sheets.origins()
@@ -61,9 +61,7 @@ class solve_handle:
         """
         running = self._thread.is_alive()
         if running and self._cancelled:
-            self._engine.cancel()  # engines clear the request when they start, so repeat it
-            if self._again:
-                self._again.cancel()
+            self._job.cancel()
         return running
 
     def cancel(self) -> None:
@@ -101,8 +99,6 @@ class solve_handle:
 
 class live_handle(solve_handle):
     """A running solve that can show its best layout so far."""
-
-    _job: Any
 
     def progress(self) -> int:
         """Rounds (collision engine) or generations (NFP engine) completed so far.

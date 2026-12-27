@@ -18,6 +18,12 @@ if(MSVC)
     add_compile_options(/Zm1000)
 endif()
 
+# GCC on Linux shares inline variables between all libraries of a process. Every module has an engine in itself, and another
+# version of it may be loaded beside: without this they write into each other's state.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND NOT WIN32)
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fno-gnu-unique>)
+endif()
+
 # ---------------------------------------------------------------------------
 # OpenNest C++ engine sources — the SAME source tree as the OpenNest repo, vendored as a git submodule
 # (external/nest -> github.com/petrasvestartas/OpenNest). The engines live under src/ there, so compas_nest
@@ -62,7 +68,7 @@ add_library(nest_geometry STATIC
     "${CORE_DIR}/sheet_layout.cpp"
     "${CORE_DIR}/tidy_layout.cpp")
 set_target_properties(nest_geometry PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
-target_include_directories(nest_geometry PUBLIC "${NFP_DIR}/src" "${CORE_DIR}")
+target_include_directories(nest_geometry PUBLIC "${NFP_DIR}/src" "${CORE_DIR}" "${PHYSICS_DIR}" "${CONSTRUCTIVE_DIR}/include")
 if(MSVC)
     target_compile_definitions(nest_geometry PUBLIC _USE_MATH_DEFINES)
     target_compile_options(nest_geometry PUBLIC /wd4244 /wd4267 /wd4305)
@@ -70,24 +76,41 @@ else()
     target_compile_options(nest_geometry PRIVATE -O3)
 endif()
 
-# NFP engine with genetic algorithm
+# The solve of the OpenNest core with the NFP and the part-by-part engine, linked into each of the three solver modules: an engine holds one solve
+# only, so solves of different solvers can run side by side.
 add_library(nfp_engine STATIC
     "${NFP_DIR}/src/capi/nfp_nest_capi.cpp"
     "${NFP_DIR}/src/GeometryUtil.cpp"
     "${NFP_DIR}/src/NfpWorker.cpp"
     "${NFP_DIR}/src/GeneticAlgorithm.cpp"
     "${NFP_DIR}/src/NestingEngine.cpp"
-    "${NFP_DIR}/src/NestingContext.cpp")
+    "${NFP_DIR}/src/NestingContext.cpp"
+    "${CORE_DIR}/engines.cpp"
+    "${CORE_DIR}/nest_job.cpp"
+    "${CORE_DIR}/nest_solve.cpp"
+    "${CORE_DIR}/sheet_groups.cpp"
+    "${CORE_DIR}/fewer_sheets.cpp"
+    "${CORE_DIR}/constructive_fill.cpp"
+    "${CONSTRUCTIVE_DIR}/capi.cpp"
+    "${CONSTRUCTIVE_DIR}/engine.cpp"
+    "${CONSTRUCTIVE_DIR}/geometry.cpp")
+target_compile_definitions(nfp_engine PRIVATE ON_LINKED_ENGINES NC_BUILD)
 set_target_properties(nfp_engine PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
 target_link_libraries(nfp_engine PUBLIC nest_geometry)
-if(NOT MSVC)
+if(MSVC)
+    target_compile_options(nfp_engine PRIVATE /permissive- /bigobj)
+else()
     target_compile_options(nfp_engine PRIVATE -O3)
+    # as in the OpenNest build, so that a layout is the same on every processor
+    file(GLOB CORE_SOURCES CONFIGURE_DEPENDS "${CORE_DIR}/*.cpp")
+    set_source_files_properties(${CORE_SOURCES} PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 endif()
 
 # nest_module(<name> <engine source>...): binding src/<name>.cpp plus the engine it wraps
 find_package(Threads REQUIRED)
 function(nest_module name)
-    nanobind_add_module(${name} STABLE_ABI NB_STATIC src/${name}.cpp ${ARGN})
+    # a domain of its own: the class Job of the three solvers is the same C++ type
+    nanobind_add_module(${name} STABLE_ABI NB_STATIC NB_DOMAIN compas_nest${name} src/${name}.cpp ${ARGN})
     target_link_libraries(${name} PRIVATE nest_geometry Threads::Threads)
     if(NOT MSVC)
         target_compile_options(${name} PRIVATE -O3)
@@ -99,7 +122,7 @@ endfunction()
 
 # Collision engine: header-only solver, pulled in by its C API
 nest_module(_nest_physics "${PHYSICS_DIR}/nest_physics_capi.cpp")
-target_include_directories(_nest_physics PRIVATE "${PHYSICS_DIR}")
+target_link_libraries(_nest_physics PRIVATE nfp_engine)
 
 # NFP engine, and the cutting lines and labels of its library
 nest_module(_nfp_nest
@@ -107,23 +130,9 @@ nest_module(_nfp_nest
     "${CORE_DIR}/part_labels.cpp")
 target_link_libraries(_nfp_nest PRIVATE nfp_engine)
 
-# The NFP engine once more, as a second search of the other two engines. A module of its own keeps it apart from a
-# solve of _nfp_nest that runs at the same time: the engine holds one solve only.
-nest_module(_exact_fit "${CORE_DIR}/nest_job.cpp")
-target_link_libraries(_exact_fit PRIVATE nfp_engine)
-
 # Part-by-part engine
-nest_module(_constructive
-    "${CONSTRUCTIVE_DIR}/capi.cpp"
-    "${CONSTRUCTIVE_DIR}/engine.cpp"
-    "${CONSTRUCTIVE_DIR}/geometry.cpp"
-    "${CORE_DIR}/nest_job.cpp")
+nest_module(_constructive)
 target_link_libraries(_constructive PRIVATE nfp_engine)
-target_include_directories(_constructive PRIVATE "${CONSTRUCTIVE_DIR}/include")
-target_compile_definitions(_constructive PRIVATE NC_BUILD)
-if(MSVC)
-    target_compile_options(_constructive PRIVATE /permissive- /bigobj)
-endif()
 
 # Curved surfaces laid flat
 nest_module(_unroll

@@ -15,4 +15,4 @@ Every part can have its own limit: 1 = as drawn, 4 = quarter turns, none = the s
 ```
 
 ??? note "More"
-    The limits hold in all three solvers. Two things can give a part without a limit an angle between the steps: `smart_rotations=True`, and a part that fits on no sheet at any of the steps ([diagonal parts](12_diagonal.md)).
+    The limits hold in all three solvers. Only `smart_rotations=True` gives a part without a limit an angle between the steps ([diagonal parts](12_diagonal.md)).

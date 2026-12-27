@@ -1,13 +1,11 @@
 """The part-by-part engine: parts are placed one after another, only at the angles you allow."""
 
-import math
 import threading
 from collections.abc import Sequence
 from typing import Any
 
 from compas_nest import _constructive
 
-from ._exact_fit import ExactFit
 from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import edge_spacing
@@ -18,7 +16,7 @@ from .result import nest_result
 
 __all__ = ["constructive_solve", "opennest_constructive"]
 
-STRIP: dict[str | None, int] = {None: 0, "x": 2048, "y": 4096}
+STRIP: dict[str | None, int] = {None: 0, "x": 1, "y": 2}
 ORDER = (0, 131072, 262144)  # off, loose, strict
 LAYOUT_SEARCH = 8192
 ALIGN_ROTATIONS = 16384
@@ -52,12 +50,13 @@ class opennest_constructive:
     Parameters
     ----------
     time_budget_secs
-        Time limit in seconds. The solve takes all of it, also for a small job, unless `restarts` ends it. If the time is
-        too short to place everything once, parts stay unplaced. 0 = no limit, then the same input gives the same layout
-        as long as `workers` is 1.
+        Time limit in seconds. None = 10, and the search of `fewer_sheets` on top. The solve takes all of it, also for
+        a small job, unless `restarts` ends it. If the time is too short to place everything once, parts stay
+        unplaced. 0 = no limit, then the same input gives the same layout as long as `workers` is 1.
     rotations
-        Number of angles per part, in steps of 360 / `rotations` degrees. 1 = parts stay as drawn, 0 = the default. `rotations` of
-        [nest_geo.add_part][compas_nest.nest_geo.add_part] goes first.
+        Number of angles per part, in steps of 360 / `rotations` degrees: a part that fits at none of them is left
+        out. 1 = parts stay as drawn. 0 = no limit: steps of 45 degrees, and any angle in the search of
+        `fewer_sheets`. `rotations` of [nest_geo.add_part][compas_nest.nest_geo.add_part] goes first.
     angles
         Allowed angles in degrees, in place of `rotations`.
     mirror
@@ -97,19 +96,23 @@ class opennest_constructive:
         part goes to an earlier sheet than the part before it. `layout_search` has no effect then.
     exact_fit
         When parts are left out, or more sheets are used than their area asks for, search once more for parts that fill
-        a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts or needs fewer sheets.
-        The search is the one of `opennest`. It is stopped after a tenth of the time of the solve, 0.25 to 3 seconds;
-        a job that needs longer may then give different layouts for the same seed.
+        a sheet exactly, in quarter turns at most. The layout is taken only if it places more parts, needs less sheet area, or
+        leaves a larger rest. The search is the one of `opennest`; it takes typically a few seconds,
+        up to about 23 seconds for a large job on a busy computer, and at most as long again as a `time_budget_secs` that you give.
         Not used if `angles` leave out 0.
     use_holes
         Allow small parts inside the holes of larger ones.
+    fewer_sheets
+        For equal sheets that hold up to about 13 parts each: when the solve is done, search which parts share a sheet, turned edge
+        against edge as far as `rotations` allows, 0 = any angle. Takes about 30 seconds more, at most 90; the same seed gives the same layout. Not used
+        with `input_order` and `angles`. A `time_budget_secs` that you give holds for this search too.
 
     """
 
     def __init__(
         self,
-        time_budget_secs: float = 10.0,
-        rotations: int = 8,
+        time_budget_secs: float | None = None,
+        rotations: int = 0,
         angles: Sequence[float] | None = None,
         mirror: bool = False,
         spacing: float = 0.0,
@@ -127,6 +130,7 @@ class opennest_constructive:
         input_order: bool | str = False,
         exact_fit: bool = True,
         use_holes: bool = True,
+        fewer_sheets: bool = True,
     ) -> None:
         self.time_budget_secs = time_budget_secs
         self.rotations = rotations
@@ -146,25 +150,19 @@ class opennest_constructive:
         self.input_order = input_order
         self.exact_fit = exact_fit
         self.use_holes = use_holes
+        self.fewer_sheets = fewer_sheets
 
     def _params(self) -> Any:
         if self.strip not in STRIP:
             raise ValueError("strip must be 'x', 'y' or None, not {!r}".format(self.strip))
         p = _constructive.NcParams()
-        p.max_sheets = max(0, int(self.max_sheets))
         p.beam_width, p.branch_parts, p.position_limit = 8, 4, 32
         p.workers = int(self.workers)
         p.seed = int(self.seed)
-        p.rotations = int(self.rotations) if self.rotations > 0 else 8  # 0 leaves the angles to the solver
-        p.time_limit = max(0.0, float(self.time_budget_secs))
+        p.rotations = max(0, int(self.rotations))
+        p.time_limit = max(0.0, 10.0 if self.time_budget_secs is None else float(self.time_budget_secs))
         p.restarts = int(self.restarts) or (1000000 if p.time_limit > 0 else 4)
-        p.flags = (
-            SIMPLE_CONTACTS
-            | STRIP[self.strip]
-            | ORDER[part_order(self.input_order)]
-            | (LAYOUT_SEARCH if self.layout_search else 0)
-            | (ALIGN_ROTATIONS if self.align_rotations else 0)
-        )
+        p.flags = SIMPLE_CONTACTS | ORDER[part_order(self.input_order)] | (LAYOUT_SEARCH if self.layout_search else 0) | (ALIGN_ROTATIONS if self.align_rotations else 0)
         return p
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> constructive_solve:
@@ -189,18 +187,28 @@ class opennest_constructive:
         """
         gaps = edge_spacing(self.spacing, self.sheet_spacing)
         given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=part_order(self.input_order) == 2, **gaps)
-        arrays = {**geo._to_arrays(), **sheets._to_arrays(usable), **gaps}
-        job = _constructive.Job(**arrays)
+        job = _constructive.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps)
         params = self._params()
-        angles = [math.radians(a) for a in self.angles or []]
-        order, holes = part_order(self.input_order), bool(self.use_holes)
-        again = None
-        if self.exact_fit:
-            again = ExactFit(**arrays, max_sheets=params.max_sheets, seed=params.seed, order=order, fill_holes=holes)
-        mirror, tidy = bool(self.mirror), bool(self.tidy)
-        handle = constructive_solve(geo, sheets, lambda: {"layout": job.run(params, angles, mirror, holes, again.run if again else None, tidy)}, given, usable)
-        handle._job, handle._again = job, again
-        return handle
+        angles = [float(a) for a in self.angles or []]
+
+        def run() -> dict[str, Any]:
+            layout = job.run(
+                params,
+                max_sheets=max(0, int(self.max_sheets)),
+                angles=angles,
+                align=bool(self.align_rotations),
+                strip=STRIP[self.strip],
+                order=part_order(self.input_order),
+                mirror=bool(self.mirror),
+                use_holes=bool(self.use_holes),
+                exact_fit=bool(self.exact_fit),
+                tidy=bool(self.tidy),
+                fewer_sheets=bool(self.fewer_sheets),
+                time_is_limit=self.time_budget_secs is not None,
+            )
+            return {"layout": layout}
+
+        return constructive_solve(geo, sheets, job, run, given, usable)
 
     def solve(self, geo: nest_geo, sheets: nest_sheets) -> nest_result:
         """Nest and wait for the result. Ctrl-C stops the solve and keeps the best layout so far.

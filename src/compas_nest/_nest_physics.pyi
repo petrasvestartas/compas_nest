@@ -2,8 +2,6 @@
 
 from collections.abc import Sequence
 
-from ._exact_fit import SecondSearch
-
 class NpParams:
     def __init__(self) -> None: ...
     @property
@@ -30,10 +28,6 @@ class NpParams:
     def iter_mode(self) -> int: ...
     @iter_mode.setter
     def iter_mode(self, arg: int, /) -> None: ...
-    @property
-    def max_sheets(self) -> int: ...
-    @max_sheets.setter
-    def max_sheets(self, arg: int, /) -> None: ...
     @property
     def n_starts(self) -> int: ...
     @n_starts.setter
@@ -77,17 +71,15 @@ class Job:
         spacing: float,
         sheet_spacing: float,
     ) -> None: ...
-    def run(self, params: NpParams, again: SecondSearch | None, tidy: bool) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
+    def run(
+        self, params: NpParams, max_sheets: int, exact_fit: bool, tidy: bool, fewer_sheets: bool
+    ) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
     def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
+    def cancel(self) -> None:
+        """Ask the solve to stop soon."""
+    def overlaps(self) -> int:
+        """Pairs of parts that still overlap after run()."""
 
 def progress() -> int:
     """Relaxation rounds completed so far."""
-
-def cancel() -> None:
-    """Ask the running solve to stop at the next round."""
-
-def quality() -> tuple[int, int, bool]:
-    """
-    Check of the last finished solve: (overlapping pairs, parts taken off a sheet again, stopped early).
-    """

@@ -57,10 +57,6 @@ class NfpParams:
     @timeBudgetSecs.setter
     def timeBudgetSecs(self, arg: float, /) -> None: ...
     @property
-    def maxSheets(self) -> int: ...
-    @maxSheets.setter
-    def maxSheets(self, arg: int, /) -> None: ...
-    @property
     def edgeSamples(self) -> int: ...
     @edgeSamples.setter
     def edgeSamples(self, arg: int, /) -> None: ...
@@ -146,18 +142,19 @@ class Job:
         spacing: float,
         sheet_spacing: float,
     ) -> None: ...
-    def run(self, params: NfpParams, options: NfpOptions) -> tuple[tuple[list[int], list[int], list[float], list[float], list[float], list[int], int], float]: ...
+    def run(
+        self, params: NfpParams, options: NfpOptions, max_sheets: int, attempts: int, any_sheet_order: bool, fewer_sheets: bool
+    ) -> tuple[tuple[list[int], list[int], list[float], list[float], list[float], list[int], int], float]: ...
     def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
+    def cancel(self) -> None:
+        """Ask the solve to stop soon."""
 
 def progress() -> int:
     """Generation reached so far."""
 
 def fitness() -> float:
     """Best fitness so far."""
-
-def cancel() -> None:
-    """Ask the running solve to stop."""
 
 def pack(
     part_vertex_counts: Sequence[int], part_xy: Sequence[float], part_quantities: Sequence[int], columns: int, gap_x: float, gap_y: float, max_width: float

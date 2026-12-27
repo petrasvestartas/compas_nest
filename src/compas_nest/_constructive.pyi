@@ -2,14 +2,8 @@
 
 from collections.abc import Sequence
 
-from ._exact_fit import SecondSearch
-
 class NcParams:
     def __init__(self) -> None: ...
-    @property
-    def max_sheets(self) -> int: ...
-    @max_sheets.setter
-    def max_sheets(self, arg: int, /) -> None: ...
     @property
     def beam_width(self) -> int: ...
     @beam_width.setter
@@ -66,12 +60,23 @@ class Job:
         sheet_spacing: float,
     ) -> None: ...
     def run(
-        self, params: NcParams, angles: Sequence[float], mirror: bool, fill_holes: bool, again: SecondSearch | None, tidy: bool
+        self,
+        params: NcParams,
+        max_sheets: int,
+        angles: Sequence[float],
+        align: bool,
+        strip: int,
+        order: int,
+        mirror: bool,
+        use_holes: bool,
+        exact_fit: bool,
+        tidy: bool,
+        fewer_sheets: bool,
+        time_is_limit: bool,
     ) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
     def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
+    def cancel(self) -> None:
+        """Ask the solve to stop soon."""
     def placed(self) -> int:
         """Copies placed in the best layout of the running solve."""
-
-def cancel() -> None:
-    """Ask the running solve to stop."""
