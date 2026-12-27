@@ -61,9 +61,7 @@ nav:
       - Start:
           - First nest: examples/16_first_nest.md
           - Three solvers: examples/17_three_solvers.md
-          - Any angle: examples/01_collision_viewer.md
-          - Steps of 45 degrees: examples/02_nfp_viewer.md
-          - Mirrored parts: examples/11_constructive.md
+          - From drawing to cutting: examples/26_fabrication.md
       - Parts and sheets:
           - Parts in holes: examples/19_nest_in_holes.md
           - Offcuts: examples/20_offcuts.md
@@ -73,20 +71,9 @@ nav:
           - Longer than the sheet: examples/12_diagonal.md
           - Panels of a mesh: examples/18_mesh_panels.md
           - Curved surfaces: examples/25_unroll.md
-      - Marks and cutting:
+      - Marks and progress:
           - Drill points and marks: examples/05_attributes.md
-          - Labels: examples/15_labels.md
-          - Labels and cutting lines: examples/22_labels_and_cuts.md
-          - Cutting lines: examples/13_cut_lines.md
-          - Tidy layouts: examples/14_tidy.md
-          - Text: examples/08_text.md
-      - Watch the solver:
-          - Watch opennest: examples/03_nfp_animated.md
-          - Watch opennest_collision: examples/04_collision_dataset.md
-          - Snapshots: examples/23_snapshots.md
-      - Rows:
-          - Rows by count: examples/06_pack_array.md
-          - Rows by width: examples/07_pack_distance.md
+          - Watch the solver: examples/03_nfp_animated.md
       - With compas_wood:
           - Timber joints: examples/24_timber_joints.md
   - API Reference:

@@ -10,10 +10,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Added
 
 * `nest_geo.from_file`, `nest_sheets.from_file` and `read_polygons`: outlines with holes from OBJ, PLY and JSON files.
+* Example "From drawing to cutting": kerf, grain, tool path, numbers to engrave and a check, for a kitchen.
 
 ### Changed
 
 * The first example of the readme reads its sheet and parts from OBJ files.
+* Fewer examples: 14 instead of 25.
 
 ## [0.9.0] 2026-12-27
 

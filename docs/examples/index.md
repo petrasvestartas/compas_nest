@@ -29,25 +29,9 @@ Click a picture for the script. [All examples with data](../files/compas_nest_ex
 
 <div markdown>
 
-[![Any angle](../images/01_collision_viewer_small.png){ loading=lazy }](01_collision_viewer.md)
+[![From drawing to cutting](../images/26_fabrication_small.png){ loading=lazy }](26_fabrication.md)
 
-**[Any angle](01_collision_viewer.md)**<br>`opennest_collision` turns parts to any angle.
-
-</div>
-
-<div markdown>
-
-[![Steps of 45 degrees](../images/02_nfp_viewer_small.png){ loading=lazy }](02_nfp_viewer.md)
-
-**[Steps of 45 degrees](02_nfp_viewer.md)**<br>`opennest` turns parts in steps, `rotations=8` per turn.
-
-</div>
-
-<div markdown>
-
-[![Mirrored parts](../images/11_constructive_small.png){ loading=lazy }](11_constructive.md)
-
-**[Mirrored parts](11_constructive.md)**<br>`opennest_constructive` keeps to the angles you allow and may mirror parts.
+**[From drawing to cutting](26_fabrication.md)**<br>Kerf, grain, tool path, labels and a check, for a kitchen.
 
 </div>
 
@@ -123,7 +107,7 @@ Click a picture for the script. [All examples with data](../files/compas_nest_ex
 
 </div>
 
-## Marks and cutting
+## More
 
 <div class="gallery" markdown>
 
@@ -137,101 +121,11 @@ Click a picture for the script. [All examples with data](../files/compas_nest_ex
 
 <div markdown>
 
-[![Labels](../images/15_labels_small.png){ loading=lazy }](15_labels.md)
-
-**[Labels](15_labels.md)**<br>`part_labels` finds a place for a name on every part, clear of edges and holes.
-
-</div>
-
-<div markdown>
-
-[![Labels and cutting lines](../images/22_labels_and_cuts_small.png){ loading=lazy }](22_labels_and_cuts.md)
-
-**[Labels and cutting lines](22_labels_and_cuts.md)**<br>Names to engrave and lines to cut, saved in one COMPAS JSON file.
-
-</div>
-
-<div markdown>
-
-[![Cutting lines](../images/13_cut_lines_small.png){ loading=lazy }](13_cut_lines.md)
-
-**[Cutting lines](13_cut_lines.md)**<br>`cut_lines` cuts an edge that two parts share only once.
-
-</div>
-
-<div markdown>
-
-[![Tidy layouts](../images/14_tidy_small.png){ loading=lazy }](14_tidy.md)
-
-**[Tidy layouts](14_tidy.md)**<br>All solvers finish with loose parts edge to edge and equal parts in pairs.
-
-</div>
-
-<div markdown>
-
-[![Text](../images/08_text_small.png){ loading=lazy }](08_text.md)
-
-**[Text](08_text.md)**<br>`text_to_polylines` writes single lines for laser, pen or mill.
-
-</div>
-
-</div>
-
-## Watch the solver
-
-<div class="gallery" markdown>
-
-<div markdown>
-
 [![Watch opennest](../images/03_nfp_animated_small.png){ loading=lazy }](03_nfp_animated.md)
 
 **[Watch opennest](03_nfp_animated.md)**<br>`start` runs the solve in the background, `animate` draws the best layout so far.
 
 </div>
-
-<div markdown>
-
-[![Watch opennest_collision](../images/04_collision_dataset_small.png){ loading=lazy }](04_collision_dataset.md)
-
-**[Watch opennest_collision](04_collision_dataset.md)**<br>The strips start out overlapping and are pushed apart, until all 48 lie on one sheet.
-
-</div>
-
-<div markdown>
-
-[![Snapshots](../images/23_snapshots_small.png){ loading=lazy }](23_snapshots.md)
-
-**[Snapshots](23_snapshots.md)**<br>`snapshot` gives the layout of a running solve at any time.
-
-</div>
-
-</div>
-
-## Rows
-
-<div class="gallery" markdown>
-
-<div markdown>
-
-[![Rows by count](../images/06_pack_array_small.png){ loading=lazy }](06_pack_array.md)
-
-**[Rows by count](06_pack_array.md)**<br>`pack` does not nest.
-
-</div>
-
-<div markdown>
-
-[![Rows by width](../images/07_pack_distance_small.png){ loading=lazy }](07_pack_distance.md)
-
-**[Rows by width](07_pack_distance.md)**<br>`pack` fills a row up to `max_width`.
-
-</div>
-
-</div>
-
-## With compas_wood
-
-<div class="gallery" markdown>
 
 <div markdown>
 

@@ -37,8 +37,8 @@ Start with `opennest`. If all parts have to go on one tight sheet, try `opennest
   `rotations=4` quarter turns. Parts without a limit follow the settings of the solver. See
   [rotation limits](examples/09_rotation_limits.md).
 - **Kerf and grain.** `kerf` leaves room for the width of the cut, and `cut_lines` gives the path of the tool. Parts and
-  sheets can have a `grain`. `check_cuts` says what would go wrong when the nest is cut. See [grain](examples/21_grain.md)
-  and [cutting lines](examples/13_cut_lines.md).
+  sheets can have a `grain`. `check_cuts` says what would go wrong when the nest is cut. See
+  [from drawing to cutting](examples/26_fabrication.md).
 - **Fewer sheets.** With few parts on each of several equal sheets, a search after the solve tries to save a sheet. It takes
   typically 40 seconds more; `fewer_sheets=False` turns it off.
 - **Units.** Lengths are in the unit of your outlines, whatever it is: millimetres, metres or inches. The outlines are
