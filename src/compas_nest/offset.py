@@ -32,13 +32,18 @@ def offset_polyline(polyline: Polyline, distance: float) -> Polyline | None:
 
     """
     points = list(polyline.points)
+
     if len(points) >= 2 and points[0] == points[-1]:
         points = points[:-1]
+
     if len(points) < 3:
         return None
+
     xy = _nfp_nest.offset([float(v) for p in points for v in (p[0], p[1])], float(distance))
+
     if not xy:
         return None
+
     return _polyline(xy)
 
 
@@ -63,10 +68,13 @@ def offset_geo(geo: nest_geo, distance: float) -> nest_geo:
 
     """
     out = nest_geo(name=geo.name)
+
     for part in geo.parts:
         outline = offset_polyline(part["outline"], distance)
+
         if outline is None:
             continue
+
         holes = [offset_polyline(hole, -distance) for hole in part.get("holes", [])]
         out.add_part(
             outline,
@@ -77,6 +85,7 @@ def offset_geo(geo: nest_geo, distance: float) -> nest_geo:
             grain=part.get("grain"),
             not_opposite=part.get("not_opposite", False),
         )
+
     return out
 
 
@@ -97,11 +106,20 @@ def offset_sheets(sheets: nest_sheets, distance: float) -> nest_sheets:
 
     """
     out = nest_sheets(name=sheets.name)
+
     for sheet in sheets.sheets:
         outline = _nfp_nest.sheet_ring(_ring_xy(sheet["outline"])[1], float(distance), False)
-        holes = [_nfp_nest.sheet_ring(_ring_xy(hole)[1], float(distance), True) for hole in sheet.get("holes", [])]
+        holes = [
+            _nfp_nest.sheet_ring(_ring_xy(hole)[1], float(distance), True)
+            for hole in sheet.get("holes", [])
+        ]
+
         if not outline or not all(holes):
             continue
+
         out.add_sheet(_polyline(outline), holes=[_polyline(hole) for hole in holes])
-        out.sheets[-1].update({key: sheet[key] for key in ("count", "gap", "grain") if key in sheet})  # type: ignore[typeddict-item]
+        out.sheets[-1].update(
+            {key: sheet[key] for key in ("count", "gap", "grain") if key in sheet}
+        )  # type: ignore[typeddict-item]
+
     return out

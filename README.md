@@ -42,15 +42,15 @@ For COMPAS 2: `pip install "compas_nest<0.2"`. Coming from version 0.1: [what to
 
 ## First nest
 
-It nests the steel parts of the picture. Save [sheet.json](https://github.com/petrasvestartas/compas_nest/blob/main/examples/first_nest/sheet.json) and [parts.json](https://github.com/petrasvestartas/compas_nest/blob/main/examples/first_nest/parts.json) next to your script:
+It nests the steel parts of the picture. Save [sheet.obj](https://github.com/petrasvestartas/compas_nest/blob/main/examples/first_nest/sheet.obj) and [parts.obj](https://github.com/petrasvestartas/compas_nest/blob/main/examples/first_nest/parts.obj) next to your script:
 
 ```python
-from compas import json_load
-
+from compas_nest import nest_geo
+from compas_nest import nest_sheets
 from compas_nest import opennest
 
-sheets = json_load("sheet.json")
-parts = json_load("parts.json")
+sheets = nest_sheets.from_file("sheet.obj")
+parts = nest_geo.from_file("parts.obj")
 
 solver = opennest(spacing=4, verbose=False)
 result = solver.solve(parts, sheets)
@@ -64,10 +64,9 @@ for part in result.placements:
     )
 ```
 
-To make such files, fill `nest_sheets` and `nest_geo` with outlines and holes and save them with `compas.json_dump`:
+`from_file` takes OBJ, PLY and JSON files. Or add the outlines in Python:
 
 ```python
-from compas import json_dump
 from compas.geometry import Polyline
 
 from compas_nest import nest_geo
@@ -76,8 +75,6 @@ square = [[0, 0, 0], [9, 0, 0], [9, 9, 0], [0, 9, 0], [0, 0, 0]]
 
 parts = nest_geo()
 parts.add_part(Polyline(square), copies=30)
-
-json_dump(parts, "parts.json")
 ```
 
 Other solvers: `opennest_collision`, `opennest_constructive`.

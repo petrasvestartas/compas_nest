@@ -22,8 +22,14 @@ SQUARE = Polyline([[0, 0, 0], [100, 0, 0], [100, 100, 0], [0, 100, 0], [0, 0, 0]
 def layout(*places, sheet=0, copies=None, attributes=None, **grain):
     parts = nest_geo()
     parts.add_part(SQUARE, copies=copies or len(places), attributes=attributes, **grain)
-    placements = [{"part_index": 0, "sheet_id": sheet, "angle": angle, "tx": x, "ty": y} for x, y, angle in places]
-    return nest_result(placements, parts, [(0.0, 0.0)], 1, sheets=nest_sheets.from_size(500, 300, count=1))
+    placements = [
+        {"part_index": 0, "sheet_id": sheet, "angle": angle, "tx": x, "ty": y}
+        for x, y, angle in places
+    ]
+
+    return nest_result(
+        placements, parts, [(0.0, 0.0)], 1, sheets=nest_sheets.from_size(500, 300, count=1)
+    )
 
 
 def kinds(result, **options):
@@ -33,7 +39,10 @@ def kinds(result, **options):
 def test_near():
     result = layout((10, 10, 0.0), (111, 10, 0.0))
     check = check_cuts(result, kerf=3, names=["plate"], first_number=1)
-    assert [(f.kind, f.level, f.part_index, f.copy_index, f.other_copy, f.sheet_id, f.placed) for f in check.findings] == [("near", 1, 0, 0, 1, 0, True)]
+    assert [
+        (f.kind, f.level, f.part_index, f.copy_index, f.other_copy, f.sheet_id, f.placed)
+        for f in check.findings
+    ] == [("near", 1, 0, 0, 1, 0, True)]
     assert check.findings[0].amount == pytest.approx(1)
     assert 110 <= check.findings[0].point.x <= 111
     assert "plate" in check.findings[0].text
@@ -61,7 +70,9 @@ def test_mirrored():
 def test_solver_and_cut_lines():
     parts = nest_geo()
     parts.add_part(SQUARE, copies=6)
-    result = opennest(kerf=2, generations=2, attempts=1, fewer_sheets=False, verbose=False).solve(parts, nest_sheets.from_size(500, 300))
+    result = opennest(kerf=2, generations=2, attempts=1, fewer_sheets=False, verbose=False).solve(
+        parts, nest_sheets.from_size(500, 300)
+    )
     path = cut_lines(result).polylines
     assert kinds(result, lines=path) == []
     assert "near" in kinds(result, kerf=5)
@@ -71,7 +82,12 @@ def test_kerf_set_twice_or_not_at_all():
     result = layout((50, 50, 0.0), (250, 50, 0.0))
 
     def told(kerf):
-        return [(f.kind, f.level) for f in check_cuts(result, kerf=2, lines=cut_lines(result, kerf=kerf).polylines).findings]
+        return [
+            (f.kind, f.level)
+            for f in check_cuts(
+                result, kerf=2, lines=cut_lines(result, kerf=kerf).polylines
+            ).findings
+        ]
 
     assert told(2) == []
     assert told(4) == [("twice", 1)]
@@ -87,8 +103,15 @@ def test_json():
 
 def test_unusable_input():
     result = layout((10, 10, 0.0))
-    for options in ({"kerf": -1}, {"tolerance": math.nan}, {"first_number": 2}, {"names": ["a", "b"]}):
+
+    for options in (
+        {"kerf": -1},
+        {"tolerance": math.nan},
+        {"first_number": 2},
+        {"names": ["a", "b"]},
+    ):
         with pytest.raises(ValueError):
             check_cuts(result, **options)
+
     with pytest.raises(ValueError, match="no sheets"):
         check_cuts(pack(result.geo))

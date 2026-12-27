@@ -1,4 +1,5 @@
-// nanobind binding of the collision solver: on_core::NestJob with the engine of nest_physics_capi.h.
+// nanobind binding of the collision solver: on_core::NestJob with the engine of
+// nest_physics_capi.h.
 //
 // run() releases the GIL, so that other Python threads can call progress(), layout() and cancel().
 #include "job.hpp"
@@ -7,10 +8,22 @@
 
 using namespace nb::literals;
 
-static solve::Layout run(solve::Job &job, const NpParams &engine, int max_sheets, bool exact_fit, bool tidy, bool fewer_sheets)
-{
+static solve::Layout run(
+    solve::Job& job,
+    const NpParams& engine,
+    int max_sheets,
+    bool exact_fit,
+    bool tidy,
+    bool fewer_sheets
+) {
     on_nest_options o = job.options(ON_SOLVER_COLLISION);
-    o.rotations = engine.num_rotations == 1 ? 1 : 0;     // the engine turns parts to any angle, or not at all
+
+    // the engine turns parts to any angle, or not at all
+    if (engine.num_rotations == 1)
+        o.rotations = 1;
+    else
+        o.rotations = 0;
+
     o.seed = engine.seed;
     o.use_holes = engine.part_holes_mode != 0;
     o.fit = engine.fit_mode;
@@ -21,19 +34,19 @@ static solve::Layout run(solve::Job &job, const NpParams &engine, int max_sheets
     o.time_limit = engine.time_budget_secs;
     job.nest.engine_own = {};
     job.nest.engine_own.collision = &engine;
+
     return job.run(o);
 }
 
-NB_MODULE(_nest_physics, m)
-{
+NB_MODULE(_nest_physics, m) {
     m.doc() = "Collision engine (np_nest).";
 
     on_engines engines = solve::engines();
-    engines.np_nest = reinterpret_cast<void *>(&np_nest);
-    engines.np_cancel = reinterpret_cast<void *>(&np_cancel);
-    engines.np_last_quality = reinterpret_cast<void *>(&np_last_quality);
-    engines.np_poll_layout = reinterpret_cast<void *>(&np_poll_layout);
-    engines.np_progress = reinterpret_cast<void *>(&np_progress);
+    engines.np_nest = reinterpret_cast<void*>(&np_nest);
+    engines.np_cancel = reinterpret_cast<void*>(&np_cancel);
+    engines.np_last_quality = reinterpret_cast<void*>(&np_last_quality);
+    engines.np_poll_layout = reinterpret_cast<void*>(&np_poll_layout);
+    engines.np_progress = reinterpret_cast<void*>(&np_progress);
     on_core::set_engines(engines);
 
     nb::class_<NpParams>(m, "NpParams")
@@ -52,8 +65,23 @@ NB_MODULE(_nest_physics, m)
         .def_rw("n_threads", &NpParams::n_threads);
 
     solve::bind(m)
-        .def("run", &run, "params"_a, "max_sheets"_a, "exact_fit"_a, "tidy"_a, "fewer_sheets"_a, nb::call_guard<nb::gil_scoped_release>())
-        .def("overlaps", [](const solve::Job &job) { return job.nest.verdict.overlaps; }, "Pairs of parts that still overlap after run().");
+        .def(
+            "run",
+            &run,
+            "params"_a,
+            "max_sheets"_a,
+            "exact_fit"_a,
+            "tidy"_a,
+            "fewer_sheets"_a,
+            nb::call_guard<nb::gil_scoped_release>()
+        )
+        .def(
+            "overlaps",
+            [](const solve::Job& job) {
+                return job.nest.verdict.overlaps;
+            },
+            "Pairs of parts that still overlap after run()."
+        );
 
     m.def("progress", &np_progress, "Relaxation rounds completed so far.");
 }

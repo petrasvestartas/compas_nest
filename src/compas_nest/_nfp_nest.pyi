@@ -147,9 +147,19 @@ class Job:
         kerf: float,
     ) -> None: ...
     def run(
-        self, params: NfpParams, options: NfpOptions, max_sheets: int, attempts: int, any_sheet_order: bool, fewer_sheets: bool
-    ) -> tuple[tuple[list[int], list[int], list[float], list[float], list[float], list[int], int], float]: ...
-    def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
+        self,
+        params: NfpParams,
+        options: NfpOptions,
+        max_sheets: int,
+        attempts: int,
+        any_sheet_order: bool,
+        fewer_sheets: bool,
+    ) -> tuple[
+        tuple[list[int], list[int], list[float], list[float], list[float], list[int], int], float
+    ]: ...
+    def layout(
+        self,
+    ) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
     def messages(self) -> list[tuple[int, str]]:
         """What the user should know about the last run(): kind and sentence."""
@@ -163,7 +173,13 @@ def fitness() -> float:
     """Best fitness so far."""
 
 def pack(
-    part_vertex_counts: Sequence[int], part_xy: Sequence[float], part_quantities: Sequence[int], columns: int, gap_x: float, gap_y: float, max_width: float
+    part_vertex_counts: Sequence[int],
+    part_xy: Sequence[float],
+    part_quantities: Sequence[int],
+    columns: int,
+    gap_x: float,
+    gap_y: float,
+    max_width: float,
 ) -> tuple[list[float], list[float]]:
     """
     Lay part instances out in rows. max_width > 0 wraps by width, otherwise every `columns` parts.
@@ -185,18 +201,33 @@ def sheet_problems(sheets: Sequence[Sequence[Sequence[float]]], margin: float) -
     """
 
 def sheets_as_needed(
-    sheets: Sequence[Sequence[Sequence[float]]], open: Sequence[bool], gaps: Sequence[float], margin: float, part_boxes: Sequence[float], copies: Sequence[int], strict: bool
+    sheets: Sequence[Sequence[Sequence[float]]],
+    open: Sequence[bool],
+    gaps: Sequence[float],
+    margin: float,
+    part_boxes: Sequence[float],
+    copies: Sequence[int],
+    strict: bool,
 ) -> list[tuple[int, float, float]]:
     """
     The sheets as given, then copies of the open ones in turn, enough for all parts.
     """
 
-def text_strokes(text: str, height: float, bold: bool, spacing: float) -> tuple[list[int], list[float]]:
+def text_strokes(
+    text: str, height: float, bold: bool, spacing: float
+) -> tuple[list[int], list[float]]:
     """Single-stroke engraving text at the origin."""
 
 def cut_lines(
-    sizes: Sequence[int], xy: Sequence[float], kinds: Sequence[int], sheets: Sequence[int], tolerance: float, order: bool
-) -> tuple[list[int], list[int], list[int], list[int], tuple[float, float, float, float, float], int]:
+    sizes: Sequence[int],
+    xy: Sequence[float],
+    kinds: Sequence[int],
+    sheets: Sequence[int],
+    tolerance: float,
+    order: bool,
+) -> tuple[
+    list[int], list[int], list[int], list[int], tuple[float, float, float, float, float], int
+]:
     """
     Cutting lines in which every shared line comes once. Kinds: 0 closed outline, 1 open line, 2 sheet.
     """
@@ -207,7 +238,11 @@ def kerf_room(kerf: float, spacing: float, margin: float) -> tuple[float, float]
     """
 
 def kerf_lines(
-    sizes: Sequence[int], xy: Sequence[float], kinds: Sequence[int], sheets: Sequence[int], kerf: float
+    sizes: Sequence[int],
+    xy: Sequence[float],
+    kinds: Sequence[int],
+    sheets: Sequence[int],
+    kerf: float,
 ) -> tuple[list[int], list[float], list[int], list[int], list[int], float, int]:
     """The path of a tool as wide as the kerf around the outlines and in the holes."""
 
@@ -228,11 +263,20 @@ def place_labels(
 
 def check_cuts(
     sheets: Sequence[tuple[Sequence[Sequence[float]], float]],
-    parts: Sequence[tuple[str, Sequence[Sequence[float]], Sequence[Sequence[float]], float, bool, int]],
+    parts: Sequence[
+        tuple[str, Sequence[Sequence[float]], Sequence[Sequence[float]], float, bool, int]
+    ],
     placed: Sequence[tuple[int, int, Sequence[float]]],
     lines: Sequence[Sequence[float]],
     kerf: float,
     tolerance: float,
     first_number: int,
-) -> tuple[list[tuple[int, tuple[int, int, int, int, int, int, int, int, int], bool, float, float, float, str]], str]:
+) -> tuple[
+    list[
+        tuple[
+            int, tuple[int, int, int, int, int, int, int, int, int], bool, float, float, float, str
+        ]
+    ],
+    str,
+]:
     """What would go wrong when a nest is cut."""

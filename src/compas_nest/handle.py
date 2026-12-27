@@ -31,18 +31,33 @@ class solve_handle:
     _busy: threading.Lock
     _job: Any
 
-    def __init__(self, geo: nest_geo, sheets: nest_sheets, job: Any, run: Callable[[], dict[str, Any]], given: int, usable: list[int], kerf: float = 0.0) -> None:
+    def __init__(
+        self,
+        geo: nest_geo,
+        sheets: nest_sheets,
+        job: Any,
+        run: Callable[[], dict[str, Any]],
+        given: int,
+        usable: list[int],
+        kerf: float = 0.0,
+    ) -> None:
         self.geo = geo
         self._kerf = kerf
         self._job = job
-        self._sheets, self._given = sheets, given  # so many of the sheets were given, the others are copies
+        self._sheets, self._given = (
+            sheets,
+            given,
+        )  # so many of the sheets were given, the others are copies
         self._usable = usable  # indices of the sheets the engine knows
         self.sheet_origins: list[tuple[float, float]] = sheets.origins()
         self._output: dict[str, Any] = {}
         self._error: BaseException | None = None
         self._cancelled = False
+
         if not self._busy.acquire(blocking=False):
-            raise RuntimeError("This engine is still busy with another solve. Call wait() on it first.")
+            raise RuntimeError(
+                "This engine is still busy with another solve. Call wait() on it first."
+            )
 
         def work() -> None:
             try:
@@ -64,8 +79,10 @@ class solve_handle:
 
         """
         running = self._thread.is_alive()
+
         if running and self._cancelled:
             self._job.cancel()
+
         return running
 
     def cancel(self) -> None:
@@ -86,21 +103,31 @@ class solve_handle:
             If the engine cannot use the parts, sheets or settings.
 
         """
+
         while self.is_running():
             self._thread.join(0.05)
+
         if self._error is not None:
             raise self._error
+
         result = self._result(**self._output)
         result.messages = [text for _, text in self._job.messages()]
+
         return result
 
     def _result(self, layout: tuple[Any, ...], **more: Any) -> nest_result:
         part, sheet, *pose = layout
         layout = (part, [self._usable[s] if s >= 0 else -1 for s in sheet], *pose)
-        result = nest_result._from_engine(layout, geo=self.geo, sheet_origins=self.sheet_origins, **more)
+        result = nest_result._from_engine(
+            layout, geo=self.geo, sheet_origins=self.sheet_origins, **more
+        )
         result.kerf = self._kerf
         shown = max([self._given, *(p["sheet_id"] + 1 for p in result.placements)])
-        result.sheets, result.sheet_origins = nest_sheets(self._sheets.sheets[:shown]), self.sheet_origins[:shown]
+        result.sheets, result.sheet_origins = (
+            nest_sheets(self._sheets.sheets[:shown]),
+            self.sheet_origins[:shown],
+        )
+
         return result
 
 
@@ -125,42 +152,68 @@ class live_handle(solve_handle):
         nest_result
 
         """
+
         if not self.is_running():
             return self.wait()
+
         return self._result(self._job.layout())
 
 
 def run_to_end(handle: solve_handle, name: str, status: Callable[[], str] | None) -> nest_result:
     """Wait for a solve. Ctrl-C stops it and keeps the best layout. With `status`, print one line of progress."""
+
     try:
         while handle.is_running():
             if status:
                 sys.stdout.write("\r[{}] {}  (Ctrl-C = stop)".format(name, status()))
                 sys.stdout.flush()
+
             time.sleep(0.05)
     except KeyboardInterrupt:
         handle.cancel()
+
     result = handle.wait()
+
     if status:
-        print("\n[{}] placed {} of {} parts on {} sheet(s).".format(name, len(result.placed), len(result.placements), result.n_sheets))
+        print(
+            "\n[{}] placed {} of {} parts on {} sheet(s).".format(
+                name, len(result.placed), len(result.placements), result.n_sheets
+            )
+        )
+
     return result
 
 
 def part_order(value: bool | str) -> int:
     """`input_order` of a solver as the number the engines use: 0 = off, 1 = loose, 2 = strict."""
+
     if isinstance(value, bool):
         return int(value)
+
     if value not in ORDERS:
-        raise ValueError("input_order must be 'off', 'loose', 'strict', True or False, not {!r}".format(value))
+        raise ValueError(
+            "input_order must be 'off', 'loose', 'strict', True or False, not {!r}".format(value)
+        )
+
     return ORDERS[value]
 
 
-def edge_spacing(spacing: float, sheet_spacing: float | None, kerf: float = 0.0) -> tuple[dict[str, Any], dict[str, Any]]:
+def edge_spacing(
+    spacing: float, sheet_spacing: float | None, kerf: float = 0.0
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Checked spacing and sheet spacing, as asked for and with room for the kerf. Without a sheet spacing, the edge gets the same distance as the parts."""
+
     if not (kerf >= 0 and math.isfinite(kerf)):
         raise ValueError("kerf must be 0 or more, not {!r}".format(kerf))
+
     edge = max(spacing, 0.5 * kerf) if sheet_spacing is None else sheet_spacing
+
     if not (spacing >= 0 and edge >= 0):
         raise ValueError("spacing and sheet_spacing must not be negative")
+
     room, edge_room = _nfp_nest.kerf_room(float(kerf), float(spacing), float(edge))
-    return {"spacing": float(spacing), "sheet_spacing": float(edge)}, {"spacing": room, "sheet_spacing": edge_room}
+
+    return {"spacing": float(spacing), "sheet_spacing": float(edge)}, {
+        "spacing": room,
+        "sheet_spacing": edge_room,
+    }

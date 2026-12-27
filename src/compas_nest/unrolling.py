@@ -42,7 +42,14 @@ class unroll_result(Data):
 
     """
 
-    def __init__(self, parts: list[FlatPart], area: float, length_error: float, area_error: float, name: str | None = None) -> None:
+    def __init__(
+        self,
+        parts: list[FlatPart],
+        area: float,
+        length_error: float,
+        area_error: float,
+        name: str | None = None,
+    ) -> None:
         super().__init__(name=name)
         self.parts = parts
         self.area = area
@@ -51,17 +58,30 @@ class unroll_result(Data):
 
     @property
     def __data__(self) -> dict[str, Any]:
-        return {"parts": self.parts, "area": self.area, "length_error": self.length_error, "area_error": self.area_error}
+        return {
+            "parts": self.parts,
+            "area": self.area,
+            "length_error": self.length_error,
+            "area_error": self.area_error,
+        }
 
     @classmethod
     def __from_data__(cls, data: dict[str, Any]) -> Self:
         return cls(**data)
 
     def __repr__(self) -> str:
-        return "unroll_result(parts={}, area={:.6g}, length_error={:.2g}, area_error={:.2g})".format(len(self.parts), self.area, self.length_error, self.area_error)
+        return (
+            "unroll_result(parts={}, area={:.6g}, length_error={:.2g}, area_error={:.2g})".format(
+                len(self.parts), self.area, self.length_error, self.area_error
+            )
+        )
 
 
-def unroll(faces: Sequence[Face], joints: Sequence[tuple[int, int]] | None = None, tolerance: float | None = None) -> unroll_result:
+def unroll(
+    faces: Sequence[Face],
+    joints: Sequence[tuple[int, int]] | None = None,
+    tolerance: float | None = None,
+) -> unroll_result:
     """Lay curved surfaces and planar faces flat, without stretching them.
 
     Works for every surface that bends in one direction only: cylinders, cones, folded and rolled sheets. Faces that
@@ -91,8 +111,10 @@ def unroll(faces: Sequence[Face], joints: Sequence[tuple[int, int]] | None = Non
         is laid flat with a warning.
 
     """
+
     if tolerance is not None and not tolerance > 0:
         raise ValueError("tolerance must be greater than 0, or None, not {!r}".format(tolerance))
+
     degrees: list[int] = []
     counts: list[int] = []
     knots: list[float] = []
@@ -100,47 +122,103 @@ def unroll(faces: Sequence[Face], joints: Sequence[tuple[int, int]] | None = Non
     loop_counts: list[int] = []
     loop_sizes: list[int] = []
     loop_xyz: list[float] = []
+
     for face in faces:
         if isinstance(face, (NurbsSurface, Mapping)):
             data = face if isinstance(face, Mapping) else face.__data__
-            rows, weights = data["control_points"], data["weights"]  # rows along v, points in a row along u
+            rows, weights = (
+                data["control_points"],
+                data["weights"],
+            )  # rows along v, points in a row along u
             degrees += [int(data["degree_u"]), int(data["degree_v"])]
             counts += [len(rows[0]), len(rows)]
+
             for way in "uv":
-                knots += [float(knot) for knot, times in zip(data["knots_" + way], data["mults_" + way]) for _ in range(times)]
-            points += [float(value) for u in range(len(rows[0])) for v in range(len(rows)) for value in (*rows[v][u], weights[v][u])]
+                knots += [
+                    float(knot)
+                    for knot, times in zip(data["knots_" + way], data["mults_" + way])
+                    for _ in range(times)
+                ]
+
+            points += [
+                float(value)
+                for u in range(len(rows[0]))
+                for v in range(len(rows))
+                for value in (*rows[v][u], weights[v][u])
+            ]
             loop_counts.append(0)
             continue
-        loops = [face.outer.points, *(hole.points for hole in face.holes)] if isinstance(face, PlanarRegion) else [face.points]
+
+        loops = (
+            [face.outer.points, *(hole.points for hole in face.holes)]
+            if isinstance(face, PlanarRegion)
+            else [face.points]
+        )
         loops = [loop[:-1] if len(loop) > 1 and loop[0] == loop[-1] else loop for loop in loops]
         degrees += [0, 0]
         counts += [0, 0]
         loop_counts.append(len(loops))
         loop_sizes += [len(loop) for loop in loops]
         loop_xyz += [float(value) for loop in loops for point in loop for value in point]
+
     if joints is not None and not all(0 <= i < len(faces) for pair in joints for i in pair):
         raise ValueError("joints must be pairs of positions in faces")
+
     pairs = None if joints is None else [int(i) for a, b in joints for i in (a, b)]
-    lines, reports = _unroll.unroll(degrees, counts, knots, points, loop_counts, loop_sizes, loop_xyz, pairs, float(tolerance or 0))
+    lines, reports = _unroll.unroll(
+        degrees,
+        counts,
+        knots,
+        points,
+        loop_counts,
+        loop_sizes,
+        loop_xyz,
+        pairs,
+        float(tolerance or 0),
+    )
 
     for i, (state, _, size, _, closure, length_error, area_error) in enumerate(reports):
         if state == BENT_TWICE:
-            raise ValueError("face {} bends in two directions and cannot lie flat: {:.3g} off over {:.3g}".format(i, closure, size))
+            raise ValueError(
+                "face {} bends in two directions and cannot lie flat: {:.3g} off over {:.3g}".format(
+                    i, closure, size
+                )
+            )
+
         if state == KINK:
-            raise ValueError("face {} has a kink, or a corner where its parameters break down: split it there".format(i))
+            raise ValueError(
+                "face {} has a kink, or a corner where its parameters break down: split it there".format(
+                    i
+                )
+            )
+
         if state == UNUSABLE:
-            raise ValueError("face {} cannot be used: its outline has no area, or it is not flat".format(i))
+            raise ValueError(
+                "face {} cannot be used: its outline has no area, or it is not flat".format(i)
+            )
+
         if state == NEARLY:
             text = "face {} bends a little in two directions: laid flat, its length is {:.2g} % off and its area {:.2g} %"
             warnings.warn(text.format(i, 100 * length_error, 100 * area_error), stacklevel=2)
 
     parts: list[FlatPart] = []
+
     for i, part in enumerate(lines):
         found: dict[int, list[Polyline]] = {OUTLINE: [], HOLE: [], CREASE: []}
+
         for kind, xy in part:
             line = [[x, y, 0.0] for x, y in zip(xy[::2], xy[1::2])]
             found[kind].append(Polyline(line if kind == CREASE else [*line, line[0]]))
-        parts.append({"outline": found[OUTLINE][0], "holes": found[HOLE], "creases": found[CREASE], "faces": [f for f, report in enumerate(reports) if report[1] == i]})
+
+        parts.append(
+            {
+                "outline": found[OUTLINE][0],
+                "holes": found[HOLE],
+                "creases": found[CREASE],
+                "faces": [f for f, report in enumerate(reports) if report[1] == i],
+            }
+        )
+
     return unroll_result(
         parts,
         area=sum(report[3] for report in reports),

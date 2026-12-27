@@ -22,14 +22,17 @@ def polyline(points):
 
 # the holes of every part are its number in the list
 parts = nest_geo()
+
 for part in job["parts"]:
     holes = [polyline(hole) for hole in part["holes"]]
     parts.add_part(polyline(part["outline"]), holes=holes)
+
 width, height = job["sheets"][0][2]
 sheets = nest_sheets.from_size(width, height, count=4)
 
 # one row for every way to treat the order
 scene = Scene()
+
 for i, order in enumerate(["off", "loose", "strict"]):
     solver = opennest(
         input_order=order,
@@ -42,7 +45,9 @@ for i, order in enumerate(["off", "loose", "strict"]):
     group = add_result(scene, result, sheets)
     move = Translation.from_vector([0, -1.2 * height * i, 0])
     group.transformation = move
+
     for line in text_to_polylines(order, height=60):
         line = line.translated([-300, height / 2 - 30, 0])
         scene.add(line, parent=group, color=(0, 0, 0))
+
 show(scene)

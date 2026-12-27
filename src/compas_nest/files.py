@@ -42,4 +42,8 @@ def read_polygons(path: str | os.PathLike[str], tolerance: float = 0.0) -> list[
 
     """
     polygons = _files.read_polygons(os.fspath(path), tolerance)
-    return [{"name": name, "outline": _polyline(outline), "holes": [_polyline(hole) for hole in holes]} for name, (outline, *holes) in polygons]
+
+    return [
+        {"name": name, "outline": _polyline(outline), "holes": [_polyline(hole) for hole in holes]}
+        for name, (outline, *holes) in polygons
+    ]

@@ -23,11 +23,15 @@ __all__ = ["nest_geo", "nest_sheets"]
 def _ring_xy(polyline: Polyline, ox: float = 0.0, oy: float = 0.0) -> tuple[int, list[float]]:
     """Number of points and flat coordinates of a ring relative to (ox, oy), without the closing point."""
     points = list(polyline.points)
+
     if len(points) >= 2 and points[0] == points[-1]:
         points = points[:-1]
+
     flat: list[float] = []
+
     for p in points:
         flat += [float(p[0]) - ox, float(p[1]) - oy]
+
     return len(points), flat
 
 
@@ -58,7 +62,14 @@ class nest_geo(Data):
                     "copies": int(part.get("copies", 1)),
                     "rotations": int(part.get("rotations", 0)),
                     "attributes": list(part.get("attributes", [])),
-                    **({"grain": float(part.get("grain", 0.0)), "not_opposite": bool(part.get("not_opposite", False))} if part.get("grain") is not None else {}),
+                    **(
+                        {
+                            "grain": float(part.get("grain", 0.0)),
+                            "not_opposite": bool(part.get("not_opposite", False)),
+                        }
+                        if part.get("grain") is not None
+                        else {}
+                    ),
                 }
                 for part in self.parts
             ]
@@ -85,8 +96,10 @@ class nest_geo(Data):
 
         """
         geo = cls()
+
         for polygon in read_polygons(path, tolerance):
             geo.add_part(polygon["outline"], polygon["holes"])
+
         return geo
 
     def add_part(
@@ -135,18 +148,35 @@ class nest_geo(Data):
                 "attributes": list(attributes or []),
             }
         )
+
         if grain is not None:
             if not math.isfinite(grain):
-                raise ValueError("grain must be an angle in degrees, or None, not {!r}".format(grain))
+                raise ValueError(
+                    "grain must be an angle in degrees, or None, not {!r}".format(grain)
+                )
+
             self.parts[-1]["grain"] = float(grain)
             self.parts[-1]["not_opposite"] = bool(not_opposite)
+
         return len(self.parts) - 1
 
     def _to_arrays(self) -> dict[str, Any]:
         """Flat arrays of all parts, in the coordinates they were drawn in, for the engine bindings."""
         arrays: dict[str, list] = {
-            key: [] for key in ("part_sizes", "part_xy", "copies", "rotations", "part_hole_counts", "part_hole_sizes", "part_hole_xy", "part_grain", "part_not_opposite")
+            key: []
+            for key in (
+                "part_sizes",
+                "part_xy",
+                "copies",
+                "rotations",
+                "part_hole_counts",
+                "part_hole_sizes",
+                "part_hole_xy",
+                "part_grain",
+                "part_not_opposite",
+            )
         }
+
         for part in self.parts:
             n, xy = _ring_xy(part["outline"])
             arrays["part_sizes"].append(n)
@@ -158,10 +188,12 @@ class nest_geo(Data):
             arrays["part_not_opposite"].append(int(part.get("not_opposite", False)))
             holes = part.get("holes", [])
             arrays["part_hole_counts"].append(len(holes))
+
             for hole in holes:
                 n, xy = _ring_xy(hole)
                 arrays["part_hole_sizes"].append(n)
                 arrays["part_hole_xy"] += xy
+
         return arrays
 
 
@@ -190,7 +222,13 @@ class nest_sheets(Data):
     def __from_data__(cls, data: dict[str, Any]) -> Self:
         return cls(sheets=data["sheets"])
 
-    def add_sheet(self, outline: Polyline, holes: Sequence[Polyline] | None = None, count: int | None = 1, grain: float = 0.0) -> int:
+    def add_sheet(
+        self,
+        outline: Polyline,
+        holes: Sequence[Polyline] | None = None,
+        count: int | None = 1,
+        grain: float = 0.0,
+    ) -> int:
         """Add a sheet.
 
         Parameters
@@ -212,17 +250,24 @@ class nest_sheets(Data):
             Index of the sheet, the first one if there are more.
 
         """
+
         if count is not None and count < 0:
             raise ValueError("count must not be negative")
+
         if not math.isfinite(grain):
             raise ValueError("grain must be an angle in degrees, not {!r}".format(grain))
+
         first = len(self.sheets)
+
         for _ in range(count or 1):
             self.sheets.append({"outline": outline, "holes": list(holes or [])})
+
             if grain:
                 self.sheets[-1]["grain"] = float(grain)
+
         if not count:
             self.sheets[-1]["count"] = 0
+
         return first
 
     @classmethod
@@ -242,12 +287,21 @@ class nest_sheets(Data):
 
         """
         sheets = cls()
+
         for polygon in read_polygons(path, tolerance):
             sheets.add_sheet(polygon["outline"], polygon["holes"])
+
         return sheets
 
     @classmethod
-    def from_size(cls, width: float, height: float, count: int | None = None, gap: float | None = None, grain: float = 0.0) -> Self:
+    def from_size(
+        cls,
+        width: float,
+        height: float,
+        count: int | None = None,
+        gap: float | None = None,
+        grain: float = 0.0,
+    ) -> Self:
         """Make equal rectangular sheets, side by side.
 
         Parameters
@@ -271,11 +325,26 @@ class nest_sheets(Data):
         """
         gap = 0.1 * width if gap is None else gap
         sheets = cls()
+
         for i in range(count or 1):
             x = i * (width + gap)
-            sheets.add_sheet(Polyline([[x, 0, 0], [x + width, 0, 0], [x + width, height, 0], [x, height, 0], [x, 0, 0]]), count=1 if count else None, grain=grain)
+            sheets.add_sheet(
+                Polyline(
+                    [
+                        [x, 0, 0],
+                        [x + width, 0, 0],
+                        [x + width, height, 0],
+                        [x, height, 0],
+                        [x, 0, 0],
+                    ]
+                ),
+                count=1 if count else None,
+                grain=grain,
+            )
+
         if not count:
             sheets.sheets[0]["gap"] = float(gap)
+
         return sheets
 
     @property
@@ -283,26 +352,49 @@ class nest_sheets(Data):
         """Whether there are as many as the parts need of at least one sheet."""
         return any(sheet.get("count") == 0 for sheet in self.sheets)
 
-    def _for_nest(self, geo: nest_geo, spacing: float, sheet_spacing: float, strict: bool) -> "tuple[nest_sheets, list[int]]":
+    def _for_nest(
+        self, geo: nest_geo, spacing: float, sheet_spacing: float, strict: bool
+    ) -> "tuple[nest_sheets, list[int]]":
         """These sheets, then enough copies of those without a number, and the indices of the ones a solver gets."""
         margin = max(0.0, sheet_spacing - 0.5 * spacing)
-        rings = [[_ring_xy(ring)[1] for ring in (sheet["outline"], *sheet.get("holes", []))] for sheet in self.sheets]
+        rings = [
+            [_ring_xy(ring)[1] for ring in (sheet["outline"], *sheet.get("holes", []))]
+            for sheet in self.sheets
+        ]
         problems = _nfp_nest.sheet_problems(rings, margin)
+
         if problems and all(problems):
-            raise ValueError("no sheet can be used: no area is left inside the edge spacing, or a hole cannot be grown by it")
-        for kind, reason in ((1, "no area is left inside the edge spacing"), (2, "a hole cannot be grown by the edge spacing")):
+            raise ValueError(
+                "no sheet can be used: no area is left inside the edge spacing, or a hole cannot be grown by it"
+            )
+
+        for kind, reason in (
+            (1, "no area is left inside the edge spacing"),
+            (2, "a hole cannot be grown by the edge spacing"),
+        ):
             numbers = [str(index) for index, problem in enumerate(problems) if problem == kind]
+
             if numbers:
-                warnings.warn("sheet {} not used: {}".format(", ".join(numbers), reason), skip_file_prefixes=(os.path.dirname(__file__),))
+                warnings.warn(
+                    "sheet {} not used: {}".format(", ".join(numbers), reason),
+                    skip_file_prefixes=(os.path.dirname(__file__),),
+                )
+
         if not self.as_needed or not geo.parts:
             return self, [index for index, problem in enumerate(problems) if not problem]
+
         boxes: list[float] = []
+
         for part in geo.parts:
             for axis in (0, 1):
                 values = [float(p[axis]) for p in part["outline"].points]
                 boxes.append(max(values) - min(values) + spacing)
-        open_ = [sheet.get("count") == 0 and not problem for sheet, problem in zip(self.sheets, problems)]
+
+        open_ = [
+            sheet.get("count") == 0 and not problem for sheet, problem in zip(self.sheets, problems)
+        ]
         found = [(index, 0.0, 0.0) for index in range(len(self.sheets))]
+
         if any(open_):
             found = _nfp_nest.sheets_as_needed(
                 rings,
@@ -313,10 +405,17 @@ class nest_sheets(Data):
                 [max(1, int(part.get("copies", 1))) for part in geo.parts],
                 strict,
             )
+
         out = nest_sheets(name=self.name)
+
         for index, dx, dy in found:
             sheet = self.sheets[index]
-            out.add_sheet(sheet["outline"].translated([dx, dy, 0]), [hole.translated([dx, dy, 0]) for hole in sheet.get("holes", [])], grain=sheet.get("grain", 0.0))
+            out.add_sheet(
+                sheet["outline"].translated([dx, dy, 0]),
+                [hole.translated([dx, dy, 0]) for hole in sheet.get("holes", [])],
+                grain=sheet.get("grain", 0.0),
+            )
+
         return out, [at for at, (index, _, _) in enumerate(found) if not problems[index]]
 
     def origins(self) -> list[tuple[float, float]]:
@@ -327,12 +426,29 @@ class nest_sheets(Data):
         list[tuple[float, float]]
 
         """
-        return [(min(float(p[0]) for p in sheet["outline"].points), min(float(p[1]) for p in sheet["outline"].points)) for sheet in self.sheets]
+        return [
+            (
+                min(float(p[0]) for p in sheet["outline"].points),
+                min(float(p[1]) for p in sheet["outline"].points),
+            )
+            for sheet in self.sheets
+        ]
 
     def _to_arrays(self, usable: Sequence[int]) -> dict[str, Any]:
         """Flat arrays of the sheets with these indices, each one relative to its origin, for the engine bindings."""
-        arrays: dict[str, list] = {key: [] for key in ("sheet_sizes", "sheet_xy", "sheet_hole_counts", "sheet_hole_sizes", "sheet_hole_xy", "sheet_grain")}
+        arrays: dict[str, list] = {
+            key: []
+            for key in (
+                "sheet_sizes",
+                "sheet_xy",
+                "sheet_hole_counts",
+                "sheet_hole_sizes",
+                "sheet_hole_xy",
+                "sheet_grain",
+            )
+        }
         origins = self.origins()
+
         for index in usable:
             sheet, origin = self.sheets[index], origins[index]
             n, xy = _ring_xy(sheet["outline"], *origin)
@@ -341,8 +457,10 @@ class nest_sheets(Data):
             arrays["sheet_grain"].append(float(sheet.get("grain", 0.0)))
             holes = sheet.get("holes", [])
             arrays["sheet_hole_counts"].append(len(holes))
+
             for hole in holes:
                 n, xy = _ring_xy(hole, *origin)
                 arrays["sheet_hole_sizes"].append(n)
                 arrays["sheet_hole_xy"] += xy
+
         return arrays

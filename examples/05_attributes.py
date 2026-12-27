@@ -18,6 +18,7 @@ def marks(letter, x, y, *holes):
     """A letter to engrave, and points to drill."""
     text = text_to_polylines(letter, height=5)
     drill = [Point(*hole, 0) for hole in holes]
+
     return [*[line.translated([x, y, 0]) for line in text], *drill]
 
 

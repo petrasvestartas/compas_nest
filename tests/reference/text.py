@@ -1,4 +1,5 @@
-# The Python version of compas_nest.text before the engine library took over; reference for test_native_parity.py.
+# The Python version of compas_nest.text before the engine library took over; reference for
+# test_native_parity.py.
 """Text to single-stroke polylines, using the OpenNest XML engraving fonts.
 
 Ports the OpenNest single-line font (``fonts/regular.xml`` / ``fonts/bold.xml``): each glyph is a set
@@ -33,26 +34,36 @@ def _arc_points(p1, tangent, p2):
     x2, y2 = p2
     tx, ty = tangent
     tl = math.hypot(tx, ty)
+
     if tl < 1e-12:
         return [(x2, y2)]
+
     tx, ty = tx / tl, ty / tl
     nx, ny = -ty, tx  # left normal
     dx, dy = x1 - x2, y1 - y2
     denom = 2.0 * (dx * nx + dy * ny)
+
     if abs(denom) < 1e-12:
         return [(x2, y2)]  # degenerate -> straight
+
     s = -(dx * dx + dy * dy) / denom
     cx, cy = x1 + s * nx, y1 + s * ny
     r = math.hypot(x1 - cx, y1 - cy)
     a1 = math.atan2(y1 - cy, x1 - cx)
     a2 = math.atan2(y2 - cy, x2 - cx)
+
     # pick the sweep whose initial direction matches the tangent
     if (-math.sin(a1)) * tx + (math.cos(a1)) * ty >= 0:
         sweep = (a2 - a1) % (2 * math.pi)
     else:
         sweep = -((a1 - a2) % (2 * math.pi))
+
     segments = max(_ARC_MIN, int(math.ceil(abs(sweep) / ARC_STEP)))
-    return [(cx + r * math.cos(a1 + sweep * i / segments), cy + r * math.sin(a1 + sweep * i / segments)) for i in range(1, segments + 1)]
+
+    return [
+        (cx + r * math.cos(a1 + sweep * i / segments), cy + r * math.sin(a1 + sweep * i / segments))
+        for i in range(1, segments + 1)
+    ]
 
 
 def _parse_glyph(letter):
@@ -60,12 +71,15 @@ def _parse_glyph(letter):
     start = float(letter.get("start", 0.0))
     end = float(letter.get("end", 0.7))
     strokes = []
+
     for path in letter.findall("path"):
         lx, ly = float(path.get("x")), float(path.get("y"))
         pts = [(lx, ly)]
+
         for to in path.findall("to"):
             tox, toy = float(to.get("x")), float(to.get("y"))
             b = to.get("b")
+
             if b is None:
                 pts.append((tox, toy))
             else:
@@ -74,20 +88,27 @@ def _parse_glyph(letter):
                 chx, chy = tox - lx, toy - ly
                 tangent = (chx * cs - chy * sn, chx * sn + chy * cs)
                 pts.extend(_arc_points((lx, ly), tangent, (tox, toy)))
+
             lx, ly = tox, toy
+
         strokes.append(pts)
+
     return {"start": start, "end": end, "strokes": strokes}
 
 
 def _font(name="regular"):
     """Load (and cache) a glyph table from the packaged XML font."""
+
     if name not in _FONTS:
         xml = (Path(__file__).parent / "fonts" / (name + ".xml")).read_text(encoding="utf-8")
         root = ET.fromstring(xml)
         glyphs = {}
+
         for letter in root.findall("letter"):
             glyphs[chr(int(letter.get("code")))] = _parse_glyph(letter)
+
         _FONTS[name] = glyphs
+
     return _FONTS[name]
 
 
@@ -121,17 +142,25 @@ def text_to_polylines(text, height=1.0, font="regular", frame=None, spacing=H_SP
     glyphs = _font(font)
     fallback = glyphs.get("\0")
     out = []
+
     for line_i, line in enumerate(text.split("\n")):
         x = 0.0
         y = -line_i * V_SPACING * height
+
         for ch in line:
             glyph = glyphs.get(ch, fallback)
+
             if glyph is None:
                 x += (0.5 + spacing) * height
                 continue
+
             x -= glyph["start"] * height  # account for the glyph's left bearing
+
             for stroke in glyph["strokes"]:
-                out.append(Polyline([[x + px * height, y + py * height, 0.0] for (px, py) in stroke]))
+                out.append(
+                    Polyline([[x + px * height, y + py * height, 0.0] for (px, py) in stroke])
+                )
+
             x += glyph["end"] * height + spacing * height
 
     if frame is not None:
@@ -139,4 +168,5 @@ def text_to_polylines(text, height=1.0, font="regular", frame=None, spacing=H_SP
 
         matrix = Transformation.from_frame(frame)
         out = [pl.transformed(matrix) for pl in out]
+
     return out

@@ -27,13 +27,16 @@ settings = {"spacing": 2, "time_budget_secs": 10, "verbose": False}
 
 scene = Scene()
 solvers = [opennest, opennest_collision, opennest_constructive]
+
 for i, solver in enumerate(solvers):
     result = solver(**settings).solve(parts, sheets)
     print(solver.__name__, "placed", len(result.placed), "parts")
     group = add_result(scene, result, sheets)
     group.transformation = Translation.from_vector([200 * i, 0, 0])
+
     for line in text_to_polylines(solver.__name__, height=9):
         scene.add(
             line.translated([0, 340, 0]), parent=group, color=(0, 0, 0)
         )
+
 show(scene)

@@ -132,6 +132,7 @@ class nest_result(Data):
         ox, oy = self.sheet_origins[placement["sheet_id"]]
         c, s = math.cos(placement["angle"]), math.sin(placement["angle"])
         flip = -1.0 if placement.get("mirrored") else 1.0
+
         return Transformation(
             [
                 [flip * c, -s, 0.0, ox + placement["tx"]],
@@ -159,10 +160,13 @@ class nest_result(Data):
         """
         source = (geo or self.geo).parts
         groups: dict[int, PlacedSheet] = {}
+
         for placement in self.placed:
             X = self.transformation(placement)
             part = source[placement["part_index"]]
-            sheet = groups.setdefault(placement["sheet_id"], {"sheet_id": placement["sheet_id"], "parts": []})
+            sheet = groups.setdefault(
+                placement["sheet_id"], {"sheet_id": placement["sheet_id"], "parts": []}
+            )
             sheet["parts"].append(
                 {
                     "part_index": placement["part_index"],
@@ -172,6 +176,7 @@ class nest_result(Data):
                     "attributes": [a.transformed(X) for a in part.get("attributes", [])],
                 }
             )
+
         return [groups[i] for i in sorted(groups)]
 
     def to_json(self, filepath: str | os.PathLike[str], geo: nest_geo | None = None) -> str:  # type: ignore[override]
@@ -194,6 +199,7 @@ class nest_result(Data):
         """
         path = _prepare(filepath)
         json_dump({"n_sheets": self.n_sheets, "sheets": self.placed_polylines(geo=geo)}, path)
+
         return path
 
     def to_obj(self, filepath: str | os.PathLike[str], geo: nest_geo | None = None) -> str:  # type: ignore[override]
@@ -215,17 +221,27 @@ class nest_result(Data):
         path = _prepare(filepath)
         lines = ["# compas_nest placed geometry"]
         first = 1
+
         for group in self.placed_polylines(geo=geo):
             for part in group["parts"]:
                 for ring in [part["outline"], *part["holes"]]:
                     points = list(ring.points)
+
                     if len(points) >= 2 and points[0] == points[-1]:
                         points = points[:-1]
-                    lines += ["v {} {} {}".format(float(p[0]), float(p[1]), float(p[2])) for p in points]
-                    lines.append("l " + " ".join(str(first + i % len(points)) for i in range(len(points) + 1)))
+
+                    lines += [
+                        "v {} {} {}".format(float(p[0]), float(p[1]), float(p[2])) for p in points
+                    ]
+                    lines.append(
+                        "l "
+                        + " ".join(str(first + i % len(points)) for i in range(len(points) + 1))
+                    )
                     first += len(points)
+
         with open(path, "w") as f:
             f.write("\n".join(lines) + "\n")
+
         return path
 
     @classmethod
@@ -239,18 +255,31 @@ class nest_result(Data):
     ) -> Self:
         *columns, mirrored, n_sheets = layout
         placements: list[Placement] = []
+
         for i, (part, sheet, angle, tx, ty) in enumerate(zip(*columns)):
-            placement: Placement = {"part_index": part, "sheet_id": sheet, "angle": angle, "tx": tx, "ty": ty}
+            placement: Placement = {
+                "part_index": part,
+                "sheet_id": sheet,
+                "angle": angle,
+                "tx": tx,
+                "ty": ty,
+            }
+
             if mirrored and mirrored[i]:
                 placement["mirrored"] = True
+
             placements.append(placement)
+
         return cls(placements, geo, sheet_origins, n_sheets, fitness, overlaps=overlaps)
 
     def __repr__(self) -> str:
-        return "nest_result(placed={}/{}, n_sheets={}, fitness={})".format(len(self.placed), len(self.placements), self.n_sheets, self.fitness)
+        return "nest_result(placed={}/{}, n_sheets={}, fitness={})".format(
+            len(self.placed), len(self.placements), self.n_sheets, self.fitness
+        )
 
 
 def _prepare(filepath: str | os.PathLike[str]) -> str:
     path = os.fspath(filepath)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+
     return path

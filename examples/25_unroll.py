@@ -23,8 +23,10 @@ vault = json_load(DATA / "cross_vault.json")
 flat = unroll(vault, tolerance=1)
 print(flat)
 parts = nest_geo()
+
 for part in flat.parts:
     parts.add_part(part["outline"], holes=part["holes"])
+
 sheets = nest_sheets.from_size(27000, 15000)
 result = opennest(spacing=100).solve(parts, sheets)
 
@@ -34,6 +36,8 @@ add_result(scene, result, sheets)
 tilt = Rotation.from_axis_and_angle([1, 0, 0], -1.0)
 move = Translation.from_vector([13500, 23000, 0])
 model = scene.add_group("Vault", transformation=move * tilt)
+
 for surface in vault:
     scene.add(surface, parent=model, color=PART_COLOR)
+
 show(scene)

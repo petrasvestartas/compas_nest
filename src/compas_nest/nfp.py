@@ -214,7 +214,10 @@ class opennest:
 
     def _params(self) -> Any:
         if self.placement_type not in (0, 1, 2, 3):
-            raise ValueError("placement_type must be 0, 1, 2 or 3, not {!r}".format(self.placement_type))
+            raise ValueError(
+                "placement_type must be 0, 1, 2 or 3, not {!r}".format(self.placement_type)
+            )
+
         p = _nfp_nest.NfpParams()
         p.placementType = int(self.placement_type)
         p.rotations = max(0, int(self.rotations))
@@ -236,6 +239,7 @@ class opennest:
         p.exactVoids = int(bool(self.exact_voids))
         p.smartRotations = int(bool(self.smart_rotations) and p.rotations != 1)
         p.rotationTiltDeg = float(self.rotation_tilt)
+
         return p
 
     def _options(self) -> Any:
@@ -247,6 +251,7 @@ class opennest:
         o.tidy = o.blocks = int(bool(self.tidy))
         o.exactFit = int(bool(self.exact_fit))
         o.thinOutlines = int(bool(self.thin_outlines))
+
         return o
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> nfp_solve:
@@ -266,14 +271,26 @@ class opennest:
         """
         params, options = self._params(), self._options()
         gaps, room = edge_spacing(self.spacing, self.sheet_spacing, self.kerf)
-        given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=options.inputOrder == 2, **room)
-        job = _nfp_nest.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps, kerf=float(self.kerf))
+        given, (sheets, usable) = (
+            len(sheets.sheets),
+            sheets._for_nest(geo, strict=options.inputOrder == 2, **room),
+        )
+        job = _nfp_nest.Job(
+            **geo._to_arrays(), **sheets._to_arrays(usable), **gaps, kerf=float(self.kerf)
+        )
 
         fewer = bool(self.fewer_sheets) and params.mode == 1
         attempts = max(0, int(self.attempts)) or int(params.mode != 1)
 
         def run() -> dict[str, Any]:
-            layout, fitness = job.run(params, options, max(0, int(self.max_sheets)), attempts, bool(self.any_sheet_order), fewer)
+            layout, fitness = job.run(
+                params,
+                options,
+                max(0, int(self.max_sheets)),
+                attempts,
+                bool(self.any_sheet_order),
+                fewer,
+            )
             return {"layout": layout, "fitness": fitness}
 
         return nfp_solve(geo, sheets, job, run, given, usable, float(self.kerf))
@@ -294,5 +311,18 @@ class opennest:
 
         """
         handle = self.start(geo, sheets)
-        limit = "{} s".format(self.time_budget_secs) if self.time_budget_secs > 0 else self.generations
-        return run_to_end(handle, "opennest", (lambda: "generation {} of {}, fitness {:.3f}".format(handle.progress(), limit, handle.fitness())) if self.verbose else None)
+        limit = (
+            "{} s".format(self.time_budget_secs) if self.time_budget_secs > 0 else self.generations
+        )
+
+        return run_to_end(
+            handle,
+            "opennest",
+            (
+                lambda: "generation {} of {}, fitness {:.3f}".format(
+                    handle.progress(), limit, handle.fitness()
+                )
+            )
+            if self.verbose
+            else None,
+        )

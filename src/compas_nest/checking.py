@@ -17,7 +17,17 @@ from .result import nest_result
 
 __all__ = ["check_cuts", "check_result", "finding"]
 
-KINDS = ("near", "slant", "reach", "corner", "sheet", "grain", "twice", "mark", "left_out")  # the engine counts them from 1
+KINDS = (
+    "near",
+    "slant",
+    "reach",
+    "corner",
+    "sheet",
+    "grain",
+    "twice",
+    "mark",
+    "left_out",
+)  # the engine counts them from 1
 
 
 @dataclass(frozen=True)
@@ -88,7 +98,9 @@ class check_result(Data):
         return "\n".join([f.text for f in self.findings] + [self.summary])
 
     def __repr__(self) -> str:
-        return "check_result(findings={}, to_change={})".format(len(self.findings), len(self.to_change))
+        return "check_result(findings={}, to_change={})".format(
+            len(self.findings), len(self.to_change)
+        )
 
 
 def check_cuts(
@@ -125,22 +137,32 @@ def check_cuts(
 
     """
     parts = result.geo.parts
+
     if result.sheets is None:
         raise ValueError("the result has no sheets to check, as after pack")
+
     if names is not None and len(names) != len(parts):
         raise ValueError("{} names for {} parts".format(len(names), len(parts)))
+
     if first_number not in (0, 1):
         raise ValueError("first_number must be 0 or 1, not {!r}".format(first_number))
+
     kerf = result.kerf if kerf is None else kerf
+
     for key, value in (("kerf", kerf), ("tolerance", tolerance)):
         if not (value >= 0 and math.isfinite(value)):
             raise ValueError("{} must be 0 or more, not {!r}".format(key, value))
 
     sheets = [(_rings(sheet), float(sheet.get("grain", 0.0))) for sheet in result.sheets.sheets]
     drawn = []
+
     for i, part in enumerate(parts):
         grain = part.get("grain")
-        marks = [_xy([a.start, a.end] if isinstance(a, Line) else a.points) for a in part.get("attributes", []) if isinstance(a, (Line, Polyline))]
+        marks = [
+            _xy([a.start, a.end] if isinstance(a, Line) else a.points)
+            for a in part.get("attributes", [])
+            if isinstance(a, (Line, Polyline))
+        ]
         drawn.append(
             (
                 names[i] if names is not None else "",
@@ -151,15 +173,38 @@ def check_cuts(
                 int(part.get("copies", 1)),
             )
         )
+
     placed = []
+
     for placement in result.placements:
-        matrix = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]] if placement["sheet_id"] < 0 else result.transformation(placement).matrix
-        at = [float(matrix[row][column]) for row, column in ((0, 0), (0, 1), (1, 0), (1, 1), (0, 3), (1, 3))]
+        matrix = (
+            [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0]]
+            if placement["sheet_id"] < 0
+            else result.transformation(placement).matrix
+        )
+        at = [
+            float(matrix[row][column])
+            for row, column in ((0, 0), (0, 1), (1, 0), (1, 1), (0, 3), (1, 3))
+        ]
         placed.append((placement["part_index"], max(placement["sheet_id"], -1), at))
 
-    found, summary = _nfp_nest.check_cuts(sheets, drawn, placed, [_xy(line.points) for line in lines or []], float(kerf), float(tolerance), first_number)
+    found, summary = _nfp_nest.check_cuts(
+        sheets,
+        drawn,
+        placed,
+        [_xy(line.points) for line in lines or []],
+        float(kerf),
+        float(tolerance),
+        first_number,
+    )
     z = result.sheets.sheets[0]["outline"].points[0].z if sheets else 0.0
-    findings = [finding(KINDS[kind - 1], *numbers, on_sheet, Point(x, y, z if on_sheet else 0.0), amount, text) for kind, numbers, on_sheet, x, y, amount, text in found]
+    findings = [
+        finding(
+            KINDS[kind - 1], *numbers, on_sheet, Point(x, y, z if on_sheet else 0.0), amount, text
+        )
+        for kind, numbers, on_sheet, x, y, amount, text in found
+    ]
+
     return check_result(findings, summary)
 
 
@@ -169,4 +214,7 @@ def _xy(points: Sequence[Point]) -> list[float]:
 
 def _rings(shape: Any) -> list[list[float]]:
     """The outline and the holes, without the point that closes them."""
-    return [_xy(ring.points[:-1] if ring.points[0] == ring.points[-1] else ring.points) for ring in [shape["outline"], *shape.get("holes", [])]]
+    return [
+        _xy(ring.points[:-1] if ring.points[0] == ring.points[-1] else ring.points)
+        for ring in [shape["outline"], *shape.get("holes", [])]
+    ]

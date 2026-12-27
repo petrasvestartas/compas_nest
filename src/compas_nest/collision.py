@@ -132,7 +132,9 @@ class opennest_collision:
 
     def _params(self) -> Any:
         p = _nest_physics.NpParams()
-        p.num_rotations = int(self.num_rotations) if self.num_rotations > 0 else 3600  # 0 leaves the angles to the solver
+        p.num_rotations = (
+            int(self.num_rotations) if self.num_rotations > 0 else 3600
+        )  # 0 leaves the angles to the solver
         p.simplify_tolerance = float(self.simplify_tolerance)
         p.seed = int(self.seed)
         p.n_starts = int(self.n_starts)
@@ -144,6 +146,7 @@ class opennest_collision:
         p.iter_mode = 0 if self.time_budget_secs > 0 else 1
         p.time_budget_secs = max(0.0, float(self.time_budget_secs))
         p.iter_budget = max(1, int(self.iterations)) if p.iter_mode else 0
+
         return p
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> collision_solve:
@@ -163,7 +166,9 @@ class opennest_collision:
         """
         gaps, room = edge_spacing(self.spacing, self.sheet_spacing, self.kerf)
         given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=False, **room)
-        job = _nest_physics.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps, kerf=float(self.kerf))
+        job = _nest_physics.Job(
+            **geo._to_arrays(), **sheets._to_arrays(usable), **gaps, kerf=float(self.kerf)
+        )
         params, max_sheets = self._params(), max(0, int(self.max_sheets))
         steps = bool(self.exact_fit), bool(self.tidy), bool(self.fewer_sheets)
 
@@ -188,8 +193,23 @@ class opennest_collision:
 
         """
         handle = self.start(geo, sheets)
-        limit = "{} s".format(self.time_budget_secs) if self.time_budget_secs > 0 else "~{}".format(self.iterations)
-        result = run_to_end(handle, "opennest_collision", (lambda: "{} rounds of {}".format(handle.progress(), limit)) if self.verbose else None)
+        limit = (
+            "{} s".format(self.time_budget_secs)
+            if self.time_budget_secs > 0
+            else "~{}".format(self.iterations)
+        )
+        result = run_to_end(
+            handle,
+            "opennest_collision",
+            (lambda: "{} rounds of {}".format(handle.progress(), limit)) if self.verbose else None,
+        )
+
         if result.overlaps:
-            warnings.warn("{} pair(s) of parts overlap in this layout. Use more iterations, or opennest.".format(result.overlaps), stacklevel=2)
+            warnings.warn(
+                "{} pair(s) of parts overlap in this layout. Use more iterations, or opennest.".format(
+                    result.overlaps
+                ),
+                stacklevel=2,
+            )
+
         return result

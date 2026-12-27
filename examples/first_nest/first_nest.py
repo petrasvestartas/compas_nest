@@ -1,9 +1,9 @@
-from compas import json_load
-
+from compas_nest import nest_geo
+from compas_nest import nest_sheets
 from compas_nest import opennest
 
-sheets = json_load("sheet.json")
-parts = json_load("parts.json")
+sheets = nest_sheets.from_file("sheet.obj")
+parts = nest_geo.from_file("parts.obj")
 
 solver = opennest(spacing=4, verbose=False)
 result = solver.solve(parts, sheets)

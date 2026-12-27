@@ -14,10 +14,14 @@ from compas_nest import read_polygons
 
 CORNERS = [(0, 0), (10, 0), (10, 10), (0, 10), (2, 2), (4, 2), (4, 4), (2, 4)]
 SQUARE, HOLE = [list(p) for p in CORNERS[:4]], [list(p) for p in CORNERS[4:]]
-OBJ = "o frame\n" + "".join("v {} {} 0\n".format(*p) for p in CORNERS) + "l 1 2 3 4 1\nl 5 6 7 8 5\n"
+OBJ = (
+    "o frame\n" + "".join("v {} {} 0\n".format(*p) for p in CORNERS) + "l 1 2 3 4 1\nl 5 6 7 8 5\n"
+)
 PLY = (
     "ply\nformat ascii 1.0\nelement vertex 8\nproperty float x\nproperty float y\nproperty float z\n"
-    "element face 4\nproperty list uchar int vertex_indices\nend_header\n" + "".join("{} {} 0\n".format(*p) for p in CORNERS) + "4 0 1 5 4\n4 1 2 6 5\n4 2 3 7 6\n4 3 0 4 7\n"
+    "element face 4\nproperty list uchar int vertex_indices\nend_header\n"
+    + "".join("{} {} 0\n".format(*p) for p in CORNERS)
+    + "4 0 1 5 4\n4 1 2 6 5\n4 2 3 7 6\n4 3 0 4 7\n"
 )
 JSON = json.dumps({"parts": [{"name": "frame", "outline": SQUARE, "holes": [HOLE]}]})
 
@@ -55,7 +59,9 @@ def test_nest_from_files(tmp_path):
 def test_faults_have_a_reason(tmp_path):
     path = tmp_path / "open.obj"
     path.write_text(OBJ.replace("l 1 2 3 4 1", "l 1 2 3 4"))
+
     with pytest.raises(RuntimeError, match='"frame" has lines that cross or do not close'):
         read_polygons(path)
+
     with pytest.raises(RuntimeError, match="cannot be opened"):
         read_polygons(tmp_path / "none.obj")

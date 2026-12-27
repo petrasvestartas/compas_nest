@@ -10,6 +10,7 @@ _skbuild/
 *.lib
 *.exp
 *.obj
+!examples/first_nest/*.obj
 
 # Python
 __pycache__/

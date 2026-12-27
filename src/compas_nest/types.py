@@ -8,7 +8,16 @@ from compas.geometry import Geometry
 from compas.geometry import Polyline
 from compas.geometry import Transformation
 
-__all__ = ["FilePolygon", "FlatPart", "Label", "Part", "PlacedPart", "PlacedSheet", "Placement", "Sheet"]
+__all__ = [
+    "FilePolygon",
+    "FlatPart",
+    "Label",
+    "Part",
+    "PlacedPart",
+    "PlacedSheet",
+    "Placement",
+    "Sheet",
+]
 
 
 class Part(TypedDict):

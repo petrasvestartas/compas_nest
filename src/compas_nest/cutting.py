@@ -18,7 +18,11 @@ from .result import nest_result
 
 __all__ = ["cut_lines", "cut_result"]
 
-RING, OPEN, SHEET = 0, 1, 3  # kinds of polylines in the engine; a sheet only tells which lines belong together
+RING, OPEN, SHEET = (
+    0,
+    1,
+    3,
+)  # kinds of polylines in the engine; a sheet only tells which lines belong together
 
 
 class cut_result(Data):
@@ -102,7 +106,9 @@ class cut_result(Data):
         return 1.0 - self.length_after / self.length_before if self.length_before > 0 else 0.0
 
     def __repr__(self) -> str:
-        return "cut_result(length={:.6g}/{:.6g}, starts={}/{})".format(self.length_after, self.length_before, self.starts_after, self.starts_before)
+        return "cut_result(length={:.6g}/{:.6g}, starts={}/{})".format(
+            self.length_after, self.length_before, self.starts_after, self.starts_before
+        )
 
 
 def cut_lines(
@@ -152,15 +158,20 @@ def cut_lines(
     cut_result
 
     """
+
     if tolerance is not None and not (tolerance > 0 and math.isfinite(tolerance)):
         raise ValueError("tolerance must be greater than 0, or None, not {!r}".format(tolerance))
+
     if kerf is None:
         kerf = layout.kerf if isinstance(layout, nest_result) else 0.0
+
     if not (kerf >= 0 and math.isfinite(kerf)):
         raise ValueError("kerf must be 0 or more, not {!r}".format(kerf))
+
     polylines: list[Polyline] = []
     kinds: list[int] = []
     sheet_ids: list[int] = []
+
     if isinstance(layout, nest_result):
         for group in layout.placed_polylines():
             for part in group["parts"]:
@@ -170,33 +181,58 @@ def cut_lines(
                     sheet_ids.append(group["sheet_id"])
     else:
         polylines = list(layout)
-        kinds = [RING if len(line.points) > 2 and line.points[0] == line.points[-1] else OPEN for line in polylines]
+        kinds = [
+            RING if len(line.points) > 2 and line.points[0] == line.points[-1] else OPEN
+            for line in polylines
+        ]
+
     for i, sheet in enumerate(sheets.sheets if sheets else []):
         for ring in [sheet["outline"], *sheet.get("holes", [])]:
             polylines.append(ring)
             kinds.append(SHEET)
+
             if isinstance(layout, nest_result):
                 sheet_ids.append(i)
 
     points: list[Point] = [point for line in polylines for point in line.points]
     xy = [float(value) for point in points for value in (point.x, point.y)]
     sizes = [len(line.points) for line in polylines]
+
     if kerf > 0:
-        sizes, xy, sources, kinds, states, used, close = _nfp_nest.kerf_lines(sizes, xy, kinds, sheet_ids, float(kerf))
-        heights = [z for source, size in zip(sources, sizes) for z in [polylines[source].points[0].z] * size]
+        sizes, xy, sources, kinds, states, used, close = _nfp_nest.kerf_lines(
+            sizes, xy, kinds, sheet_ids, float(kerf)
+        )
+        heights = [
+            z
+            for source, size in zip(sources, sizes)
+            for z in [polylines[source].points[0].z] * size
+        ]
         points = [Point(x, y, z) for x, y, z in zip(xy[::2], xy[1::2], heights)]
         sheet_ids = [sheet_ids[source] for source in sources] if sheet_ids else []
         tolerance = tolerance or used
+
         if close:
-            warnings.warn("Parts are closer than the kerf: set the same kerf in the solver.", stacklevel=2)
+            warnings.warn(
+                "Parts are closer than the kerf: set the same kerf in the solver.", stacklevel=2
+            )
+
         closed = sum(1 for state in states if state & 1)
+
         if closed:
-            warnings.warn("{} hole(s) not cut: narrower than the kerf.".format(closed), stacklevel=2)
-    counts, at, on_sheet, shared, report, starts = _nfp_nest.cut_lines(sizes, xy, kinds, sheet_ids, tolerance or 0.0, bool(order))
+            warnings.warn(
+                "{} hole(s) not cut: narrower than the kerf.".format(closed), stacklevel=2
+            )
+
+    counts, at, on_sheet, shared, report, starts = _nfp_nest.cut_lines(
+        sizes, xy, kinds, sheet_ids, tolerance or 0.0, bool(order)
+    )
     lines, first = [], 0
+
     for count in counts:
         lines.append(Polyline([points[i] for i in at[first : first + count]]))
         first += count
+
     before, after, sheet_edge, travel, used = report
     common = [Line(points[a], points[b]) for a, b in zip(shared[::2], shared[1::2])]
+
     return cut_result(lines, on_sheet, common, before, after, sheet_edge, starts, travel, used)

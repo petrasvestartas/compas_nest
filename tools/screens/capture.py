@@ -32,12 +32,19 @@ from Xlib.error import XError
 from Xlib.ext import xtest
 
 ROOT = Path(__file__).parents[2]
-WORK = Path("/tmp/compas_nest_examples")  # seen in the pictures, so it holds nothing but the examples
-STATE = Path(os.environ.get("SCREENS_STATE", ROOT / "temp" / "screens"))  # settings, extensions, logs
+WORK = Path(
+    "/tmp/compas_nest_examples"
+)  # seen in the pictures, so it holds nothing but the examples
+STATE = Path(
+    os.environ.get("SCREENS_STATE", ROOT / "temp" / "screens")
+)  # settings, extensions, logs
 IMAGES = ROOT / "docs" / "images"
 SCALE = 2  # pixels per point
 PORT = 9333
-WAIT = {"03": 40, "04": 900}  # seconds until the picture, where the viewer shows a running solve; 04 needs its end
+WAIT = {
+    "03": 40,
+    "04": 900,
+}  # seconds until the picture, where the viewer shows a running solve; 04 needs its end
 LINE = 21  # height of a line of code
 BARS = 258  # height of VS Code without the lines of code, when the terminal has five lines
 
@@ -45,9 +52,11 @@ BARS = 258  # height of VS Code without the lines of code, when the terminal has
 def places(layout: str, lines: int) -> tuple:
     """Size of the display in points, and the places of VS Code and the viewer: x, y, width, height."""
     code = BARS + LINE * lines  # VS Code is at least as high as the script, no line is hidden
+
     if layout == "wide":
         height = max(960, code)
         return (1840, height), (0, 0, 800, height), (800, 0, 1040, height)
+
     # upright, for phones
     return (760, code + 600), (0, 0, 760, code), (0, code, 760, 600)
 
@@ -82,7 +91,9 @@ SETTINGS = {
     "terminal.integrated.defaultProfile.linux": "sh",
     "terminal.integrated.fontFamily": "'DejaVu Sans Mono'",
     "terminal.integrated.fontSize": 14,
-    "terminal.integrated.profiles.linux": {"sh": {"path": "/bin/bash", "args": ["--noprofile", "--norc"]}},
+    "terminal.integrated.profiles.linux": {
+        "sh": {"path": "/bin/bash", "args": ["--noprofile", "--norc"]}
+    },
     "terminal.integrated.shellIntegration.enabled": False,
     "terminal.integrated.stickyScroll.enabled": False,
     "terminal.integrated.initialHint": False,
@@ -115,13 +126,25 @@ class Screen:
         (width, height), self.editor, self.viewer = places(layout, lines)
         read, write = os.pipe()
         size = "{}x{}x24".format(width * SCALE, height * SCALE)
-        command = [os.environ.get("XVFB", "Xvfb"), "-displayfd", str(write), "-screen", "0", size, "-ac", "-nolisten", "tcp"]
+        command = [
+            os.environ.get("XVFB", "Xvfb"),
+            "-displayfd",
+            str(write),
+            "-screen",
+            "0",
+            size,
+            "-ac",
+            "-nolisten",
+            "tcp",
+        ]
         self.server = subprocess.Popen(command, pass_fds=[write], stderr=subprocess.DEVNULL)
         os.close(write)
         self.name = ":" + os.read(read, 16).decode().strip()
         self.display = display.Display(self.name)
         self.root = self.display.screen().root
-        self.root.change_attributes(event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask)
+        self.root.change_attributes(
+            event_mask=X.SubstructureRedirectMask | X.SubstructureNotifyMask
+        )
         self.display.sync()
         self.mouse = display.Display(self.name)  # the other connection waits for events
         self.shown = threading.Event()
@@ -133,6 +156,7 @@ class Screen:
                 event = self.display.next_event()
             except ConnectionClosedError:
                 return
+
             if event.type in (X.MapRequest, X.ConfigureRequest):
                 try:
                     self._place_one(event)
@@ -143,21 +167,28 @@ class Screen:
         window, ignore = event.window, CatchError()
         name = " ".join(window.get_wm_class() or ()).lower()
         main = window.get_wm_transient_for() is None
+
         if main:
             x, y, w, h = (SCALE * v for v in (self.editor if "code" in name else self.viewer))
             window.configure(x=x, y=y, width=w, height=h, border_width=0, onerror=ignore)
         elif event.type == X.ConfigureRequest:
-            window.configure(x=event.x, y=event.y, width=event.width, height=event.height, onerror=ignore)
+            window.configure(
+                x=event.x, y=event.y, width=event.width, height=event.height, onerror=ignore
+            )
+
         if event.type == X.MapRequest:
             window.map(onerror=ignore)
             window.set_input_focus(X.RevertToParent, X.CurrentTime, onerror=ignore)
+
             if main and "code" not in name:
                 self.shown.set()
+
         self.display.sync()
 
     def click(self, x: float, y: float) -> None:
         """Click at a place in the viewer, in points."""
         x, y = (int(SCALE * v) for v in (x + self.viewer[0], y + self.viewer[1]))
+
         for kind, detail in ((X.MotionNotify, 0), (X.ButtonPress, 1), (X.ButtonRelease, 1)):
             xtest.fake_input(self.mouse, kind, detail, x=x, y=y)
             self.mouse.sync()
@@ -167,6 +198,7 @@ class Screen:
         for kind in (X.KeyPress, X.KeyRelease):
             xtest.fake_input(self.mouse, kind, self.mouse.keysym_to_keycode(key))
             self.mouse.sync()
+
         time.sleep(0.3)
 
     def close_sidebar(self) -> None:
@@ -195,29 +227,62 @@ class Code:
         keep = ("PATH", "PYTHONPATH", "LANG", "XDG_RUNTIME_DIR", "OMP_NUM_THREADS", "NFP_THREADS")
         env = {name: os.environ[name] for name in keep if name in os.environ}
         env["PATH"] = "{}:{}".format(WORK / ".venv/bin", env["PATH"])
-        env |= {"DISPLAY": screen.name, "HOME": str(STATE / "home"), "PS1": "$ ", "QT_SCALE_FACTOR": str(SCALE), "QT_QPA_PLATFORM": "xcb"}
-        env |= {"PYTHONWARNINGS": "ignore", "BASH_SILENCE_DEPRECATION_WARNING": "1", "VSCODE_CLI": "1"}
+        env |= {
+            "DISPLAY": screen.name,
+            "HOME": str(STATE / "home"),
+            "PS1": "$ ",
+            "QT_SCALE_FACTOR": str(SCALE),
+            "QT_QPA_PLATFORM": "xcb",
+        }
+        env |= {
+            "PYTHONWARNINGS": "ignore",
+            "BASH_SILENCE_DEPRECATION_WARNING": "1",
+            "VSCODE_CLI": "1",
+        }
         (STATE / "home").mkdir(exist_ok=True)
-        command = [shutil.which("code") or "code", "--wait", "--new-window", *self.folders(), "--disable-gpu", "--ozone-platform=x11"]
-        command += ["--force-device-scale-factor={}".format(SCALE), "--remote-debugging-port={}".format(PORT), "--password-store=basic"]
+        command = [
+            shutil.which("code") or "code",
+            "--wait",
+            "--new-window",
+            *self.folders(),
+            "--disable-gpu",
+            "--ozone-platform=x11",
+        ]
+        command += [
+            "--force-device-scale-factor={}".format(SCALE),
+            "--remote-debugging-port={}".format(PORT),
+            "--password-store=basic",
+        ]
         command += [str(WORK / "examples"), str(WORK / "examples" / script)]
         log = open(STATE / "code.log", "w")
-        self.process = subprocess.Popen(command, env=env, stdout=log, stderr=log, start_new_session=True)
+        self.process = subprocess.Popen(
+            command, env=env, stdout=log, stderr=log, start_new_session=True
+        )
         self.count = 0
-        self.socket = websocket.create_connection(self._address(), suppress_origin=True, timeout=120)
+        self.socket = websocket.create_connection(
+            self._address(), suppress_origin=True, timeout=120
+        )
 
     @staticmethod
     def folders() -> list[str]:
-        return ["--user-data-dir", str(STATE / "data"), "--extensions-dir", str(STATE / "extensions")]
+        return [
+            "--user-data-dir",
+            str(STATE / "data"),
+            "--extensions-dir",
+            str(STATE / "extensions"),
+        ]
 
     @classmethod
     def install(cls) -> None:
         if not list((STATE / "extensions").glob("ms-python.python-*")):
-            subprocess.run(["code", *cls.folders(), "--install-extension", "ms-python.python"], check=True)
+            subprocess.run(
+                ["code", *cls.folders(), "--install-extension", "ms-python.python"], check=True
+            )
 
     def _address(self) -> str:
         for _ in range(240):
             time.sleep(0.5)
+
             try:
                 with urllib.request.urlopen("http://127.0.0.1:{}/json".format(PORT)) as answer:
                     for page in json.load(answer):
@@ -225,29 +290,43 @@ class Code:
                             return page["webSocketDebuggerUrl"]
             except OSError:
                 pass
+
         raise RuntimeError("VS Code did not start, see {}".format(STATE / "code.log"))
 
     def send(self, method: str, **params) -> dict:
         self.count += 1
         self.socket.send(json.dumps({"id": self.count, "method": method, "params": params}))
+
         while True:
             answer = json.loads(self.socket.recv())
+
             if answer.get("id") == self.count:
                 return answer.get("result", {})
 
     def ask(self, expression: str):
-        return self.send("Runtime.evaluate", expression=expression, returnByValue=True)["result"].get("value")
+        return self.send("Runtime.evaluate", expression=expression, returnByValue=True)[
+            "result"
+        ].get("value")
 
     def wait(self, expression: str, seconds: float = 90) -> None:
         end = time.monotonic() + seconds
+
         while not self.ask(expression):
             if time.monotonic() > end:
                 raise RuntimeError("VS Code: waited in vain for " + expression)
+
             time.sleep(0.3)
 
     def key(self, key: str, code: str, number: int, modifiers: int = 0) -> None:
         for kind in ("rawKeyDown", "keyUp"):
-            self.send("Input.dispatchKeyEvent", type=kind, key=key, code=code, windowsVirtualKeyCode=number, modifiers=modifiers)
+            self.send(
+                "Input.dispatchKeyEvent",
+                type=kind,
+                key=key,
+                code=code,
+                windowsVirtualKeyCode=number,
+                modifiers=modifiers,
+            )
 
     def command(self, name: str) -> None:
         """Run a command of the command palette."""
@@ -260,17 +339,43 @@ class Code:
         time.sleep(0.6)
 
     def enter(self) -> None:
-        self.send("Input.dispatchKeyEvent", type="keyDown", key="Enter", code="Enter", windowsVirtualKeyCode=13, text="\r")
-        self.send("Input.dispatchKeyEvent", type="keyUp", key="Enter", code="Enter", windowsVirtualKeyCode=13)
+        self.send(
+            "Input.dispatchKeyEvent",
+            type="keyDown",
+            key="Enter",
+            code="Enter",
+            windowsVirtualKeyCode=13,
+            text="\r",
+        )
+        self.send(
+            "Input.dispatchKeyEvent",
+            type="keyUp",
+            key="Enter",
+            code="Enter",
+            windowsVirtualKeyCode=13,
+        )
 
     def terminal_height(self, height: int) -> None:
         """Drag the upper edge of the terminal."""
         x, y, bottom = self.ask(PANEL)
         self.send("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=y)
-        self.send("Input.dispatchMouseEvent", type="mousePressed", x=x, y=y, button="left", clickCount=1)
+        self.send(
+            "Input.dispatchMouseEvent", type="mousePressed", x=x, y=y, button="left", clickCount=1
+        )
+
         for to in (y + 5, bottom - height):
-            self.send("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=to, button="left", buttons=1)
-        self.send("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=bottom - height, button="left", clickCount=1)
+            self.send(
+                "Input.dispatchMouseEvent", type="mouseMoved", x=x, y=to, button="left", buttons=1
+            )
+
+        self.send(
+            "Input.dispatchMouseEvent",
+            type="mouseReleased",
+            x=x,
+            y=bottom - height,
+            button="left",
+            clickCount=1,
+        )
         self.send("Input.dispatchMouseEvent", type="mouseMoved", x=x, y=bottom - 5)
 
     def close(self) -> None:
@@ -282,8 +387,14 @@ class Code:
 def prepare() -> None:
     """Copy the examples to a neutral folder."""
     shutil.rmtree(WORK, ignore_errors=True)
+
     for folder in ("examples", "data"):
-        shutil.copytree(ROOT / folder, WORK / folder, ignore=shutil.ignore_patterns("__pycache__", "output", ".*"))
+        shutil.copytree(
+            ROOT / folder,
+            WORK / folder,
+            ignore=shutil.ignore_patterns("__pycache__", "output", ".*"),
+        )
+
     (WORK / ".venv").symlink_to(sys.prefix)
 
 
@@ -291,23 +402,38 @@ def overview(drawing: Image.Image) -> Image.Image:
     """The drawing in the one size of the overview page: its middle, or all of it with a white margin if it is high."""
     width, height = drawing.size
     rest = (height - 904 * SCALE) // 2
+
     if rest > 120 * SCALE:  # less would cut through the axes
-        ends = [(0, 0, width, rest), (120 * SCALE, height - rest, width, height)]  # the axes do not count
-        if all(min(low for low, _ in drawing.convert("RGB").crop(end).getextrema()) > 250 for end in ends):
+        ends = [
+            (0, 0, width, rest),
+            (120 * SCALE, height - rest, width, height),
+        ]  # the axes do not count
+
+        if all(
+            min(low for low, _ in drawing.convert("RGB").crop(end).getextrema()) > 250
+            for end in ends
+        ):
             drawing = drawing.crop((0, rest, width, height - rest))
+
     drawing.thumbnail((640, 556), Image.Resampling.LANCZOS)
     small = Image.new("RGB", (640, 556), "white")
     small.paste(drawing, ((640 - drawing.width) // 2, (556 - drawing.height) // 2))
+
     return small
 
 
 def save(screen: Screen, target: Path, layout: str) -> None:
     picture = screen.picture()
     picture.quantize(256, dither=Image.Dither.NONE).save(target, optimize=True)
+
     if layout == "wide":  # the drawing alone, for the overview page
         x, y, w, h = screen.viewer
-        small = overview(picture.crop((SCALE * x, SCALE * (y + 56), SCALE * (x + w), SCALE * (y + h))))
-        small.quantize(64, dither=Image.Dither.NONE).save(target.with_name(target.stem + "_small.png"), optimize=True)
+        small = overview(
+            picture.crop((SCALE * x, SCALE * (y + 56), SCALE * (x + w), SCALE * (y + h)))
+        )
+        small.quantize(64, dither=Image.Dither.NONE).save(
+            target.with_name(target.stem + "_small.png"), optimize=True
+        )
 
 
 def capture(script: Path, layout: str, keep: bool) -> None:
@@ -315,6 +441,7 @@ def capture(script: Path, layout: str, keep: bool) -> None:
     text = script.read_text().splitlines()
     screen = Screen(layout, len(text))
     code = None
+
     try:
         code = Code(screen, script.name)
         code.wait("document.querySelector('.statusbar').textContent.includes('.venv')")
@@ -326,8 +453,10 @@ def capture(script: Path, layout: str, keep: bool) -> None:
         time.sleep(2)
         code.send("Input.insertText", text="python " + script.name)
         code.enter()
+
         if not screen.shown.wait(180):
             raise RuntimeError("the script opened no viewer")
+
         time.sleep(2)
         screen.close_sidebar()
         time.sleep(WAIT.get(script.name[:2], 3))
@@ -336,8 +465,10 @@ def capture(script: Path, layout: str, keep: bool) -> None:
         target = IMAGES / "{}{}.png".format(script.stem, "" if layout == "wide" else "_tall")
         save(screen, target, layout)
         print("wrote", target.relative_to(ROOT), flush=True)
+
         if keep:
             print("still open on display {}, Ctrl-C ends it".format(screen.name), flush=True)
+
         while keep:
             time.sleep(1)
     except Exception:
@@ -346,18 +477,24 @@ def capture(script: Path, layout: str, keep: bool) -> None:
     finally:
         if code:
             code.close()
+
         screen.close()
 
 
 if __name__ == "__main__":
     kinds = ["wide", "tall"]
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     parser.add_argument("numbers", nargs="*", help="numbers of the examples, all by default")
     parser.add_argument("--layout", choices=kinds, help="only this layout")
-    parser.add_argument("--keep", action="store_true", help="leave the display running after the picture")
+    parser.add_argument(
+        "--keep", action="store_true", help="leave the display running after the picture"
+    )
     options = parser.parse_args()
     STATE.mkdir(parents=True, exist_ok=True)
     Code.install()
+
     for path in sorted((ROOT / "examples").glob("*.py")):
         if not options.numbers or path.name[:2] in options.numbers:
             for kind in [options.layout] if options.layout else kinds:

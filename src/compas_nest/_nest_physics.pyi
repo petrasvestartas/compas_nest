@@ -78,7 +78,9 @@ class Job:
     def run(
         self, params: NpParams, max_sheets: int, exact_fit: bool, tidy: bool, fewer_sheets: bool
     ) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]: ...
-    def layout(self) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
+    def layout(
+        self,
+    ) -> tuple[list[int], list[int], list[float], list[float], list[float], list[int], int]:
         """Best layout of the running solve."""
     def messages(self) -> list[tuple[int, str]]:
         """What the user should know about the last run(): kind and sentence."""

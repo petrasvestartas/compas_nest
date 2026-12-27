@@ -37,13 +37,20 @@ def polyline(points):
 def read(name):
     """Parts and the size of the sheet."""
     parts = nest_geo()
+
     if name == "strips":
         for strip in json_load(ROOT / "data" / "elements_strips.json"):
             parts.add_part(strip)
+
         return parts, (510, 635)
+
     data = json.loads((ROOT / "data" / f"{name}.json").read_text())
+
     for part in data["parts"]:
-        parts.add_part(polyline(part["outline"]), holes=[polyline(hole) for hole in part.get("holes", [])])
+        parts.add_part(
+            polyline(part["outline"]), holes=[polyline(hole) for hole in part.get("holes", [])]
+        )
+
     return parts, data["sheets"][0][2]
 
 
@@ -53,22 +60,39 @@ def draw(sheets, width, height):
     def scale(columns):
         rows = ceil(len(sheets) / columns)
         across = (WIDTH - 2 * BORDER - (columns - 1) * GAP) / columns / width
+
         return min(across, (HEIGHT - 2 * BORDER - (rows - 1) * GAP) / rows / height)
 
     columns = max(range(1, len(sheets) + 1), key=scale)
     rows, size = ceil(len(sheets) / columns), scale(columns)
     left = (WIDTH - columns * width * size - (columns - 1) * GAP) / 2
     top = (HEIGHT - rows * height * size - (rows - 1) * GAP) / 2
-    lines = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}">', '<rect width="1200" height="900" fill="#f4f4f4"/>']
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}">',
+        '<rect width="1200" height="900" fill="#f4f4f4"/>',
+    ]
+
     for i, parts in enumerate(sheets):
         x0 = left + i % columns * (width * size + GAP)
         y0 = top + i // columns * (height * size + GAP) + height * size
-        lines.append(f'<rect x="{x0:.1f}" y="{y0 - height * size:.1f}" width="{width * size:.1f}" height="{height * size:.1f}" fill="#fff" stroke="#b8b8b8" stroke-width="2"/>')
-        lines.append('<g fill="#010101" fill-rule="evenodd" stroke="#fff" stroke-width="2.6" stroke-linejoin="round">')
+        lines.append(
+            f'<rect x="{x0:.1f}" y="{y0 - height * size:.1f}" width="{width * size:.1f}" height="{height * size:.1f}" fill="#fff" stroke="#b8b8b8" stroke-width="2"/>'
+        )
+        lines.append(
+            '<g fill="#010101" fill-rule="evenodd" stroke="#fff" stroke-width="2.6" stroke-linejoin="round">'
+        )
+
         for rings in parts:
-            path = "".join("M" + "L".join(f"{x0 + x * size:.1f} {y0 - y * size:.1f}" for x, y, _ in ring[:-1]) + "Z" for ring in rings)
+            path = "".join(
+                "M"
+                + "L".join(f"{x0 + x * size:.1f} {y0 - y * size:.1f}" for x, y, _ in ring[:-1])
+                + "Z"
+                for ring in rings
+            )
             lines.append(f'<path d="{path}"/>')
+
         lines.append("</g>")
+
     return "\n".join([*lines, "</svg>", ""])
 
 
@@ -77,15 +101,24 @@ def main(name):
     solver = SOLVERS[name]
     solver.verbose = False
     start = time.perf_counter()
-    result = solver.solve(parts, nest_sheets.from_size(width, height, count=1 if name == "strips" else None))
+    result = solver.solve(
+        parts, nest_sheets.from_size(width, height, count=1 if name == "strips" else None)
+    )
     seconds = time.perf_counter() - start
     sheets = []
+
     for sheet in result.placed_polylines():
         corner = result.sheets.sheets[sheet["sheet_id"]]["outline"][0]
         rings = [[part["outline"], *part["holes"]] for part in sheet["parts"]]
-        sheets.append([[ring.translated([-corner.x, -corner.y, 0]) for ring in part] for part in rings])
+        sheets.append(
+            [[ring.translated([-corner.x, -corner.y, 0]) for ring in part] for part in rings]
+        )
+
     (ROOT / "docs" / "images" / "readme" / f"{name}.svg").write_text(draw(sheets, width, height))
-    print(f"{name}: {len(result.placed)} of {len(parts.parts)} parts, {len(sheets)} sheets, {seconds:.1f} s")
+    print(
+        f"{name}: {len(result.placed)} of {len(parts.parts)} parts, {len(sheets)} sheets, {seconds:.1f} s"
+    )
+
     return result
 
 

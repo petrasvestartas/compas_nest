@@ -16,7 +16,9 @@ import sys
 import time
 from pathlib import Path
 
-os.environ["QT_SCALE_FACTOR"] = "2"  # sharp pictures: two pixels per point. Must be set before Qt starts
+os.environ["QT_SCALE_FACTOR"] = (
+    "2"  # sharp pictures: two pixels per point. Must be set before Qt starts
+)
 
 from compas_desktop import Viewer
 from PIL import Image
@@ -42,14 +44,17 @@ def grab(viewer: Viewer) -> Image.Image:
     buffer = QBuffer()
     buffer.open(QBuffer.OpenModeFlag.WriteOnly)
     viewer.window.grab().save(buffer, "PNG")
+
     return Image.open(io.BytesIO(buffer.data().data())).convert("RGB")
 
 
 def arrange(viewer: Viewer) -> None:
     """Give the layout the whole window."""
     viewer.window.resize(*SIZE)
+
     for dock in viewer.window.findChildren(QDockWidget):
         dock.hide()
+
     for axes in viewer.window.findChildren(QWidget, "viewport.worldOrientation"):
         axes.hide()  # it would cover a corner of the layout
 
@@ -62,10 +67,15 @@ def show_and_record(viewer: Viewer) -> None:
 
     def step() -> None:
         ended = not handles[0].is_running() or time.monotonic() > end
-        if time.monotonic() > start + 3 and handles[0].snapshot().placed:  # by then the window has its size
+
+        if (
+            time.monotonic() > start + 3 and handles[0].snapshot().placed
+        ):  # by then the window has its size
             frame = grab(viewer).resize(GIF_SIZE, Image.Resampling.LANCZOS)
+
             if not frames or ImageChops.difference(frame, frames[-1]).getbbox():
                 frames.append(frame)
+
         if ended and time.monotonic() > start + 3:
             timer.stop()
             viewer.window.close()
@@ -79,15 +89,24 @@ def show_and_record(viewer: Viewer) -> None:
     chosen = [frames[round(i * (len(frames) - 1) / max(1, count - 1))] for i in range(count)]
     images = [frame.quantize(colors=64, dither=Image.Dither.NONE) for frame in chosen]
     pause = max(200, min(800, 8000 // count))
-    images[0].save(target, save_all=True, append_images=images[1:], duration=[pause] * (count - 1) + [3000], loop=0, optimize=True)
+    images[0].save(
+        target,
+        save_all=True,
+        append_images=images[1:],
+        duration=[pause] * (count - 1) + [3000],
+        loop=0,
+        optimize=True,
+    )
     print("recorded", len(frames), "different frames")
 
 
 if __name__ == "__main__":
     scripts = {script.name[:2]: script for script in sorted((ROOT / "examples").glob("*.py"))}
     names = sys.argv[1:] or list(ANIMATED)
+
     if len(names) > 1:  # one process per window
         sys.exit(max(subprocess.call([sys.executable, __file__, name]) for name in names))
+
     script = scripts[names[0]]
     target = ROOT / "docs" / "images" / (script.stem + ".gif")
     Viewer.show = show_and_record

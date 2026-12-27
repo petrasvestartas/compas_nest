@@ -144,7 +144,7 @@ addopts = [
 # ============================================================================
 
 [tool.ruff]
-line-length = 179
+line-length = 100
 indent-width = 4
 target-version = "py312"
 extend-exclude = ["external"]
@@ -164,6 +164,7 @@ convention = "numpy"
 
 [tool.ruff.lint.pycodestyle]
 max-doc-length = 179
+max-line-length = 179  # texts only, code is broken at line-length
 
 [tool.ruff.format]
 docstring-code-format = true

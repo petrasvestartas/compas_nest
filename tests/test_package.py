@@ -34,7 +34,9 @@ def test_readme_shows_the_first_example():
 
 def blocks():
     for page in PAGES:
-        for i, code in enumerate(re.findall(r"^```python\n(.*?)^```", page.read_text(encoding="utf-8"), re.S | re.M)):
+        for i, code in enumerate(
+            re.findall(r"^```python\n(.*?)^```", page.read_text(encoding="utf-8"), re.S | re.M)
+        ):
             if "8<--" not in code:
                 yield pytest.param(code, id="{}-{}".format(page.relative_to(ROOT).as_posix(), i))
 
@@ -42,44 +44,68 @@ def blocks():
 @pytest.mark.parametrize("code", list(blocks()))
 def test_code_in_the_documentation(code, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    for data in (ROOT / "examples" / "first_nest").glob("*.json"):
+
+    for data in (ROOT / "examples" / "first_nest").glob("*.obj"):
         shutil.copy(data, tmp_path)
+
     if "compas_nest.viewer" in code:
         monkeypatch.setattr("compas_nest.viewer.show", lambda *args, **kwargs: None)
         monkeypatch.setattr("compas_nest.viewer.animate", lambda *args, **kwargs: None)
+
     exec(compile(code, "documentation", "exec"), {"__name__": "__main__"})
 
 
 @pytest.mark.skipif(not (ROOT / "docs").exists(), reason="the source distribution has no docs")
 def test_every_public_name_has_documentation():
     api = "\n".join(page.read_text(encoding="utf-8") for page in PAGES if page.parent.name == "api")
+
     for name in compas_nest.__all__:
         value = getattr(compas_nest, name)
+
         if not callable(value):
             continue
+
         assert "::: compas_nest.{}\n".format(name) in api + "\n", name
         assert inspect.getdoc(value), name
+
         for member, function in inspect.getmembers(value, inspect.isfunction):
             if not member.startswith("_"):
                 assert inspect.getdoc(function), "{}.{}".format(name, member)
 
 
 def test_every_parameter_is_documented():
-    for name in ("opennest", "opennest_collision", "opennest_constructive", "nest_geo", "nest_sheets", "nest_result", "unroll_result"):
+    for name in (
+        "opennest",
+        "opennest_collision",
+        "opennest_constructive",
+        "nest_geo",
+        "nest_sheets",
+        "nest_result",
+        "unroll_result",
+    ):
         cls = getattr(compas_nest, name)
         section = inspect.getdoc(cls).split("Parameters\n----------\n")[1]
         documented = re.findall(r"^(\w+)$", section, re.M)
-        assert sorted(documented) == sorted(set(inspect.signature(cls.__init__).parameters) - {"self"}), name
+        assert sorted(documented) == sorted(
+            set(inspect.signature(cls.__init__).parameters) - {"self"}
+        ), name
 
 
-@pytest.mark.parametrize("name", ["_nfp_nest", "_nest_physics", "_constructive", "_unroll", "_files"])
+@pytest.mark.parametrize(
+    "name", ["_nfp_nest", "_nest_physics", "_constructive", "_unroll", "_files"]
+)
 def test_stubs_match_the_compiled_modules(name):
     module = importlib.import_module("compas_nest." + name)
     stub = (Path(compas_nest.__file__).parent / (name + ".pyi")).read_text(encoding="utf-8")
     names = set(re.findall(r"^(?:class|def) (\w+)", stub, re.M))
     assert names == {n for n in dir(module) if not n.startswith("__")}
+
     for n in names:
-        members = [m for m in dir(getattr(module, n)) if not m.startswith("_")] if inspect.isclass(getattr(module, n)) else []
+        members = (
+            [m for m in dir(getattr(module, n)) if not m.startswith("_")]
+            if inspect.isclass(getattr(module, n))
+            else []
+        )
         assert all("def {}(".format(m) in stub for m in members), n
 
 
@@ -94,21 +120,30 @@ def result():
     square = Polyline([[0, 0, 0], [30, 0, 0], [30, 20, 0], [0, 20, 0], [0, 0, 0]])
     hole = Polyline([[5, 5, 0], [9, 5, 0], [9, 9, 0], [5, 9, 0], [5, 5, 0]])
     geo = nest_geo(name="parts")
-    geo.add_part(square, holes=[hole], copies=3, rotations=2, attributes=[Point(1, 2, 0), Frame.worldXY()])
-    return opennest_constructive(time_budget_secs=0, restarts=1, verbose=False).solve(geo, nest_sheets.from_size(100, 50))
+    geo.add_part(
+        square, holes=[hole], copies=3, rotations=2, attributes=[Point(1, 2, 0), Frame.worldXY()]
+    )
+
+    return opennest_constructive(time_budget_secs=0, restarts=1, verbose=False).solve(
+        geo, nest_sheets.from_size(100, 50)
+    )
 
 
 def test_data_round_trip(result, tmp_path):
     result.name = "job"
     path = tmp_path / "result.json"
     json_dump(result, path)
+
     for copy in (json_loads(json_dumps(result)), json_load(path), result.copy()):
         assert type(copy) is type(result)
         assert copy.name == "job"
         assert copy.geo.name == "parts"
         assert json_dumps(copy.__data__) == json_dumps(result.__data__)
         assert copy.geo.parts[0]["rotations"] == 2
-        assert [p["outline"] for g in copy.placed_polylines() for p in g["parts"]] == [p["outline"] for g in result.placed_polylines() for p in g["parts"]]
+        assert [p["outline"] for g in copy.placed_polylines() for p in g["parts"]] == [
+            p["outline"] for g in result.placed_polylines() for p in g["parts"]
+        ]
+
     sheets = nest_sheets.from_size(10, 5, count=2)
     assert json_loads(json_dumps(sheets)).__data__ == sheets.__data__
 
@@ -195,6 +230,7 @@ def test_view_shows_the_layout_beside_the_axes(view, layout):
 def test_viewer_is_optional(result):
     if importlib.util.find_spec("compas_desktop"):
         pytest.skip("COMPAS Desktop is installed")
+
     from compas.scene import Scene
 
     from compas_nest.viewer import show

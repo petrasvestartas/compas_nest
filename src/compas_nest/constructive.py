@@ -20,7 +20,9 @@ STRIP: dict[str | None, int] = {None: 0, "x": 1, "y": 2}
 ORDER = (0, 131072, 262144)  # off, loose, strict
 LAYOUT_SEARCH = 8192
 ALIGN_ROTATIONS = 16384
-SIMPLE_CONTACTS = 32768  # searches with simplified outlines, checks with the exact ones: about 3 times faster
+SIMPLE_CONTACTS = (
+    32768  # searches with simplified outlines, checks with the exact ones: about 3 times faster
+)
 
 
 class constructive_solve(live_handle):
@@ -161,14 +163,23 @@ class opennest_constructive:
     def _params(self) -> Any:
         if self.strip not in STRIP:
             raise ValueError("strip must be 'x', 'y' or None, not {!r}".format(self.strip))
+
         p = _constructive.NcParams()
         p.beam_width, p.branch_parts, p.position_limit = 8, 4, 32
         p.workers = int(self.workers)
         p.seed = int(self.seed)
         p.rotations = max(0, int(self.rotations))
-        p.time_limit = max(0.0, 10.0 if self.time_budget_secs is None else float(self.time_budget_secs))
+        p.time_limit = max(
+            0.0, 10.0 if self.time_budget_secs is None else float(self.time_budget_secs)
+        )
         p.restarts = int(self.restarts) or (1000000 if p.time_limit > 0 else 4)
-        p.flags = SIMPLE_CONTACTS | ORDER[part_order(self.input_order)] | (LAYOUT_SEARCH if self.layout_search else 0) | (ALIGN_ROTATIONS if self.align_rotations else 0)
+        p.flags = (
+            SIMPLE_CONTACTS
+            | ORDER[part_order(self.input_order)]
+            | (LAYOUT_SEARCH if self.layout_search else 0)
+            | (ALIGN_ROTATIONS if self.align_rotations else 0)
+        )
+
         return p
 
     def start(self, geo: nest_geo, sheets: nest_sheets) -> constructive_solve:
@@ -192,8 +203,13 @@ class opennest_constructive:
 
         """
         gaps, room = edge_spacing(self.spacing, self.sheet_spacing, self.kerf)
-        given, (sheets, usable) = len(sheets.sheets), sheets._for_nest(geo, strict=part_order(self.input_order) == 2, **room)
-        job = _constructive.Job(**geo._to_arrays(), **sheets._to_arrays(usable), **gaps, kerf=float(self.kerf))
+        given, (sheets, usable) = (
+            len(sheets.sheets),
+            sheets._for_nest(geo, strict=part_order(self.input_order) == 2, **room),
+        )
+        job = _constructive.Job(
+            **geo._to_arrays(), **sheets._to_arrays(usable), **gaps, kerf=float(self.kerf)
+        )
         params = self._params()
         angles = [float(a) for a in self.angles or []]
 
@@ -232,4 +248,9 @@ class opennest_constructive:
 
         """
         handle = self.start(geo, sheets)
-        return run_to_end(handle, "opennest_constructive", (lambda: "{} parts placed".format(handle.progress())) if self.verbose else None)
+
+        return run_to_end(
+            handle,
+            "opennest_constructive",
+            (lambda: "{} parts placed".format(handle.progress())) if self.verbose else None,
+        )

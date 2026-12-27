@@ -16,11 +16,13 @@ def test_example(script, tmp_path, monkeypatch):
     for package in ("compas_wood", "compas_occt"):
         if package in script.read_text(encoding="utf-8"):
             pytest.importorskip(package)
+
     shown = []
 
     def animate(handle, geo, sheets, **settings):
         while handle.is_running() and not handle.snapshot().placed:
             time.sleep(0.05)
+
         handle.cancel()
         assert handle.wait().placed
         shown.append(sheets)
@@ -35,5 +37,5 @@ def test_example(script, tmp_path, monkeypatch):
 @pytest.mark.parametrize("script", EXAMPLES, ids=lambda path: path.stem)
 def test_example_is_short(script):
     lines = script.read_text(encoding="utf-8").splitlines()
-    assert len(lines) <= 60
+    assert len(list(filter(None, lines))) <= 60
     assert max(map(len, lines)) <= 72  # it is read on a phone

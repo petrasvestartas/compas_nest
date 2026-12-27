@@ -30,7 +30,16 @@ from .types import Label
 if TYPE_CHECKING:
     from compas_desktop import Viewer  # type: ignore
 
-__all__ = ["CUT_COLOR", "EDGE_COLOR", "PART_COLOR", "SHEET_COLOR", "add_cut_lines", "add_result", "animate", "show"]
+__all__ = [
+    "CUT_COLOR",
+    "EDGE_COLOR",
+    "PART_COLOR",
+    "SHEET_COLOR",
+    "add_cut_lines",
+    "add_result",
+    "animate",
+    "show",
+]
 
 PART_COLOR = Color.from_hex("#010101")  # also for the edges of sheets
 SHEET_COLOR = Color.from_hex("#F2F2F2")
@@ -38,26 +47,62 @@ EDGE_COLOR = Color.from_hex("#FFFFFF")  # edges of the parts, and geometry attac
 CUT_COLOR = Color.from_hex("#D81B60")
 
 
-def _add_region(scene: Scene, parent: Any, name: str, outline: Polyline, holes: list[Polyline], color: Color, fill: bool, width: float, edge: Color = EDGE_COLOR) -> Any:
+def _add_region(
+    scene: Scene,
+    parent: Any,
+    name: str,
+    outline: Polyline,
+    holes: list[Polyline],
+    color: Color,
+    fill: bool,
+    width: float,
+    edge: Color = EDGE_COLOR,
+) -> Any:
     if not fill:
         group = scene.add_group(name, parent=parent)
+
         for i, loop in enumerate([outline, *holes]):
-            scene.add(loop, parent=group, name="hole {}".format(i) if i else "outline", color=color, linecolor=color, linewidth=width)
+            scene.add(
+                loop,
+                parent=group,
+                name="hole {}".format(i) if i else "outline",
+                color=color,
+                linecolor=color,
+                linewidth=width,
+            )
+
         return group
-    # rounding leaves parts laid flat from 3D a hair uneven, and a region wants all points in one plane
+
+    # rounding leaves parts laid flat from 3D a hair uneven, and a region wants all points in one
+    # plane
     height = outline.points[0].z
     border, *loops = [[[p.x, p.y, height] for p in loop.points[:-1]] for loop in [outline, *holes]]
-    # COMPAS 3.0.0 on PyPI has no settings for the edges of a region, the version of COMPAS Desktop does
-    edges = {"boundarycolor": edge, "boundarywidth": width} if hasattr(compas.scene, "PlanarRegionObject") else {}
+    # COMPAS 3.0.0 on PyPI has no settings for the edges of a region, the version of COMPAS Desktop
+    # does
+    edges = (
+        {"boundarycolor": edge, "boundarywidth": width}
+        if hasattr(compas.scene, "PlanarRegionObject")
+        else {}
+    )
     region = PlanarRegion(border, holes=loops)
+
     try:
         region.triangulated()
     except ValueError:  # holes that touch each other, for example cut-out digits: draw them on top
         face = scene.add(PlanarRegion(border), parent=parent, name=name, color=color, **edges)
+
         for i, loop in enumerate(loops):
-            hole = scene.add(PlanarRegion(loop), parent=face, name="hole {}".format(i + 1), color=SHEET_COLOR, **edges)
+            hole = scene.add(
+                PlanarRegion(loop),
+                parent=face,
+                name="hole {}".format(i + 1),
+                color=SHEET_COLOR,
+                **edges,
+            )
             hole.transformation = Translation.from_vector([0.0, 0.0, 5e-4 * _size(outline)])
+
         return face
+
     return scene.add(region, parent=parent, name=name, color=color, **edges)
 
 
@@ -68,15 +113,36 @@ def _size(outline: Polyline) -> float:
 
 def _of_layout(sheets: nest_sheets | None, result: nest_result) -> nest_sheets | None:
     """The sheets to draw: with the copies the solver added, if there are as many as needed."""
-    return result.sheets if sheets is not None and sheets.as_needed and result.sheets is not None else sheets
+    return (
+        result.sheets
+        if sheets is not None and sheets.as_needed and result.sheets is not None
+        else sheets
+    )
 
 
-def _add_sheets(scene: Scene, parent: Any, sheets: nest_sheets, count: int | None, fill: bool) -> Any:
+def _add_sheets(
+    scene: Scene, parent: Any, sheets: nest_sheets, count: int | None, fill: bool
+) -> Any:
     group = scene.add_group("Sheets", parent=parent)
+
     for i, sheet in enumerate(sheets.sheets[:count]):
-        region = _add_region(scene, group, "Sheet {}".format(i + 1), sheet["outline"], sheet.get("holes", []), SHEET_COLOR if fill else PART_COLOR, fill, 2.0, PART_COLOR)
+        region = _add_region(
+            scene,
+            group,
+            "Sheet {}".format(i + 1),
+            sheet["outline"],
+            sheet.get("holes", []),
+            SHEET_COLOR if fill else PART_COLOR,
+            fill,
+            2.0,
+            PART_COLOR,
+        )
+
         if fill:  # a little below the parts, or both faces would be drawn at the same depth
-            region.transformation = Translation.from_vector([0.0, 0.0, -5e-4 * _size(sheet["outline"])])
+            region.transformation = Translation.from_vector(
+                [0.0, 0.0, -5e-4 * _size(sheet["outline"])]
+            )
+
     return group
 
 
@@ -121,25 +187,51 @@ def add_result(
     nest = scene.add_group(name)
     placed = result.placed_polylines()
     sheets = _of_layout(sheets, result)
+
     if sheets is not None:
-        _add_sheets(scene, nest, sheets, max((group["sheet_id"] for group in placed), default=-1) + 1, fill)
+        _add_sheets(
+            scene, nest, sheets, max((group["sheet_id"] for group in placed), default=-1) + 1, fill
+        )
+
     for group in placed:
         parts = scene.add_group("Parts on sheet {}".format(group["sheet_id"] + 1), parent=nest)
+
         for part in group["parts"]:
             label = "Part {}".format(part["part_index"] + 1)
-            region = _add_region(scene, parts, label, part["outline"], part["holes"], color, fill, 1.0)
+            region = _add_region(
+                scene, parts, label, part["outline"], part["holes"], color, fill, 1.0
+            )
+
             for attribute in part["attributes"]:
                 mark = EDGE_COLOR if fill else color
-                line = {"linecolor": mark, "linewidth": 2.0} if isinstance(attribute, (Line, Polyline)) else {}
-                scene.add(attribute, parent=region, name="{} attribute".format(label), color=mark, **line)
+                line = (
+                    {"linecolor": mark, "linewidth": 2.0}
+                    if isinstance(attribute, (Line, Polyline))
+                    else {}
+                )
+                scene.add(
+                    attribute, parent=region, name="{} attribute".format(label), color=mark, **line
+                )
+
     if labels:
         texts = scene.add_group("Labels", parent=nest)
         size = max(_size(part["outline"]) for group in placed for part in group["parts"])
-        texts.transformation = Translation.from_vector([0.0, 0.0, 1e-3 * size])  # a little above the parts
+        texts.transformation = Translation.from_vector(
+            [0.0, 0.0, 1e-3 * size]
+        )  # a little above the parts
+
         for text in labels:
             for stroke in text["polylines"]:
                 mark = EDGE_COLOR if fill else color
-                scene.add(stroke, parent=texts, name=text["text"], color=mark, linecolor=mark, linewidth=2.0)
+                scene.add(
+                    stroke,
+                    parent=texts,
+                    name=text["text"],
+                    color=mark,
+                    linecolor=mark,
+                    linewidth=2.0,
+                )
+
     return nest
 
 
@@ -173,19 +265,34 @@ def add_cut_lines(
 
     """
     lines: list[Any] = list(cut.polylines)
+
     if result is not None:
         group = add_result(scene, result, sheets, name=name)
         lines = list(cut.shared)
     else:
         group = scene.add_group(name)
+
         if sheets is not None:
             _add_sheets(scene, group, sheets, max(cut.sheet_ids, default=-1) + 1, True)
+
     children = scene.add_group("Shared lines" if result is not None else "Lines", parent=group)
     points = [point for line in lines for point in (line.start, line.end)]
+
     if points:  # a little above the parts
-        children.transformation = Translation.from_vector([0.0, 0.0, 5e-4 * _size(Polyline(points))])
+        children.transformation = Translation.from_vector(
+            [0.0, 0.0, 5e-4 * _size(Polyline(points))]
+        )
+
     for i, line in enumerate(lines):
-        scene.add(line, parent=children, name="Line {}".format(i + 1), color=CUT_COLOR, linecolor=CUT_COLOR, linewidth=3.0)
+        scene.add(
+            line,
+            parent=children,
+            name="Line {}".format(i + 1),
+            color=CUT_COLOR,
+            linecolor=CUT_COLOR,
+            linewidth=3.0,
+        )
+
     return group
 
 
@@ -200,10 +307,18 @@ def _viewer(scene: Scene, focus: Any = None) -> "Viewer":
         from compas_desktop import WindowConfig  # type: ignore
         from PySide6.QtCore import QTimer  # type: ignore
     except ImportError as error:
-        raise ImportError("This needs COMPAS Desktop, see https://petrasvestartas.github.io/compas_nest/installation/#the-viewer") from error
+        raise ImportError(
+            "This needs COMPAS Desktop, see https://petrasvestartas.github.io/compas_nest/installation/#the-viewer"
+        ) from error
+
     config = ViewerConfig(
         window=WindowConfig(1600, 1000),
-        viewport=ViewportConfig(initial_view=View.TOP, show_grid=False, background=(1.0, 1.0, 1.0), initial_render_mode=RenderMode.FLAT),
+        viewport=ViewportConfig(
+            initial_view=View.TOP,
+            show_grid=False,
+            background=(1.0, 1.0, 1.0),
+            initial_render_mode=RenderMode.FLAT,
+        ),
         appearance="light",
     )
     viewer = Viewer(SceneDocument(scene), config=config)
@@ -213,6 +328,7 @@ def _viewer(scene: Scene, focus: Any = None) -> "Viewer":
         """Fill the view again when the window changes, until the user moves the view."""
         view = _view(viewer)
         size = view.width(), view.height()
+
         if seen[0] is None or (size != seen[0] and viewer.camera_settings == seen[1]):
             _frame(viewer, focus.descendants if focus else scene.objects)
             seen[:] = size, viewer.camera_settings
@@ -220,6 +336,7 @@ def _viewer(scene: Scene, focus: Any = None) -> "Viewer":
     timer = QTimer(viewer.window)
     timer.timeout.connect(fit)
     timer.start(250)
+
     return viewer
 
 
@@ -232,15 +349,26 @@ def _view(viewer: "Viewer") -> Any:
 def _frame(viewer: "Viewer", nodes: Any) -> None:
     """Fill the view with these sheets and parts, seen from above."""
     points = []
+
     for node in nodes:
         item: Any = getattr(node, "item", None)
-        loops = item.boundaries if isinstance(item, PlanarRegion) else [item] if isinstance(item, (Polyline, Polygon)) else []
+        loops = (
+            item.boundaries
+            if isinstance(item, PlanarRegion)
+            else [item]
+            if isinstance(item, (Polyline, Polygon))
+            else []
+        )
+
         if isinstance(item, Surface) and hasattr(item, "aabb"):
             loops = [Polyline(item.aabb.points)]
+
         for loop in loops:
             points += Polyline(loop.points).transformed(node.worldtransformation).points
+
     if not points:
         return
+
     view = _view(viewer)
     x0, x1 = min(p.x for p in points), max(p.x for p in points)
     y0, y1 = min(p.y for p in points), max(p.y for p in points)
@@ -251,16 +379,21 @@ def _frame(viewer: "Viewer", nodes: Any) -> None:
     viewer.set_camera_position([target[0], target[1], distance], target)
 
 
-def _place(width: float, height: float, dx: float, dy: float, axes: float = 100.0) -> tuple[float, float, float]:
+def _place(
+    width: float, height: float, dx: float, dy: float, axes: float = 100.0
+) -> tuple[float, float, float]:
     """Pixels per unit for a layout of dx by dy, and how far its middle goes right and up to keep clear of the axes at the lower left."""
 
     def scale(w: float, h: float) -> float:
         return min(w / max(dx, 1e-9), h / max(dy, 1e-9)) / 1.08
 
     full = scale(width, height)
+
     if (width - dx * full) / 2 >= axes or (height - dy * full) / 2 >= axes:
         return full, 0.0, 0.0
+
     beside, above = scale(width - axes, height), scale(width, height - axes)
+
     return (beside, axes / 2, 0.0) if beside > above else (above, 0.0, axes / 2)
 
 
@@ -308,26 +441,52 @@ def animate(
     """
     scene = Scene("Nest")
     nest = scene.add_group("Nest")
-    boxes = [Box.from_points(part["outline"].points) for part in geo.parts for _ in range(max(1, int(part.get("copies", 1))))]
+    boxes = [
+        Box.from_points(part["outline"].points)
+        for part in geo.parts
+        for _ in range(max(1, int(part.get("copies", 1))))
+    ]
     room = [Box.from_points(sheet["outline"].points) for sheet in handle._sheets.sheets]
     shown = handle._given  # of the copies about as many as the parts need
-    while shown < len(room) and sum(b.xsize * b.ysize for b in room[:shown]) < 1.2 * sum(b.xsize * b.ysize for b in boxes):
+
+    while shown < len(room) and sum(b.xsize * b.ysize for b in room[:shown]) < 1.2 * sum(
+        b.xsize * b.ysize for b in boxes
+    ):
         shown += 1
+
     stock = _add_sheets(scene, nest, handle._sheets if sheets.as_needed else sheets, shown, True)
     # one object per copy, drawn once: afterwards only its transformation changes
     parent = scene.add_group("Parts", parent=nest)
     parts = []
+
     for i, part in enumerate(geo.parts):
         for _ in range(max(1, int(part.get("copies", 1)))):
-            parts.append(_add_region(scene, parent, "Part {}".format(i + 1), part["outline"], part.get("holes", []), color or PART_COLOR, True, 1.0))
+            parts.append(
+                _add_region(
+                    scene,
+                    parent,
+                    "Part {}".format(i + 1),
+                    part["outline"],
+                    part.get("holes", []),
+                    color or PART_COLOR,
+                    True,
+                    1.0,
+                )
+            )
+
     parked = Translation.from_vector([0.0, park, 0.0])
 
     def update() -> None:
         running = handle.is_running()
         layout = handle.snapshot()
+
         for placement, part in zip(layout.placements, parts):
-            part.transformation = layout.transformation(placement) if placement["sheet_id"] >= 0 else parked
+            part.transformation = (
+                layout.transformation(placement) if placement["sheet_id"] >= 0 else parked
+            )
+
         viewer.refresh_scene()
+
         if not running:
             timer.stop()
 
@@ -343,6 +502,7 @@ def animate(
     timer.stop()
     handle.cancel()
     result = handle.wait()
+
     if save:
         result.to_json(save, geo=geo)
         result.to_obj(os.path.splitext(os.fspath(save))[0] + ".obj", geo=geo)

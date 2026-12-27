@@ -11,7 +11,13 @@ __all__ = ["text_to_polylines"]
 H_SPACING = 0.1  # gap between letters as a fraction of the height, as in OpenNest
 
 
-def text_to_polylines(text: str, height: float = 1.0, font: str = "regular", frame: Frame | None = None, spacing: float = H_SPACING) -> list[Polyline]:
+def text_to_polylines(
+    text: str,
+    height: float = 1.0,
+    font: str = "regular",
+    frame: Frame | None = None,
+    spacing: float = H_SPACING,
+) -> list[Polyline]:
     """Turn text into single-stroke polylines, for example for part numbers.
 
     Arcs are divided into straight segments.
@@ -36,17 +42,25 @@ def text_to_polylines(text: str, height: float = 1.0, font: str = "regular", fra
         One polyline per stroke.
 
     """
+
     if font not in ("regular", "bold"):
         raise ValueError("font must be 'regular' or 'bold', not {!r}".format(font))
+
     if spacing < 0:
         raise ValueError("spacing must not be negative")
+
     # the engine reads a zero-terminated string
-    counts, xy = _nfp_nest.text_strokes(text.replace("\0", "\x01"), float(height), font == "bold", float(spacing))
+    counts, xy = _nfp_nest.text_strokes(
+        text.replace("\0", "\x01"), float(height), font == "bold", float(spacing)
+    )
     out, start = [], 0
+
     for n in counts:
         out.append(Polyline([[xy[2 * i], xy[2 * i + 1], 0.0] for i in range(start, start + n)]))
         start += n
+
     if frame is not None:
         matrix = Transformation.from_frame(frame)
         out = [pl.transformed(matrix) for pl in out]
+
     return out
