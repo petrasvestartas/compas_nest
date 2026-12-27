@@ -149,3 +149,13 @@ nest_module(_unroll
     "${CORE_DIR}/nurbs_surface.cpp"
     "${CORE_DIR}/surface_develop.cpp"
     "${CORE_DIR}/unroll.cpp")
+
+# Outlines with holes out of files
+nest_module(_files
+    "${CORE_DIR}/drawing.cpp"
+    "${CORE_DIR}/mesh_faces.cpp"
+    "${CORE_DIR}/mesh_file.cpp"
+    "${CORE_DIR}/oriented_box.cpp"
+    "${CORE_DIR}/plates.cpp"
+    "${CORE_DIR}/polygon_file.cpp"
+    "${CORE_DIR}/quick_hull3.cpp")

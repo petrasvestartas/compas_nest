@@ -11,6 +11,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+* `nest_geo.from_file`, `nest_sheets.from_file` and `read_polygons`: outlines with holes from OBJ, PLY and JSON files.
 * `opennest(any_sheet_order=True)` also tries the largest sheets first. Off, as before, sheets are filled in the order you added them.
 * `opennest(attempts=...)`: complete searches from different orders of the parts; the best layout is kept.
 * `fewer_sheets` in all three solvers, on by default: with up to about 13 parts on each of several equal sheets, a search after the solve finds which parts

@@ -30,6 +30,7 @@ from .collision import collision_solve  # noqa: E402
 from .collision import opennest_collision  # noqa: E402
 from .constructive import constructive_solve  # noqa: E402
 from .constructive import opennest_constructive  # noqa: E402
+from .files import read_polygons  # noqa: E402
 from .labels import part_labels  # noqa: E402
 from .nfp import nfp_solve  # noqa: E402
 from .nfp import opennest  # noqa: E402
@@ -63,6 +64,7 @@ __all__ = [
     "check_result",
     "finding",
     "part_labels",
+    "read_polygons",
     "offset_polyline",
     "offset_geo",
     "offset_sheets",
