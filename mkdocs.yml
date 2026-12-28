@@ -61,7 +61,7 @@ nav:
       - Start:
           - First nest: examples/16_first_nest.md
           - Three solvers: examples/17_three_solvers.md
-          - From drawing to cutting: examples/26_fabrication.md
+          - Kerf and fabrication: examples/26_fabrication.md
       - Parts and sheets:
           - Parts in holes: examples/19_nest_in_holes.md
           - Offcuts: examples/20_offcuts.md

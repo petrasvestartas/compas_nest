@@ -29,9 +29,9 @@ Click a picture for the script. [All examples with data](../files/compas_nest_ex
 
 <div markdown>
 
-[![From drawing to cutting](../images/26_fabrication_small.png){ loading=lazy }](26_fabrication.md)
+[![Kerf and fabrication](../images/26_fabrication_small.png){ loading=lazy }](26_fabrication.md)
 
-**[From drawing to cutting](26_fabrication.md)**<br>Kerf, grain, tool path, labels and a check, for a kitchen.
+**[Kerf and fabrication](26_fabrication.md)**<br>Annen timber plates: room for the tool, its path, labels and a check.
 
 </div>
 
