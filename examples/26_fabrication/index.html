@@ -29,7 +29,7 @@
     
     
       
-        <title>From drawing to cutting - compas_nest</title>
+        <title>Kerf and fabrication - compas_nest</title>
       
     
     
@@ -84,7 +84,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#from-drawing-to-cutting" class="md-skip">
+        <a href="#kerf-and-fabrication" class="md-skip">
           Skip to content
         </a>
       
@@ -117,7 +117,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              From drawing to cutting
+              Kerf and fabrication
             
           </span>
         </div>
@@ -791,7 +791,7 @@
   <span class="md-ellipsis">
     
   
-    From drawing to cutting
+    Kerf and fabrication
   
 
     
@@ -2093,9 +2093,9 @@
   
 
 
-<h1 id="from-drawing-to-cutting">From drawing to cutting<a class="headerlink" href="#from-drawing-to-cutting" title="Permanent link">&para;</a></h1>
-<p>68 panels of a kitchen on four boards. The grain runs along the board, one cut lies between two panels: 31 % less to cut.</p>
-<p><a href="../../images/26_fabrication.png"><img alt="From drawing to cutting: the script in VS Code and its result in COMPAS Desktop" class="wide" loading="lazy" src="../../images/26_fabrication.png" /><img alt="From drawing to cutting" class="tall" loading="lazy" src="../../images/26_fabrication_tall.png" /></a></p>
+<h1 id="kerf-and-fabrication">Kerf and fabrication<a class="headerlink" href="#kerf-and-fabrication" title="Permanent link">&para;</a></h1>
+<p>Sixteen timber plates of the Annen arch on two sheets, for a tool of 16 mm: its path, a number on every plate, and a check before cutting.</p>
+<p><a href="../../images/26_fabrication.png"><img alt="Kerf and fabrication: the script in VS Code and its result in COMPAS Desktop" class="wide" loading="lazy" src="../../images/26_fabrication.png" /><img alt="Kerf and fabrication" class="tall" loading="lazy" src="../../images/26_fabrication_tall.png" /></a></p>
 <p><a class="md-button" download="26_fabrication.py" href="../../files/26_fabrication.py">Download the script</a> It reads a file from <a href="../../files/compas_nest_examples.zip">all examples with data</a>.</p>
 <div class="highlight"><span class="filename">26_fabrication.py</span><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
@@ -2107,51 +2107,47 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">cut_lines</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">nest_geo</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">nest_sheets</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">opennest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">opennest_collision</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">part_labels</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_polygons</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest.viewer</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_cut_lines</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest.viewer</span><span class="w"> </span><span class="kn">import</span> <span class="n">add_result</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">compas_nest.viewer</span><span class="w"> </span><span class="kn">import</span> <span class="n">show</span>
 
 <span class="n">DATA</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"data"</span>
-<span class="n">TOOL</span> <span class="o">=</span> <span class="mi">8</span>  <span class="c1"># mm, the width of the cut</span>
+<span class="n">TOOL</span> <span class="o">=</span> <span class="mi">16</span>  <span class="c1"># mm, the width of the cut</span>
 
-<span class="c1"># 1. panels of a kitchen, with the grain along x</span>
-<span class="n">parts</span> <span class="o">=</span> <span class="n">nest_geo</span><span class="p">()</span>
+<span class="c1"># 1. timber plates of the Annen arch. Research: IBOIS, EPFL</span>
+<span class="n">parts</span> <span class="o">=</span> <span class="n">nest_geo</span><span class="o">.</span><span class="n">from_file</span><span class="p">(</span><span class="n">DATA</span> <span class="o">/</span> <span class="s2">"annen_plates.json"</span><span class="p">)</span>
 
-<span class="k">for</span> <span class="n">panel</span> <span class="ow">in</span> <span class="n">read_polygons</span><span class="p">(</span><span class="n">DATA</span> <span class="o">/</span> <span class="s2">"kitchen.json"</span><span class="p">):</span>
-    <span class="n">parts</span><span class="o">.</span><span class="n">add_part</span><span class="p">(</span><span class="n">panel</span><span class="p">[</span><span class="s2">"outline"</span><span class="p">],</span> <span class="n">panel</span><span class="p">[</span><span class="s2">"holes"</span><span class="p">],</span> <span class="n">grain</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="c1"># 2. nest: a cut between two plates, both sheets at once</span>
+<span class="n">sheets</span> <span class="o">=</span> <span class="n">nest_sheets</span><span class="o">.</span><span class="n">from_size</span><span class="p">(</span><span class="mi">5000</span><span class="p">,</span> <span class="mi">2000</span><span class="p">)</span>
+<span class="n">solver</span> <span class="o">=</span> <span class="n">opennest_collision</span><span class="p">(</span><span class="n">kerf</span><span class="o">=</span><span class="n">TOOL</span><span class="p">,</span> <span class="n">sheet_spacing</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">fit_mode</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">sheets</span><span class="p">)</span>
 
-<span class="c1"># 2. nest: one cut between two panels, 10 mm to the edge</span>
-<span class="n">boards</span> <span class="o">=</span> <span class="n">nest_sheets</span><span class="o">.</span><span class="n">from_size</span><span class="p">(</span><span class="mi">2800</span><span class="p">,</span> <span class="mi">2070</span><span class="p">,</span> <span class="n">grain</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">solver</span> <span class="o">=</span> <span class="n">opennest</span><span class="p">(</span><span class="n">kerf</span><span class="o">=</span><span class="n">TOOL</span><span class="p">,</span> <span class="n">sheet_spacing</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">solver</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">boards</span><span class="p">)</span>
-
-<span class="c1"># 3. the path of the tool, and a number to engrave on every panel</span>
+<span class="c1"># 3. the path of the tool, and a number to engrave on every plate</span>
 <span class="n">cuts</span> <span class="o">=</span> <span class="n">cut_lines</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-<span class="n">labels</span> <span class="o">=</span> <span class="n">part_labels</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">130</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.0%}</span><span class="s2"> less to cut"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">cuts</span><span class="o">.</span><span class="n">saved</span><span class="p">))</span>
+<span class="n">labels</span> <span class="o">=</span> <span class="n">part_labels</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
 
-<span class="c1"># 4. check before cutting</span>
+<span class="c1"># 4. check: damaged plates, corners the tool cannot reach</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">check_cuts</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">lines</span><span class="o">=</span><span class="n">cuts</span><span class="o">.</span><span class="n">polylines</span><span class="p">))</span>
 
 <span class="c1"># 5. one list for each tool</span>
 <span class="n">engraving</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">labels</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">label</span><span class="p">[</span><span class="s2">"polylines"</span><span class="p">]]</span>
 <span class="n">job</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"engrave"</span><span class="p">:</span> <span class="n">engraving</span><span class="p">,</span> <span class="s2">"cut"</span><span class="p">:</span> <span class="n">cuts</span><span class="o">.</span><span class="n">polylines</span><span class="p">}</span>
-<span class="n">json_dump</span><span class="p">(</span><span class="n">job</span><span class="p">,</span> <span class="s2">"kitchen_job.json"</span><span class="p">)</span>
+<span class="n">json_dump</span><span class="p">(</span><span class="n">job</span><span class="p">,</span> <span class="s2">"annen_job.json"</span><span class="p">)</span>
 
 <span class="n">scene</span> <span class="o">=</span> <span class="n">Scene</span><span class="p">()</span>
-<span class="n">add_result</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">boards</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
+<span class="n">add_result</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">sheets</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
 <span class="n">path</span> <span class="o">=</span> <span class="n">add_cut_lines</span><span class="p">(</span><span class="n">scene</span><span class="p">,</span> <span class="n">cuts</span><span class="p">,</span> <span class="n">sheets</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">sheets</span><span class="p">)</span>
-<span class="n">path</span><span class="o">.</span><span class="n">transformation</span> <span class="o">=</span> <span class="n">Translation</span><span class="o">.</span><span class="n">from_vector</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2400</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">path</span><span class="o">.</span><span class="n">transformation</span> <span class="o">=</span> <span class="n">Translation</span><span class="o">.</span><span class="n">from_vector</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2300</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <span class="n">show</span><span class="p">(</span><span class="n">scene</span><span class="p">)</span>
 </code></pre></div>
 <ul>
 <li><code>kerf</code> is the full width of the cut. The lines of <code>cut_lines</code> are the middle of the cut: set the kerf offset of your cutting software to 0.</li>
-<li><code>opennest</code> lays parts exactly one cut apart. <code>opennest_collision</code> leaves small gaps: use <code>cut_lines(result, tolerance=0.5)</code>.</li>
-<li>The check is geometry only. Tabs, speed and clamps are yours; make a test cut first.</li>
+<li>The tool cuts upright, around the widest outline of a plate. The slanted edges are a second cut.</li>
+<li>The check names the inside corners that a round tool cannot reach. It is geometry only. Tabs, speed and clamps are yours; make a test cut first.</li>
 </ul>
+<p>Research: IBOIS, EPFL (<a href="https://www.epfl.ch/labs/ibois/techtransfers/ongoing-projects/annen-head-office/">Annen</a>).</p>
 
 
 
