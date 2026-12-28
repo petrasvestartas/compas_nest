@@ -264,7 +264,16 @@ def place_labels(
 def check_cuts(
     sheets: Sequence[tuple[Sequence[Sequence[float]], float]],
     parts: Sequence[
-        tuple[str, Sequence[Sequence[float]], Sequence[Sequence[float]], float, bool, int]
+        tuple[
+            str,
+            Sequence[Sequence[float]],
+            Sequence[Sequence[float]],
+            float,
+            bool,
+            int,
+            Sequence[Sequence[float]],
+            float,
+        ]
     ],
     placed: Sequence[tuple[int, int, Sequence[float]]],
     lines: Sequence[Sequence[float]],
@@ -280,3 +289,21 @@ def check_cuts(
     str,
 ]:
     """What would go wrong when a nest is cut."""
+
+class ToolPath:
+    """The way of a leaning tool around a plate."""
+
+    def __init__(
+        self,
+        below: Sequence[Sequence[float]],
+        above: Sequence[Sequence[float]],
+        thickness: float,
+        diameter: float,
+        through: float,
+        tolerance: float,
+    ) -> None: ...
+    def room(self) -> list[list[float]]:
+        """The rings to nest."""
+
+    def moves(self, at: Sequence[float]) -> list[tuple[int, bool, list[float]]]:
+        """Per move its ring, joined, and six numbers a pose."""

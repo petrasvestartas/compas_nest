@@ -25,6 +25,7 @@ from .datastructures import nest_geo
 from .datastructures import nest_sheets
 from .handle import live_handle
 from .result import nest_result
+from .toolpath import tool_move
 from .types import Label
 
 if TYPE_CHECKING:
@@ -37,6 +38,7 @@ __all__ = [
     "SHEET_COLOR",
     "add_cut_lines",
     "add_result",
+    "add_tool_moves",
     "animate",
     "show",
 ]
@@ -288,6 +290,45 @@ def add_cut_lines(
             line,
             parent=children,
             name="Line {}".format(i + 1),
+            color=CUT_COLOR,
+            linecolor=CUT_COLOR,
+            linewidth=3.0,
+        )
+
+    return group
+
+
+def add_tool_moves(scene: Scene, moves: Sequence[tool_move], name: str = "Path of the tool") -> Any:
+    """Add the way of a leaning tool to a scene, as pink lines along its tip, seen from above.
+
+    Parameters
+    ----------
+    scene
+        The scene.
+    moves
+        The moves of [tool_path][compas_nest.tool_path], where the plates lie.
+    name
+        Name of the group around everything.
+
+    Returns
+    -------
+    Group
+        The group around everything. Set its `transformation` to move it.
+
+    """
+    group = scene.add_group(name)
+    # flat: the tip of a leaning tool is below the sheet, where the parts would cover it
+    lines = [Polyline([[f.point.x, f.point.y, 0.0] for f in move.frames]) for move in moves]
+
+    if lines:  # a little above the parts
+        size = _size(Polyline([point for line in lines for point in line]))
+        group.transformation = Translation.from_vector([0.0, 0.0, 5e-4 * size])
+
+    for i, line in enumerate(lines):
+        scene.add(
+            line,
+            parent=group,
+            name="Move {}".format(i + 1),
             color=CUT_COLOR,
             linecolor=CUT_COLOR,
             linewidth=3.0,

@@ -7,9 +7,22 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+Engines of OpenNest 2.113.
+
+### Added
+
+* `tool_path`: the path of a leaning tool along slanted edges, for a machine with five axes, and the room it needs on the sheet.
+* `check_cuts(paths=...)`: does the leaning tool damage a neighbour.
+* `viewer.add_tool_moves`.
+
 ### Changed
 
-* Example "Kerf and fabrication" shows the timber plates of the Annen arch instead of a kitchen.
+* Example "Kerf and fabrication" shows the timber plates of the Annen arch, with their slanted edges, instead of a kitchen.
+
+### Fixed
+
+* `opennest_collision`: a sheet the search did without stays empty, and with `fit_mode=3` parts that are left over go into the holes of the
+  placed ones. Both save sheets.
 
 ## [0.9.2] 2026-12-28
 

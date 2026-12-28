@@ -3,6 +3,7 @@
 Everything below can be imported from `compas_nest`, except the viewer.
 
 - [Data structures](compas_nest.datastructures.md): `nest_geo` for parts, `nest_sheets` for sheets
+- [Tool path](compas_nest.toolpath.md): `tool_path`, a leaning tool along slanted edges
 - [Files](compas_nest.files.md): `read_polygons`, outlines with holes from OBJ, PLY and JSON files
 - [OpenNest engine](compas_nest.nfp.md): `opennest`, `nfp_solve`
 - [Collision engine](compas_nest.collision.md): `opennest_collision`, `collision_solve`

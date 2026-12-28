@@ -14,6 +14,7 @@ from compas.geometry import Polyline
 from compas_nest import _nfp_nest
 
 from .result import nest_result
+from .toolpath import tool_path
 
 __all__ = ["check_cuts", "check_result", "finding"]
 
@@ -110,6 +111,7 @@ def check_cuts(
     names: Sequence[str] | None = None,
     first_number: int = 0,
     tolerance: float = 0.0,
+    paths: Sequence[tool_path] | None = None,
 ) -> check_result:
     """Look for what would go wrong when a nest is cut.
 
@@ -130,6 +132,8 @@ def check_cuts(
         First number of parts, copies, sheets and edges in the sentences, 0 or 1. The numbers in the findings always start at 0.
     tolerance
         How far the points may be from the true curves; smaller faults are not told. 0 = the points are exact.
+    paths
+        For slanted edges one [tool_path][compas_nest.tool_path] per part, nested by its `room`. None = all edges are upright.
 
     Returns
     -------
@@ -143,6 +147,9 @@ def check_cuts(
 
     if names is not None and len(names) != len(parts):
         raise ValueError("{} names for {} parts".format(len(names), len(parts)))
+
+    if paths is not None and len(paths) != len(parts):
+        raise ValueError("{} paths for {} parts".format(len(paths), len(parts)))
 
     if first_number not in (0, 1):
         raise ValueError("first_number must be 0 or 1, not {!r}".format(first_number))
@@ -166,11 +173,13 @@ def check_cuts(
         drawn.append(
             (
                 names[i] if names is not None else "",
-                _rings(part),
+                paths[i].below if paths else _rings(part),
                 marks,
                 math.nan if grain is None else float(grain),
                 bool(part.get("not_opposite", False)),
                 int(part.get("copies", 1)),
+                paths[i].above if paths else [],
+                paths[i].thickness if paths else 0.0,
             )
         )
 

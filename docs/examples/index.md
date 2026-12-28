@@ -31,7 +31,7 @@ Click a picture for the script. [All examples with data](../files/compas_nest_ex
 
 [![Kerf and fabrication](../images/26_fabrication_small.png){ loading=lazy }](26_fabrication.md)
 
-**[Kerf and fabrication](26_fabrication.md)**<br>Annen timber plates: room for the tool, its path, labels and a check.
+**[Kerf and fabrication](26_fabrication.md)**<br>Timber plates with slanted edges: the path of a leaning tool and a check.
 
 </div>
 

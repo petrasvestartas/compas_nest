@@ -5,15 +5,19 @@
 // cancel().
 #include "job.hpp"
 
+#include <nanobind/stl/array.h>
 #include <nanobind/stl/pair.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <memory>
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -21,6 +25,7 @@
 #include "check_cuts.h"
 #include "cut_lines.h"
 #include "kerf.h"
+#include "on_core_capi.h"
 #include "part_labels.h"
 #include "ring_math.h"
 #include "sheet_layout.h"
@@ -64,6 +69,128 @@ static std::pair<solve::Layout, double> run(
 
     return {std::move(layout), job.nest.fitness()};
 }
+
+static std::vector<std::vector<on_core::Point2a>> points_of(
+    const std::vector<std::vector<double>>& rings
+) {
+    std::vector<std::vector<on_core::Point2a>> out;
+
+    for (const std::vector<double>& ring : rings) {
+        out.emplace_back();
+
+        for (size_t i = 0; i + 1 < ring.size(); i += 2)
+            out.back().push_back({ring[i], ring[i + 1]});
+    }
+
+    return out;
+}
+
+// The way of a leaning tool around a plate, through the C functions of the core.
+class ToolPath {
+public:
+    using Rings = std::vector<std::vector<double>>;
+    using Move = std::tuple<int, bool, std::vector<double>>;
+
+    ToolPath(
+        const Rings& below,
+        const Rings& above,
+        double thickness,
+        double diameter,
+        double through,
+        double tolerance
+    ) {
+        std::vector<int> sizes;
+        std::vector<double> low;
+        std::vector<double> high;
+
+        for (const std::vector<double>& ring : below) {
+            sizes.push_back(static_cast<int>(ring.size() / 2));
+            low.insert(low.end(), ring.begin(), ring.end());
+        }
+
+        for (const std::vector<double>& ring : above)
+            high.insert(high.end(), ring.begin(), ring.end());
+
+        if (low.size() != high.size())
+            throw std::invalid_argument("both faces need the same number of points");
+
+        path_.reset(on_tool_path_create(
+            static_cast<int>(sizes.size()),
+            sizes.data(),
+            low.data(),
+            high.data(),
+            thickness,
+            diameter,
+            through,
+            tolerance
+        ));
+        const std::string error = on_tool_path_error(path_.get());
+
+        if (!error.empty())
+            throw std::invalid_argument(error);
+
+        on_tool_path_counts(path_.get(), counts_);
+    }
+
+    Rings room() const {
+        std::vector<int> sizes(counts_[2]);
+        std::vector<double> xy(2 * static_cast<size_t>(counts_[3]));
+        on_tool_path_room(path_.get(), sizes.data(), xy.data());
+        Rings out;
+        std::vector<double>::const_iterator from = xy.begin();
+
+        for (int size : sizes) {
+            out.emplace_back(from, from + 2 * size);
+            from += 2 * size;
+        }
+
+        return out;
+    }
+
+    // at: the matrix and the move of the plate, m00 m01 m10 m11 x y z. Six numbers for a pose.
+    std::vector<Move> moves(const std::array<double, 7>& at) const {
+        const on_placement place{at[0],
+            at[1],
+            at[2],
+            at[3],
+            at[4],
+            at[5],
+            at[6]};
+        std::vector<int> rings(counts_[0]);
+        std::vector<int> joined(counts_[0]);
+        std::vector<int> sizes(counts_[0]);
+        std::vector<double> poses(6 * static_cast<size_t>(counts_[1]));
+        on_tool_path_moves(
+            path_.get(),
+            &place,
+            rings.data(),
+            joined.data(),
+            sizes.data(),
+            poses.data()
+        );
+        std::vector<Move> out;
+        std::vector<double>::const_iterator from = poses.begin();
+
+        for (size_t i = 0; i < rings.size(); ++i) {
+            out.emplace_back(
+                rings[i], joined[i] != 0, std::vector<double>(from, from + 6 * sizes[i])
+            );
+            from += 6 * sizes[i];
+        }
+
+        return out;
+    }
+
+private:
+    struct Destroy {
+        void operator()(on_tool_path* path) const {
+            on_tool_path_destroy(path);
+        }
+    };
+
+    std::unique_ptr<on_tool_path, Destroy> path_;
+    int counts_[4] = {}; // moves, poses, rings and points of the room
+};
 
 NB_MODULE(_nfp_nest, m) {
     m.doc() = "NFP and genetic-algorithm engine (nfp_nest).";
@@ -579,7 +706,8 @@ NB_MODULE(_nfp_nest, m) {
     // check_cuts(...) -> per finding (kind, (level, part, copy, other part, other copy, sheet,
     // ring, edge, count), on the sheet, x, y, amount, text), summary
     using Rings = std::vector<std::vector<double>>;
-    using Drawn = std::tuple<std::string, Rings, Rings, double, bool, int>;
+    // name, rings, engravings, grain, one way, copies, rings of the upper face, thickness
+    using Drawn = std::tuple<std::string, Rings, Rings, double, bool, int, Rings, double>;
     using Numbers = std::tuple<int, int, int, int, int, int, int, int, int>;
     m.def(
         "check_cuts",
@@ -599,7 +727,8 @@ NB_MODULE(_nfp_nest, m) {
             for (const auto& [rings, grain] : sheets)
                 in.sheets.push_back({rings, grain});
 
-            for (const auto& [name, rings, marks, grain, one_way, copies] : parts) {
+            for (const auto& [name, rings, marks, grain, one_way, copies, above, thickness] :
+                parts) {
                 on_core::CheckPart part;
                 part.name = name;
                 part.rings = rings;
@@ -607,6 +736,13 @@ NB_MODULE(_nfp_nest, m) {
                 part.grain = grain;
                 part.one_way = one_way;
                 part.copies = copies;
+
+                if (!above.empty()) {
+                    part.below = points_of(rings);
+                    part.above = points_of(above);
+                    part.thickness = thickness;
+                }
+
                 in.parts.push_back(std::move(part));
             }
 
@@ -663,4 +799,22 @@ NB_MODULE(_nfp_nest, m) {
         nb::call_guard<nb::gil_scoped_release>(),
         "What would go wrong when a nest is cut."
     );
+
+    nb::class_<ToolPath>(m, "ToolPath", "The way of a leaning tool around a plate.")
+        .def(
+            nb::init<const Rings&, const Rings&, double, double, double, double>(),
+            "below"_a,
+            "above"_a,
+            "thickness"_a,
+            "diameter"_a,
+            "through"_a,
+            "tolerance"_a
+        )
+        .def("room", &ToolPath::room, "The rings to nest.")
+        .def(
+            "moves",
+            &ToolPath::moves,
+            "at"_a,
+            "Per move its ring, joined, and six numbers a pose."
+        );
 }

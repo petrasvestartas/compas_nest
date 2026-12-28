@@ -41,6 +41,8 @@ from .offset import offset_polyline  # noqa: E402
 from .offset import offset_sheets  # noqa: E402
 from .pack import pack  # noqa: E402
 from .text import text_to_polylines  # noqa: E402
+from .toolpath import tool_move  # noqa: E402
+from .toolpath import tool_path  # noqa: E402
 from .unrolling import unroll  # noqa: E402
 from .unrolling import unroll_result  # noqa: E402
 
@@ -70,6 +72,8 @@ __all__ = [
     "offset_sheets",
     "pack",
     "text_to_polylines",
+    "tool_move",
+    "tool_path",
     "unroll",
     "unroll_result",
 ]

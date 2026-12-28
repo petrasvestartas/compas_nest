@@ -139,6 +139,7 @@ nest_module(_nfp_nest
     "${CORE_DIR}/cut_lines.cpp"
     "${CORE_DIR}/part_labels.cpp"
     "${CORE_DIR}/tool_path.cpp"
+    "${CORE_DIR}/tool_path_capi.cpp"
     "${CORE_DIR}/tool_room.cpp")
 target_link_libraries(_nfp_nest PRIVATE nfp_engine)
 
