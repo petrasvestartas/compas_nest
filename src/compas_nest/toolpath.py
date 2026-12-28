@@ -71,9 +71,9 @@ class tool_path:
         through: float = 0.0,
         tolerance: float = 0.0,
     ) -> None:
-        self.below = _face(below)
-        self.above = _face(above)
-        self.thickness = float(thickness)
+        self.below: list[list[float]] = _face(below)
+        self.above: list[list[float]] = _face(above)
+        self.thickness: float = float(thickness)
 
         if [len(ring) for ring in self.below] != [len(ring) for ring in self.above]:
             raise ValueError("both faces need the same number of points")
@@ -135,4 +135,6 @@ def _polyline(ring: Sequence[float]) -> Polyline:
 
 
 def _frame(pose: Sequence[float]) -> Frame:
-    return Frame.from_plane(Plane(Point(*pose[:3]), Vector(*pose[3:])))
+    x, y, z, ax, ay, az = pose
+
+    return Frame.from_plane(Plane(Point(x, y, z), Vector(ax, ay, az)))
