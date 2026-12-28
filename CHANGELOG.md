@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.10.0] 2026-12-28
+
 Engines of OpenNest 2.113.
 
 ### Added
