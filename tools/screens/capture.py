@@ -202,9 +202,10 @@ class Screen:
         time.sleep(0.3)
 
     def close_sidebar(self) -> None:
-        """View > Toggle Right Sidebar, the last entry of that menu, gives the layout the whole window."""
+        """View > Toggle Right Sidebar, the last entry but one, gives the layout the whole window."""
         self.click(266, 10)
         time.sleep(1)
+        self.press(XK.XK_Up)
         self.press(XK.XK_Up)
         self.press(XK.XK_Return)
 
