@@ -1,0 +1,263 @@
+"""Meshes laid flat in pieces, ready to be nested."""
+
+import math
+from collections.abc import Sequence
+from typing import Any
+from typing import Literal
+from typing import Self
+
+from compas.data import Data
+from compas.datastructures import Mesh
+from compas.geometry import Line
+from compas.geometry import Point
+from compas.geometry import Polyline
+
+from compas_nest import _mesh_unroll
+
+from .types import MeshPiece
+
+__all__ = ["mesh_unroll", "mesh_unroll_result"]
+
+OUTLINE, HOLE, MOUNTAIN, VALLEY, FLAT, SLIT, CARRIED = range(7)  # kinds of lines in the engine
+CUT = 2  # state of an edge
+ORDERS = {"best": 0, "length": 1, "angle": 2, "mixed": 3, "middle": 4}
+
+
+class mesh_unroll_result(Data):
+    """Flat pieces of a mesh, made by [mesh_unroll][compas_nest.mesh_unroll].
+
+    Parameters
+    ----------
+    pieces
+        The flat pieces, side by side along x, the largest first: `outline`, `holes`, `slits`, the folds `mountains`
+        and `valleys`, the `labels` of the sides to join, the `lines` and `points` that went along, and the keys of their `faces`.
+    mesh
+        The flat mesh. Its faces have the keys of the mesh in space.
+    length_error
+        Largest change of a side of a face, relative to its length: 0.001 = 0.1 %.
+    area_error
+        Largest change of the area of a triangle, relative to it.
+    name
+        Name of the result.
+
+    """
+
+    def __init__(
+        self,
+        pieces: list[MeshPiece],
+        mesh: Mesh,
+        length_error: float,
+        area_error: float,
+        name: str | None = None,
+    ) -> None:
+        super().__init__(name=name)
+        self.pieces = pieces
+        self.mesh = mesh
+        self.length_error = length_error
+        self.area_error = area_error
+
+    @property
+    def __data__(self) -> dict[str, Any]:
+        return {
+            "pieces": self.pieces,
+            "mesh": self.mesh,
+            "length_error": self.length_error,
+            "area_error": self.area_error,
+        }
+
+    @classmethod
+    def __from_data__(cls, data: dict[str, Any]) -> Self:
+        return cls(**data)
+
+    def __repr__(self) -> str:
+        return "mesh_unroll_result(pieces={}, length_error={:.2g}, area_error={:.2g})".format(
+            len(self.pieces), self.length_error, self.area_error
+        )
+
+
+def mesh_unroll(
+    mesh: Mesh,
+    flatten: bool = False,
+    order: Literal["best", "length", "angle", "mixed", "middle"] = "best",
+    cuts: Sequence[tuple[int, int]] = (),
+    weights: dict[tuple[int, int], float] | None = None,
+    max_faces: int | None = None,
+    max_angle: float | None = None,
+    max_stretch: float | None = None,
+    sheet: tuple[float, float] | None = None,
+    lines: Sequence[Polyline] = (),
+    points: Sequence[Point] = (),
+    tolerance: float | None = None,
+    gap: float | None = None,
+) -> mesh_unroll_result:
+    """Lay a mesh flat in pieces without overlaps: most edges fold, the others are cut.
+
+    Kruskal's algorithm on the graph of the faces decides which edges fold. Faces may have any number of corners.
+
+    Parameters
+    ----------
+    mesh
+        The mesh. A face that is not flat is split into triangles.
+    flatten
+        True = smooth pieces are stretched flat as a whole (boundary first flattening): angles are kept, areas are not.
+        False = every face keeps its shape.
+    order
+        What stays together first: long edges, flat edges, both alike (mixed), or what is near the middle of the mesh.
+        best = all are tried, and the result with the fewest pieces is taken.
+    cuts
+        Edges that are always cut, as pairs of vertices.
+    weights
+        Weights of edges, in place of those of `order`: 0 folds first, 1 last.
+    max_faces
+        Most faces in a piece.
+    max_angle
+        Edges that fold more than this, in degrees, are cut.
+    max_stretch
+        With `flatten`: no side of a face changes by a larger share of its length, 0.02 = 2 %. Pieces are cut in two
+        until it holds.
+    sheet
+        Width and height of a sheet that every piece has to fit, turned if needed. A single face that is larger stays.
+    lines
+        Lines on the mesh that go along, as openings and engravings. They part at the cuts.
+    points
+        Points on the mesh that go along.
+    tolerance
+        Points this close are one, also in the flat pieces, and faces may be this far from flat. None = 1/100000 of the
+        size of the mesh.
+    gap
+        Distance between the pieces in their row. None = a twentieth of the largest piece.
+
+    Returns
+    -------
+    mesh_unroll_result
+
+    Raises
+    ------
+    ValueError
+        If a limit is not above 0, an edge has an unknown vertex, or a coordinate is not a number.
+
+    """
+    width, height = sheet or (None, None)
+
+    for name, value in (
+        ("max_faces", max_faces),
+        ("max_angle", max_angle),
+        ("max_stretch", max_stretch),
+        ("sheet", width),
+        ("sheet", height),
+        ("tolerance", tolerance),
+    ):
+        if value is not None and not value > 0:
+            raise ValueError("{} must be greater than 0, or None, not {!r}".format(name, value))
+
+    if order not in ORDERS:
+        raise ValueError("order must be one of {}, not {!r}".format(", ".join(ORDERS), order))
+
+    if any(weight < 0 for weight in (weights or {}).values()):
+        raise ValueError("weights must be 0 or more; an edge that is always cut belongs in cuts")
+
+    vertices = list(mesh.vertices())
+    keys = list(mesh.faces())
+    number = {vertex: i for i, vertex in enumerate(vertices)}
+    wishes = [(*edge, weight) for edge, weight in (weights or {}).items()]
+    wishes += [(*edge, -1.0) for edge in cuts]
+
+    if not all(a in number and b in number for a, b, _ in wishes):
+        raise ValueError("cuts and weights must be pairs of vertices of the mesh")
+
+    found, edges, flat_points, faces = _mesh_unroll.mesh_unroll(
+        [[float(value) for value in mesh.vertex_coordinates(vertex)] for vertex in vertices],
+        [[number[vertex] for vertex in mesh.face_vertices(key)] for key in keys],
+        [(number[a], number[b], float(weight)) for a, b, weight in wishes],
+        [[[float(value) for value in point] for point in line] for line in lines]
+        + [[[float(value) for value in point]] for point in points],
+        int(flatten),
+        ORDERS[order],
+        max_faces or 0,
+        math.radians(max_angle or 0),
+        float(max_stretch or 0),
+        float(width or 0),
+        float(height or 0),
+        float(tolerance or 0),
+        -1.0 if gap is None else float(gap),
+    )
+    flat = Mesh()
+
+    for i, (x, y) in enumerate(flat_points):
+        flat.add_vertex(i, x=x, y=y, z=0.0)
+
+    for key, corners in zip(keys, faces):
+        if corners:  # empty = without area, or torn
+            flat.add_face(list(dict.fromkeys(corners)), fkey=key)
+
+    pieces = [_piece(piece[0], piece[1], piece[2], keys, len(lines)) for piece in found]
+    _add_labels(pieces, edges, flat_points, faces, keys)
+
+    return mesh_unroll_result(
+        pieces,
+        flat,
+        length_error=max((piece[3] for piece in found), default=0.0),
+        area_error=max((piece[4] for piece in found), default=0.0),
+    )
+
+
+def _piece(
+    faces: list[int],
+    lines: list[tuple[int, list[list[float]], int]],
+    fits: bool,
+    keys: list[int],
+    line_count: int,
+) -> MeshPiece:
+    """A piece without its labels."""
+    sorted_lines: dict[int, list[list[list[float]]]] = {kind: [] for kind in range(6)}
+    carried_lines: list[tuple[int, Polyline]] = []
+    carried_points: list[tuple[int, Point]] = []
+
+    for kind, points, carried in lines:
+        line = [[x, y, 0.0] for x, y in points]
+
+        if kind != CARRIED:
+            sorted_lines[kind].append(line)
+        elif carried < line_count:
+            carried_lines.append((carried, Polyline(line)))
+        else:
+            carried_points.append((carried - line_count, Point(*line[0])))
+
+    def closed(kind: int) -> list[Polyline]:
+        return [Polyline([*ring, ring[0]]) for ring in sorted_lines[kind]]
+
+    return {
+        "outline": closed(OUTLINE)[0],
+        "holes": closed(HOLE),
+        "slits": closed(SLIT),
+        "mountains": [Line(*ends) for ends in sorted_lines[MOUNTAIN]],
+        "valleys": [Line(*ends) for ends in sorted_lines[VALLEY]],
+        "labels": [],
+        "lines": carried_lines,
+        "points": carried_points,
+        "faces": [keys[face] for face in faces],
+        "fits": fits,
+    }
+
+
+def _add_labels(
+    pieces: list[MeshPiece],
+    edges: list[tuple[int, int, int, int, int, float]],
+    points: list[list[float]],
+    faces: list[list[int]],
+    keys: list[int],
+) -> None:
+    """Number the cut edges. The same number lies on both sides."""
+    piece_of = {key: piece for piece in pieces for key in piece["faces"]}
+    cuts = [edge for edge in edges if edge[4] == CUT and edge[2] >= 0]
+
+    for number, (face_a, side_a, face_b, side_b, _, _) in enumerate(cuts):
+        for face, side in ((face_a, side_a), (face_b, side_b)):
+            corners = faces[face]
+
+            if not corners:
+                continue
+
+            a, b = points[corners[side]], points[corners[(side + 1) % len(corners)]]
+            middle = Point(0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.0)
+            piece_of[keys[face]]["labels"].append((number, middle))

@@ -5,6 +5,8 @@ from typing import TypedDict
 
 from compas.geometry import Frame
 from compas.geometry import Geometry
+from compas.geometry import Line
+from compas.geometry import Point
 from compas.geometry import Polyline
 from compas.geometry import Transformation
 
@@ -12,6 +14,7 @@ __all__ = [
     "FilePolygon",
     "FlatPart",
     "Label",
+    "MeshPiece",
     "Part",
     "PlacedPart",
     "PlacedSheet",
@@ -100,3 +103,18 @@ class FlatPart(TypedDict):
     holes: list[Polyline]
     creases: list[Polyline]
     faces: list[int]
+
+
+class MeshPiece(TypedDict):
+    """Faces of a mesh laid flat as one piece, see [mesh_unroll][compas_nest.mesh_unroll]."""
+
+    outline: Polyline
+    holes: list[Polyline]
+    slits: list[Polyline]  # cuts inside the piece, without width
+    mountains: list[Line]  # fold away from the viewer
+    valleys: list[Line]  # fold towards the viewer
+    labels: list[tuple[int, Point]]  # a number per side to join, the same on both sides
+    lines: list[tuple[int, Polyline]]  # drawn on the mesh: place in the list given, flat line
+    points: list[tuple[int, Point]]  # the same for points
+    faces: list[int]
+    fits: bool  # on the sheet

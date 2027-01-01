@@ -43,6 +43,10 @@ if(NOT EXISTS "${PHYSICS_DIR}/nest_physics_capi.cpp")
         "Initialise the submodule: git submodule update --init --recursive")
 endif()
 
+# The lists of their sources, kept in OpenNest: a new or moved file breaks no build here
+include("${CORE_DIR}/sources.cmake")
+include("${NFP_DIR}/sources.cmake")
+
 # ---------------------------------------------------------------------------
 # Python + nanobind
 # ---------------------------------------------------------------------------
@@ -64,10 +68,7 @@ add_library(nest_geometry STATIC
     "${THIRD_PARTY_DIR}/clipper2/clipper.engine.cpp"
     "${THIRD_PARTY_DIR}/clipper2/clipper.offset.cpp"
     "${THIRD_PARTY_DIR}/clipper2/clipper.rectclip.cpp"
-    "${CORE_DIR}/clearance.cpp"
-    "${CORE_DIR}/ring_math.cpp"
-    "${CORE_DIR}/sheet_layout.cpp"
-    "${CORE_DIR}/tidy_layout.cpp")
+    ${ON_CORE_RINGS})
 set_target_properties(nest_geometry PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden)
 target_include_directories(nest_geometry PUBLIC "${NFP_DIR}" "${THIRD_PARTY_DIR}" "${CORE_DIR}" "${PHYSICS_DIR}" "${CONSTRUCTIVE_DIR}/include")
 if(MSVC)
@@ -80,24 +81,9 @@ endif()
 # The solve of the OpenNest core with the NFP and the part-by-part engine, linked into each of the three solver modules: an engine holds one solve
 # only, so solves of different solvers can run side by side.
 add_library(nfp_engine STATIC
-    "${NFP_DIR}/capi/nfp_nest_capi.cpp"
-    "${NFP_DIR}/GeometryUtil.cpp"
-    "${NFP_DIR}/NfpWorker.cpp"
-    "${NFP_DIR}/GeneticAlgorithm.cpp"
-    "${NFP_DIR}/NestingEngine.cpp"
-    "${NFP_DIR}/NestingContext.cpp"
-    "${CORE_DIR}/engines.cpp"
-    "${CORE_DIR}/kerf.cpp"
-    "${CORE_DIR}/nest_grain.cpp"
-    "${CORE_DIR}/nest_job.cpp"
-    "${CORE_DIR}/nest_kerf.cpp"
-    "${CORE_DIR}/nest_report.cpp"
-    "${CORE_DIR}/nest_solve.cpp"
-    "${CORE_DIR}/pack_together.cpp"
-    "${CORE_DIR}/sheet_groups.cpp"
-    "${CORE_DIR}/fewer_sheets.cpp"
-    "${CORE_DIR}/full_sheets.cpp"
-    "${CORE_DIR}/constructive_fill.cpp"
+    ${NFP_ENGINE_SOURCES}
+    ${NFP_CAPI_SOURCES}
+    ${ON_CORE_SOURCES}
     "${CONSTRUCTIVE_DIR}/capi.cpp"
     "${CONSTRUCTIVE_DIR}/engine.cpp"
     "${CONSTRUCTIVE_DIR}/geometry.cpp")
@@ -111,8 +97,7 @@ if(MSVC)
 else()
     target_compile_options(nfp_engine PRIVATE -O3)
     # as in the OpenNest build, so that a layout is the same on every processor
-    file(GLOB CORE_SOURCES CONFIGURE_DEPENDS "${CORE_DIR}/*.cpp")
-    set_source_files_properties(${CORE_SOURCES} PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+    set_source_files_properties(${ON_CORE_RINGS} ${ON_CORE_SOURCES} PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 endif()
 
 # nest_module(<name> <engine source>...): binding src/<name>.cpp plus the engine it wraps
@@ -134,13 +119,7 @@ nest_module(_nest_physics "${PHYSICS_DIR}/nest_physics_capi.cpp")
 target_link_libraries(_nest_physics PRIVATE nfp_engine)
 
 # NFP engine, and the cutting lines, labels and check before cutting of its library
-nest_module(_nfp_nest
-    "${CORE_DIR}/check_cuts.cpp"
-    "${CORE_DIR}/cut_lines.cpp"
-    "${CORE_DIR}/part_labels.cpp"
-    "${CORE_DIR}/tool_path.cpp"
-    "${CORE_DIR}/tool_path_capi.cpp"
-    "${CORE_DIR}/tool_room.cpp")
+nest_module(_nfp_nest)
 target_link_libraries(_nfp_nest PRIVATE nfp_engine)
 
 # Part-by-part engine
@@ -148,17 +127,13 @@ nest_module(_constructive)
 target_link_libraries(_constructive PRIVATE nfp_engine)
 
 # Curved surfaces laid flat
-nest_module(_unroll
-    "${CORE_DIR}/nurbs_surface.cpp"
-    "${CORE_DIR}/surface_develop.cpp"
-    "${CORE_DIR}/unroll.cpp")
+nest_module(_unroll)
+target_link_libraries(_unroll PRIVATE nfp_engine)
+
+# Meshes laid flat
+nest_module(_mesh_unroll)
+target_link_libraries(_mesh_unroll PRIVATE nfp_engine)
 
 # Outlines with holes out of files
-nest_module(_files
-    "${CORE_DIR}/drawing.cpp"
-    "${CORE_DIR}/mesh_faces.cpp"
-    "${CORE_DIR}/mesh_file.cpp"
-    "${CORE_DIR}/oriented_box.cpp"
-    "${CORE_DIR}/plates.cpp"
-    "${CORE_DIR}/polygon_file.cpp"
-    "${CORE_DIR}/quick_hull3.cpp")
+nest_module(_files)
+target_link_libraries(_files PRIVATE nfp_engine)

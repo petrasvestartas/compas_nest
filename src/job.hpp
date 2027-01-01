@@ -22,9 +22,9 @@
 #include <utility>
 #include <vector>
 
-#include "engines.h"
+#include "job/engines.h"
 #include "nest_constructive.h"
-#include "nest_job.h"
+#include "job/nest_job.h"
 #include "rings.hpp"
 
 namespace nb = nanobind;

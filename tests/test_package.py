@@ -82,6 +82,7 @@ def test_every_parameter_is_documented():
         "nest_sheets",
         "nest_result",
         "unroll_result",
+        "mesh_unroll_result",
     ):
         cls = getattr(compas_nest, name)
         section = inspect.getdoc(cls).split("Parameters\n----------\n")[1]
@@ -92,7 +93,7 @@ def test_every_parameter_is_documented():
 
 
 @pytest.mark.parametrize(
-    "name", ["_nfp_nest", "_nest_physics", "_constructive", "_unroll", "_files"]
+    "name", ["_nfp_nest", "_nest_physics", "_constructive", "_unroll", "_mesh_unroll", "_files"]
 )
 def test_stubs_match_the_compiled_modules(name):
     module = importlib.import_module("compas_nest." + name)
