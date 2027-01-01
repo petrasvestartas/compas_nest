@@ -20,7 +20,7 @@ __all__ = ["mesh_unroll", "mesh_unroll_result"]
 
 OUTLINE, HOLE, MOUNTAIN, VALLEY, FLAT, SLIT, CARRIED = range(7)  # kinds of lines in the engine
 CUT = 2  # state of an edge
-ORDERS = {"best": 0, "length": 1, "angle": 2, "mixed": 3, "middle": 4}
+ORDERS = {"best": 0, "length": 1, "angle": 2, "mixed": 3, "middle": 4, "size": 5}
 
 
 class mesh_unroll_result(Data):
@@ -78,7 +78,7 @@ class mesh_unroll_result(Data):
 def mesh_unroll(
     mesh: Mesh,
     flatten: bool = False,
-    order: Literal["best", "length", "angle", "mixed", "middle"] = "best",
+    order: Literal["best", "length", "angle", "mixed", "middle", "size"] = "best",
     cuts: Sequence[tuple[int, int]] = (),
     weights: dict[tuple[int, int], float] | None = None,
     max_faces: int | None = None,
@@ -102,7 +102,8 @@ def mesh_unroll(
         True = smooth pieces are stretched flat as a whole (boundary first flattening): angles are kept, areas are not.
         False = every face keeps its shape.
     order
-        What stays together first: long edges, flat edges, both alike (mixed), or what is near the middle of the mesh.
+        What stays together first: long edges, flat edges, both alike (mixed), what is near the middle of the mesh, or
+        large faces (size).
         best = all are tried, and the result with the fewest pieces is taken.
     cuts
         Edges that are always cut, as pairs of vertices.
