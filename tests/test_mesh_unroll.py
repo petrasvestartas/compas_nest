@@ -85,6 +85,17 @@ def test_pieces_can_be_nested_and_saved():
     assert len(result.placed) == len(flat.pieces) >= 4
 
 
+def test_shapes():
+    mesh = Mesh.from_polyhedron(20).subdivided("tri")
+    free = mesh_unroll(mesh)
+    strips = mesh_unroll(mesh, shape="straight")
+    assert len(strips.pieces) > len(free.pieces) and not strips.tries
+    best = mesh_unroll(mesh, shape="best", sheet=(3, 2))
+    taken = [t for t in best.tries if t["taken"]]
+    assert len(best.tries) == 16 and len(taken) == 1
+    assert taken[0]["pieces"] == len(best.pieces) and all(p["fits"] for p in best.pieces)
+
+
 def test_wrong_input():
     mesh = Mesh.from_polyhedron(6)
 
@@ -93,6 +104,9 @@ def test_wrong_input():
         {"max_stretch": -1.0},
         {"sheet": (0, 1)},
         {"order": "first"},
+        {"shape": "round"},
+        {"shape": "best"},
+        {"straightness": 2.0},
         {"cuts": [(0, 99)]},
         {"weights": {(0, 1): -1.0}},
     ):

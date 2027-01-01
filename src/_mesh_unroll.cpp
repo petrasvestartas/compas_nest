@@ -18,16 +18,19 @@ using namespace nb::literals;
 
 using Line = std::tuple<int, std::vector<on_core::Point2a>, int>;
 using Piece = std::tuple<std::vector<int>, std::vector<Line>, bool, double, double>;
+using Try = std::tuple<int, double, int, double, double, bool>;
 using Edge = std::tuple<int, int, int, int, int, double>;
 
 // Returns the pieces (faces, lines as kind, points and number of
 // the carried line, fits, length_error, area_error), the edges
-// (face_a, side_a, face_b, side_b, state, angle), the points of the flat mesh, and its faces.
+// (face_a, side_a, face_b, side_b, state, angle), the points of the flat mesh, its
+// faces, and the shapes tried (shape, regular, pieces, sheets, fill, taken).
 static std::tuple<
     std::vector<Piece>,
     std::vector<Edge>,
     std::vector<on_core::Point2a>,
-    std::vector<std::vector<int>>>
+    std::vector<std::vector<int>>,
+    std::vector<Try>>
 mesh_unroll(
     const std::vector<on_core::Point3a>& points,
     const std::vector<std::vector<int>>& faces,
@@ -36,6 +39,9 @@ mesh_unroll(
     int method,
     int weight,
     int max_faces,
+    int shape,
+    double regular,
+    double straightness,
     double max_angle,
     double max_stretch,
     double sheet_width,
@@ -52,6 +58,9 @@ mesh_unroll(
     settings.method = method;
     settings.weight = weight;
     settings.max_faces = max_faces;
+    settings.shape = shape;
+    settings.regular = regular;
+    settings.straightness = straightness;
     settings.max_angle = max_angle;
     settings.max_stretch = max_stretch;
     settings.sheet_width = sheet_width;
@@ -87,7 +96,18 @@ mesh_unroll(
     for (const on_core::MeshUnrollEdge& e : flat.edges)
         edges.emplace_back(e.face_a, e.side_a, e.face_b, e.side_b, e.state, e.angle);
 
-    return {std::move(pieces), std::move(edges), std::move(flat.points), std::move(flat.face_points)};
+    std::vector<Try> tries;
+
+    for (const on_core::MeshTry& t : flat.tries)
+        tries.emplace_back(t.shape, t.regular, t.pieces, t.sheets, t.fill, t.taken);
+
+    return {
+        std::move(pieces),
+        std::move(edges),
+        std::move(flat.points),
+        std::move(flat.face_points),
+        std::move(tries)
+    };
 }
 
 NB_MODULE(_mesh_unroll, m) {
@@ -102,6 +122,9 @@ NB_MODULE(_mesh_unroll, m) {
         "method"_a,
         "weight"_a,
         "max_faces"_a,
+        "shape"_a,
+        "regular"_a,
+        "straightness"_a,
         "max_angle"_a,
         "max_stretch"_a,
         "sheet_width"_a,

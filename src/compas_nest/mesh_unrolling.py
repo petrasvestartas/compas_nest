@@ -15,11 +15,13 @@ from compas.geometry import Polyline
 from compas_nest import _mesh_unroll
 
 from .types import MeshPiece
+from .types import MeshTry
 
 __all__ = ["mesh_unroll", "mesh_unroll_result"]
 
 OUTLINE, HOLE, MOUNTAIN, VALLEY, FLAT, SLIT, CARRIED = range(7)  # kinds of lines in the engine
 CUT = 2  # state of an edge
+SHAPES = ["free", "straight", "curved", "blocks", "best"]
 ORDERS = {"best": 0, "length": 1, "angle": 2, "mixed": 3, "middle": 4, "size": 5}
 
 
@@ -37,6 +39,8 @@ class mesh_unroll_result(Data):
         Largest change of a side of a face, relative to its length: 0.001 = 0.1 %.
     area_error
         Largest change of the area of a triangle, relative to it.
+    tries
+        What `shape="best"` has tried: shape, number of pieces, estimated sheets. Empty for other shapes.
     name
         Name of the result.
 
@@ -48,6 +52,7 @@ class mesh_unroll_result(Data):
         mesh: Mesh,
         length_error: float,
         area_error: float,
+        tries: list[MeshTry] | None = None,
         name: str | None = None,
     ) -> None:
         super().__init__(name=name)
@@ -55,6 +60,7 @@ class mesh_unroll_result(Data):
         self.mesh = mesh
         self.length_error = length_error
         self.area_error = area_error
+        self.tries: list[MeshTry] = tries or []
 
     @property
     def __data__(self) -> dict[str, Any]:
@@ -63,6 +69,7 @@ class mesh_unroll_result(Data):
             "mesh": self.mesh,
             "length_error": self.length_error,
             "area_error": self.area_error,
+            "tries": self.tries,
         }
 
     @classmethod
@@ -79,6 +86,9 @@ def mesh_unroll(
     mesh: Mesh,
     flatten: bool = False,
     order: Literal["best", "length", "angle", "mixed", "middle", "size"] = "best",
+    shape: Literal["free", "straight", "curved", "blocks", "best"] = "free",
+    regular: float = 0.9,
+    straightness: float = 0.0,
     cuts: Sequence[tuple[int, int]] = (),
     weights: dict[tuple[int, int], float] | None = None,
     max_faces: int | None = None,
@@ -105,6 +115,13 @@ def mesh_unroll(
         What stays together first: long edges, flat edges, both alike (mixed), what is near the middle of the mesh, or
         large faces (size).
         best = all are tried, and the result with the fewest pieces is taken.
+    shape
+        free = whatever gives few pieces. straight = strips along a line, curved = also along an arc, blocks = groups that
+        fill a rectangle. best = all are tried on the `sheet` and the best one is taken, see `straightness`.
+    regular
+        How regular strips and blocks are: 0.95 nearly perfect, 0.6 loose. Not for the shapes free and best.
+    straightness
+        For the shape best: 0 = few sheets, 1 = pieces that fill their rectangles, or between.
     cuts
         Edges that are always cut, as pairs of vertices.
     weights
@@ -143,6 +160,7 @@ def mesh_unroll(
     for name, value in (
         ("max_faces", max_faces),
         ("max_angle", max_angle),
+        ("regular", regular),
         ("max_stretch", max_stretch),
         ("sheet", width),
         ("sheet", height),
@@ -153,6 +171,15 @@ def mesh_unroll(
 
     if order not in ORDERS:
         raise ValueError("order must be one of {}, not {!r}".format(", ".join(ORDERS), order))
+
+    if shape not in SHAPES:
+        raise ValueError("shape must be one of {}, not {!r}".format(", ".join(SHAPES), shape))
+
+    if shape == "best" and sheet is None:
+        raise ValueError("the shape best needs a sheet")
+
+    if not 0 <= straightness <= 1:
+        raise ValueError("straightness must be from 0 to 1, not {!r}".format(straightness))
 
     if any(weight < 0 for weight in (weights or {}).values()):
         raise ValueError("weights must be 0 or more; an edge that is always cut belongs in cuts")
@@ -166,7 +193,7 @@ def mesh_unroll(
     if not all(a in number and b in number for a, b, _ in wishes):
         raise ValueError("cuts and weights must be pairs of vertices of the mesh")
 
-    found, edges, flat_points, faces = _mesh_unroll.mesh_unroll(
+    found, edges, flat_points, faces, tried = _mesh_unroll.mesh_unroll(
         [[float(value) for value in mesh.vertex_coordinates(vertex)] for vertex in vertices],
         [[number[vertex] for vertex in mesh.face_vertices(key)] for key in keys],
         [(number[a], number[b], float(weight)) for a, b, weight in wishes],
@@ -175,6 +202,9 @@ def mesh_unroll(
         int(flatten),
         ORDERS[order],
         max_faces or 0,
+        SHAPES.index(shape),
+        float(regular),
+        float(straightness),
         math.radians(max_angle or 0),
         float(max_stretch or 0),
         float(width or 0),
@@ -199,6 +229,17 @@ def mesh_unroll(
         flat,
         length_error=max((piece[3] for piece in found), default=0.0),
         area_error=max((piece[4] for piece in found), default=0.0),
+        tries=[
+            {
+                "shape": SHAPES[kind],
+                "regular": share,
+                "pieces": count,
+                "sheets": sheets,
+                "fill": fill,
+                "taken": taken,
+            }
+            for kind, share, count, sheets, fill, taken in tried
+        ],
     )
 
 

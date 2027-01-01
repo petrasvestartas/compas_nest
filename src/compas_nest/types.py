@@ -15,6 +15,7 @@ __all__ = [
     "FlatPart",
     "Label",
     "MeshPiece",
+    "MeshTry",
     "Part",
     "PlacedPart",
     "PlacedSheet",
@@ -118,3 +119,14 @@ class MeshPiece(TypedDict):
     points: list[tuple[int, Point]]  # the same for points
     faces: list[int]
     fits: bool  # on the sheet
+
+
+class MeshTry(TypedDict):
+    """One way to cut a mesh that `shape="best"` has tried, see [mesh_unroll][compas_nest.mesh_unroll]."""
+
+    shape: str
+    regular: float
+    pieces: int
+    sheets: float  # estimated, the last one by the share in use
+    fill: float  # area of the pieces over that of their smallest rectangles
+    taken: bool

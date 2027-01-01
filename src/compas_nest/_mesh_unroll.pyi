@@ -10,6 +10,9 @@ def mesh_unroll(
     method: int,
     weight: int,
     max_faces: int,
+    shape: int,
+    regular: float,
+    straightness: float,
     max_angle: float,
     max_stretch: float,
     sheet_width: float,
@@ -21,5 +24,6 @@ def mesh_unroll(
     list[tuple[int, int, int, int, int, float]],
     list[list[float]],
     list[list[int]],
+    list[tuple[int, float, int, float, float, bool]],
 ]:
     """Lay a mesh flat."""

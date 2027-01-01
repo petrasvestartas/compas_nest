@@ -10,7 +10,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Added
 
 * `mesh_unroll`: meshes laid flat in pieces without overlaps, edges fold or are cut. Limits for faces, angle, stretch and sheet, labels for the
-  sides to join, and boundary first flattening for smooth pieces.
+  sides to join, boundary first flattening for smooth pieces, and
+  straight strips, curved strips or blocks: `shape="best"` finds what needs the fewest sheets.
 
 ### Changed
 
