@@ -19,9 +19,13 @@ from .types import MeshTry
 
 __all__ = ["mesh_unroll", "mesh_unroll_result"]
 
-OUTLINE, HOLE, MOUNTAIN, VALLEY, FLAT, SLIT, CARRIED = range(7)  # kinds of lines in the engine
+OUTLINE, HOLE, MOUNTAIN, VALLEY, FLAT, SLIT, CARRIED, FLAP = range(
+    8
+)  # kinds of lines in the engine
 CUT = 2  # state of an edge
-SHAPES = ["free", "straight", "curved", "blocks", "best"]
+SHAPES = ["free", "straight", "curved", "blocks", "best", "stripes"]
+DIRECTIONS = ["best", "along", "across", "diagonal"]
+FLAPS = [None, "one", "both", "all"]
 ORDERS = {"best": 0, "length": 1, "angle": 2, "mixed": 3, "middle": 4, "size": 5}
 
 
@@ -32,9 +36,11 @@ class mesh_unroll_result(Data):
     ----------
     pieces
         The flat pieces, side by side along x, the largest first: `outline`, `holes`, `slits`, the folds `mountains`
-        and `valleys`, the `labels` of the sides to join, the `lines` and `points` that went along, and the keys of their `faces`.
+        and `valleys`, the `flap_folds`, the `labels` of the sides to join, the `lines` and `points` that went along, and the keys of their `faces`.
     mesh
         The flat mesh. Its faces have the keys of the mesh in space.
+    space
+        The mesh in space: the one that was given, or for `shape="stripes"` the new one made of stripes.
     length_error
         Largest change of a side of a face, relative to its length: 0.001 = 0.1 %.
     area_error
@@ -53,6 +59,7 @@ class mesh_unroll_result(Data):
         length_error: float,
         area_error: float,
         tries: list[MeshTry] | None = None,
+        space: Mesh | None = None,
         name: str | None = None,
     ) -> None:
         super().__init__(name=name)
@@ -61,6 +68,7 @@ class mesh_unroll_result(Data):
         self.length_error = length_error
         self.area_error = area_error
         self.tries: list[MeshTry] = tries or []
+        self.space = space
 
     @property
     def __data__(self) -> dict[str, Any]:
@@ -70,6 +78,7 @@ class mesh_unroll_result(Data):
             "length_error": self.length_error,
             "area_error": self.area_error,
             "tries": self.tries,
+            "space": self.space,
         }
 
     @classmethod
@@ -86,12 +95,13 @@ def mesh_unroll(
     mesh: Mesh,
     flatten: bool = False,
     order: Literal["best", "length", "angle", "mixed", "middle", "size"] = "best",
-    shape: Literal["free", "straight", "curved", "blocks", "best"] = "free",
-    regular: float = 0.9,
+    shape: Literal["free", "straight", "curved", "blocks", "best", "stripes"] = "free",
+    regular: float | None = None,
     straightness: float = 0.0,
     cuts: Sequence[tuple[int, int]] = (),
     weights: dict[tuple[int, int], float] | None = None,
     max_faces: int | None = None,
+    min_faces: int | None = None,
     max_angle: float | None = None,
     max_stretch: float | None = None,
     sheet: tuple[float, float] | None = None,
@@ -99,6 +109,13 @@ def mesh_unroll(
     points: Sequence[Point] = (),
     tolerance: float | None = None,
     gap: float | None = None,
+    direction: Literal["best", "along", "across", "diagonal"] = "best",
+    guides: Sequence[Polyline] = (),
+    stripe_width: float | None = None,
+    stripe_length: float | None = None,
+    flaps: Literal["one", "both", "all"] | None = None,
+    flap_width: float | None = None,
+    flap_angle: float = 60.0,
 ) -> mesh_unroll_result:
     """Lay a mesh flat in pieces without overlaps: most edges fold, the others are cut.
 
@@ -117,9 +134,12 @@ def mesh_unroll(
         best = all are tried, and the result with the fewest pieces is taken.
     shape
         free = whatever gives few pieces. straight = strips along a line, curved = also along an arc, blocks = groups that
-        fill a rectangle. best = all are tried on the `sheet` and the best one is taken, see `straightness`.
+        fill a rectangle. best = all these are tried on the `sheet` and the best one is taken, see `straightness`.
+        stripes = even stripes that are cut through the mesh, not along its edges: a new mesh, `space` of the result.
+        `cuts` and `weights` are not used then.
     regular
         How regular strips and blocks are: 0.95 nearly perfect, 0.6 loose. Not for the shapes free and best.
+        None = 0.9, and 0.5 for stripes, which then bend by their width at most.
     straightness
         For the shape best: 0 = few sheets, 1 = pieces that fill their rectangles, or between.
     cuts
@@ -128,6 +148,9 @@ def mesh_unroll(
         Weights of edges, in place of those of `order`: 0 folds first, 1 last.
     max_faces
         Most faces in a piece.
+    min_faces
+        Pieces with fewer faces join a neighbour, whatever their shape. None = those with 1 or 2 faces or hardly any
+        area, 1 = none.
     max_angle
         Edges that fold more than this, in degrees, are cut.
     max_stretch
@@ -144,6 +167,22 @@ def mesh_unroll(
         size of the mesh.
     gap
         Distance between the pieces in their row. None = a twentieth of the largest piece.
+    direction
+        The way stripes run: along tubes (where the mesh bends the least), across = round them, or diagonal. best = the
+        one with the fewest and straightest pieces.
+    guides
+        Lines on the mesh that stripes follow, in place of `direction`.
+    stripe_width
+        None = a twelfth of the side of a square with the area of the mesh.
+    stripe_length
+        Longest piece of a stripe. None = the sheet, or 15 widths without one.
+    flaps
+        Flaps on one side of every cut, on both, or on all sides, also at the border of the mesh. Outlines go round
+        them. Where there is no room a flap is lower or left out.
+    flap_width
+        None = a quarter of the stripe, or of a usual edge of the mesh.
+    flap_angle
+        Between a side and the end of its flap, in degrees.
 
     Returns
     -------
@@ -159,6 +198,11 @@ def mesh_unroll(
 
     for name, value in (
         ("max_faces", max_faces),
+        ("min_faces", min_faces),
+        ("stripe_width", stripe_width),
+        ("stripe_length", stripe_length),
+        ("flap_width", flap_width),
+        ("flap_angle", flap_angle),
         ("max_angle", max_angle),
         ("regular", regular),
         ("max_stretch", max_stretch),
@@ -174,6 +218,14 @@ def mesh_unroll(
 
     if shape not in SHAPES:
         raise ValueError("shape must be one of {}, not {!r}".format(", ".join(SHAPES), shape))
+
+    if direction not in DIRECTIONS:
+        raise ValueError(
+            "direction must be one of {}, not {!r}".format(", ".join(DIRECTIONS), direction)
+        )
+
+    if flaps not in FLAPS:
+        raise ValueError("flaps must be one, both, all or None, not {!r}".format(flaps))
 
     if shape == "best" and sheet is None:
         raise ValueError("the shape best needs a sheet")
@@ -193,17 +245,18 @@ def mesh_unroll(
     if not all(a in number and b in number for a, b, _ in wishes):
         raise ValueError("cuts and weights must be pairs of vertices of the mesh")
 
-    found, edges, flat_points, faces, tried = _mesh_unroll.mesh_unroll(
+    found, edges, flat_points, faces, tried, space_points, space_faces = _mesh_unroll.mesh_unroll(
         [[float(value) for value in mesh.vertex_coordinates(vertex)] for vertex in vertices],
         [[number[vertex] for vertex in mesh.face_vertices(key)] for key in keys],
         [(number[a], number[b], float(weight)) for a, b, weight in wishes],
         [[[float(value) for value in point] for point in line] for line in lines]
         + [[[float(value) for value in point]] for point in points],
+        [[[float(value) for value in point] for point in line] for line in guides],
         int(flatten),
         ORDERS[order],
         max_faces or 0,
         SHAPES.index(shape),
-        float(regular),
+        float(regular or 0),
         float(straightness),
         math.radians(max_angle or 0),
         float(max_stretch or 0),
@@ -211,7 +264,20 @@ def mesh_unroll(
         float(height or 0),
         float(tolerance or 0),
         -1.0 if gap is None else float(gap),
+        min_faces or 0,
+        DIRECTIONS.index(direction),
+        float(stripe_width or 0),
+        float(stripe_length or 0),
+        FLAPS.index(flaps),
+        float(flap_width or 0),
+        math.radians(flap_angle),
     )
+    space = mesh
+
+    if space_faces:
+        space = Mesh.from_vertices_and_faces(space_points, space_faces)
+        keys = list(range(len(space_faces)))
+
     flat = Mesh()
 
     for i, (x, y) in enumerate(flat_points):
@@ -229,6 +295,7 @@ def mesh_unroll(
         flat,
         length_error=max((piece[3] for piece in found), default=0.0),
         area_error=max((piece[4] for piece in found), default=0.0),
+        space=space,
         tries=[
             {
                 "shape": SHAPES[kind],
@@ -251,7 +318,7 @@ def _piece(
     line_count: int,
 ) -> MeshPiece:
     """A piece without its labels."""
-    sorted_lines: dict[int, list[list[list[float]]]] = {kind: [] for kind in range(6)}
+    sorted_lines: dict[int, list[list[list[float]]]] = {kind: [] for kind in range(8)}
     carried_lines: list[tuple[int, Polyline]] = []
     carried_points: list[tuple[int, Point]] = []
 
@@ -274,6 +341,7 @@ def _piece(
         "slits": closed(SLIT),
         "mountains": [Line(*ends) for ends in sorted_lines[MOUNTAIN]],
         "valleys": [Line(*ends) for ends in sorted_lines[VALLEY]],
+        "flap_folds": [Line(*ends) for ends in sorted_lines[FLAP]],
         "labels": [],
         "lines": carried_lines,
         "points": carried_points,

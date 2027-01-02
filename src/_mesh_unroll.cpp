@@ -24,18 +24,22 @@ using Edge = std::tuple<int, int, int, int, int, double>;
 // Returns the pieces (faces, lines as kind, points and number of
 // the carried line, fits, length_error, area_error), the edges
 // (face_a, side_a, face_b, side_b, state, angle), the points of the flat mesh, its
-// faces, and the shapes tried (shape, regular, pieces, sheets, fill, taken).
+// faces, the shapes tried (shape, regular, pieces, sheets, fill, taken), and the points and
+// triangles of the stripes.
 static std::tuple<
     std::vector<Piece>,
     std::vector<Edge>,
     std::vector<on_core::Point2a>,
     std::vector<std::vector<int>>,
-    std::vector<Try>>
+    std::vector<Try>,
+    std::vector<on_core::Point3a>,
+    std::vector<std::vector<int>>>
 mesh_unroll(
     const std::vector<on_core::Point3a>& points,
     const std::vector<std::vector<int>>& faces,
     const std::vector<std::tuple<int, int, double>>& wishes,
     const std::vector<std::vector<on_core::Point3a>>& carried,
+    const std::vector<std::vector<on_core::Point3a>>& guides,
     int method,
     int weight,
     int max_faces,
@@ -47,7 +51,14 @@ mesh_unroll(
     double sheet_width,
     double sheet_height,
     double tolerance,
-    double gap
+    double gap,
+    int min_faces,
+    int stripe_direction,
+    double stripe_width,
+    double stripe_length,
+    int flaps,
+    double flap_width,
+    double flap_angle
 ) {
     std::vector<on_core::MeshEdgeWish> edge_wishes;
 
@@ -67,11 +78,18 @@ mesh_unroll(
     settings.sheet_height = sheet_height;
     settings.tolerance = tolerance;
     settings.gap = gap;
+    settings.min_faces = min_faces;
+    settings.stripe_direction = stripe_direction;
+    settings.stripe_width = stripe_width;
+    settings.stripe_length = stripe_length;
+    settings.flaps = flaps;
+    settings.flap_width = flap_width;
+    settings.flap_angle = flap_angle;
     on_core::MeshUnrolled flat;
 
     {
         nb::gil_scoped_release release;
-        flat = on_core::mesh_unroll({points, faces}, edge_wishes, carried, settings);
+        flat = on_core::mesh_unroll({points, faces}, edge_wishes, carried, guides, settings);
     }
 
     std::vector<Piece> pieces;
@@ -106,7 +124,9 @@ mesh_unroll(
         std::move(edges),
         std::move(flat.points),
         std::move(flat.face_points),
-        std::move(tries)
+        std::move(tries),
+        std::move(flat.stripes.points),
+        std::move(flat.stripes.faces)
     };
 }
 
@@ -119,6 +139,7 @@ NB_MODULE(_mesh_unroll, m) {
         "faces"_a,
         "wishes"_a,
         "carried"_a,
+        "guides"_a,
         "method"_a,
         "weight"_a,
         "max_faces"_a,
@@ -131,6 +152,13 @@ NB_MODULE(_mesh_unroll, m) {
         "sheet_height"_a,
         "tolerance"_a,
         "gap"_a,
+        "min_faces"_a,
+        "stripe_direction"_a,
+        "stripe_width"_a,
+        "stripe_length"_a,
+        "flaps"_a,
+        "flap_width"_a,
+        "flap_angle"_a,
         "Lay a mesh flat."
     );
 }

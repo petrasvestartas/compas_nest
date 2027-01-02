@@ -114,6 +114,7 @@ class MeshPiece(TypedDict):
     slits: list[Polyline]  # cuts inside the piece, without width
     mountains: list[Line]  # fold away from the viewer
     valleys: list[Line]  # fold towards the viewer
+    flap_folds: list[Line]  # where flaps bend; the outline goes round them
     labels: list[tuple[int, Point]]  # a number per side to join, the same on both sides
     lines: list[tuple[int, Polyline]]  # drawn on the mesh: place in the list given, flat line
     points: list[tuple[int, Point]]  # the same for points

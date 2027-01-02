@@ -112,3 +112,30 @@ def test_wrong_input():
     ):
         with pytest.raises(ValueError):
             mesh_unroll(mesh, **options)
+
+
+def test_stripes_and_flaps():
+    mesh = Mesh.from_meshgrid(nx=12, dx=10)
+
+    for vertex in mesh.vertices():
+        x, y, _ = mesh.vertex_coordinates(vertex)
+        mesh.vertex_attribute(vertex, "z", 0.08 * (x - 5) * (y - 5))
+
+    mesh_area = sum(mesh.face_area(key) for key in mesh.faces())
+
+    for direction in ("best", "along", "across", "diagonal"):
+        flat = mesh_unroll(mesh, shape="stripes", direction=direction, stripe_width=1.0)
+        assert flat.length_error < 1e-6
+        assert sorted(f for p in flat.pieces for f in p["faces"]) == list(flat.space.faces())
+        assert min(len(p["faces"]) for p in flat.pieces) > 1
+        assert sum(map(area, flat.pieces)) == pytest.approx(mesh_area, rel=0.03)
+
+    guide = Polyline([[0, 5, 0], [10, 5, 0]])
+    plain = mesh_unroll(mesh, shape="stripes", guides=[guide], stripe_width=1.0)
+    glued = mesh_unroll(mesh, shape="stripes", guides=[guide], stripe_width=1.0, flaps="one")
+    assert not any(p["flap_folds"] for p in plain.pieces)
+    assert sum(map(area, glued.pieces)) > 1.1 * sum(map(area, plain.pieces))
+    assert json_loads(json_dumps(glued)).space.number_of_faces() == glued.space.number_of_faces()
+
+    with pytest.raises(ValueError):
+        mesh_unroll(mesh, direction="up")
