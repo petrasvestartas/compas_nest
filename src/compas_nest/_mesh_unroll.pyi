@@ -27,6 +27,8 @@ def mesh_unroll(
     flaps: int,
     flap_width: float,
     flap_angle: float,
+    rivet_size: float,
+    rivet_spacing: float,
 ) -> tuple[
     list[tuple[list[int], list[tuple[int, list[list[float]], int]], bool, float, float]],
     list[tuple[int, int, int, int, int, float]],

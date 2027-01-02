@@ -135,6 +135,17 @@ def test_stripes_and_flaps():
     glued = mesh_unroll(mesh, shape="stripes", guides=[guide], stripe_width=1.0, flaps="one")
     assert not any(p["flap_folds"] for p in plain.pieces)
     assert sum(map(area, glued.pieces)) > 1.1 * sum(map(area, plain.pieces))
+    holes: dict = {}
+    riveted = mesh_unroll(
+        mesh, shape="stripes", guides=[guide], stripe_width=1.0, flaps="one", rivet_size=0.04
+    )
+
+    for piece in riveted.pieces:
+        for number, point in piece["rivets"]:
+            holes.setdefault(number, []).append(point)
+
+    assert holes and all(len(pair) == 2 for pair in holes.values())
+    assert not any(p["rivets"] for p in glued.pieces)
     assert json_loads(json_dumps(glued)).space.number_of_faces() == glued.space.number_of_faces()
 
     with pytest.raises(ValueError):

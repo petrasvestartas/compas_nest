@@ -58,7 +58,9 @@ mesh_unroll(
     double stripe_length,
     int flaps,
     double flap_width,
-    double flap_angle
+    double flap_angle,
+    double rivet_size,
+    double rivet_spacing
 ) {
     std::vector<on_core::MeshEdgeWish> edge_wishes;
 
@@ -85,6 +87,8 @@ mesh_unroll(
     settings.flaps = flaps;
     settings.flap_width = flap_width;
     settings.flap_angle = flap_angle;
+    settings.rivet_size = rivet_size;
+    settings.rivet_spacing = rivet_spacing;
     on_core::MeshUnrolled flat;
 
     {
@@ -159,6 +163,8 @@ NB_MODULE(_mesh_unroll, m) {
         "flaps"_a,
         "flap_width"_a,
         "flap_angle"_a,
+        "rivet_size"_a,
+        "rivet_spacing"_a,
         "Lay a mesh flat."
     );
 }

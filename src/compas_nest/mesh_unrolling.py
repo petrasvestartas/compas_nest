@@ -19,8 +19,8 @@ from .types import MeshTry
 
 __all__ = ["mesh_unroll", "mesh_unroll_result"]
 
-OUTLINE, HOLE, MOUNTAIN, VALLEY, FLAT, SLIT, CARRIED, FLAP = range(
-    8
+OUTLINE, HOLE, MOUNTAIN, VALLEY, FLAT, SLIT, CARRIED, FLAP, RIVET = range(
+    9
 )  # kinds of lines in the engine
 CUT = 2  # state of an edge
 SHAPES = ["free", "straight", "curved", "blocks", "best", "stripes"]
@@ -36,7 +36,7 @@ class mesh_unroll_result(Data):
     ----------
     pieces
         The flat pieces, side by side along x, the largest first: `outline`, `holes`, `slits`, the folds `mountains`
-        and `valleys`, the `flap_folds`, the `labels` of the sides to join, the `lines` and `points` that went along, and the keys of their `faces`.
+        and `valleys`, the `flap_folds`, the `rivets`, the `labels` of the sides to join, the `lines` and `points` that went along, and the keys of their `faces`.
     mesh
         The flat mesh. Its faces have the keys of the mesh in space.
     space
@@ -116,6 +116,8 @@ def mesh_unroll(
     flaps: Literal["one", "both", "all"] | None = None,
     flap_width: float | None = None,
     flap_angle: float = 60.0,
+    rivet_size: float | None = None,
+    rivet_spacing: float | None = None,
 ) -> mesh_unroll_result:
     """Lay a mesh flat in pieces without overlaps: most edges fold, the others are cut.
 
@@ -183,6 +185,11 @@ def mesh_unroll(
         None = a quarter of the stripe, or of a usual edge of the mesh.
     flap_angle
         Between a side and the end of its flap, in degrees.
+    rivet_size
+        Diameter of holes for rivets, in the flaps and in the pieces they lie on. Only where 1.5 diameters around the
+        middle are free. Needs `flaps`.
+    rivet_spacing
+        About the distance from hole to hole on a flap. None = 10 diameters.
 
     Returns
     -------
@@ -203,6 +210,8 @@ def mesh_unroll(
         ("stripe_length", stripe_length),
         ("flap_width", flap_width),
         ("flap_angle", flap_angle),
+        ("rivet_size", rivet_size),
+        ("rivet_spacing", rivet_spacing),
         ("max_angle", max_angle),
         ("regular", regular),
         ("max_stretch", max_stretch),
@@ -271,6 +280,8 @@ def mesh_unroll(
         FLAPS.index(flaps),
         float(flap_width or 0),
         math.radians(flap_angle),
+        float(rivet_size or 0),
+        float(rivet_spacing or 0),
     )
     space = mesh
 
@@ -319,13 +330,16 @@ def _piece(
 ) -> MeshPiece:
     """A piece without its labels."""
     sorted_lines: dict[int, list[list[list[float]]]] = {kind: [] for kind in range(8)}
+    rivets: list[tuple[int, Point]] = []
     carried_lines: list[tuple[int, Polyline]] = []
     carried_points: list[tuple[int, Point]] = []
 
     for kind, points, carried in lines:
         line = [[x, y, 0.0] for x, y in points]
 
-        if kind != CARRIED:
+        if kind == RIVET:
+            rivets.append((carried, Point(*line[0])))
+        elif kind != CARRIED:
             sorted_lines[kind].append(line)
         elif carried < line_count:
             carried_lines.append((carried, Polyline(line)))
@@ -342,6 +356,7 @@ def _piece(
         "mountains": [Line(*ends) for ends in sorted_lines[MOUNTAIN]],
         "valleys": [Line(*ends) for ends in sorted_lines[VALLEY]],
         "flap_folds": [Line(*ends) for ends in sorted_lines[FLAP]],
+        "rivets": rivets,
         "labels": [],
         "lines": carried_lines,
         "points": carried_points,

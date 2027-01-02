@@ -115,6 +115,7 @@ class MeshPiece(TypedDict):
     mountains: list[Line]  # fold away from the viewer
     valleys: list[Line]  # fold towards the viewer
     flap_folds: list[Line]  # where flaps bend; the outline goes round them
+    rivets: list[tuple[int, Point]]  # middles of holes; the two holes of a rivet have one number
     labels: list[tuple[int, Point]]  # a number per side to join, the same on both sides
     lines: list[tuple[int, Polyline]]  # drawn on the mesh: place in the list given, flat line
     points: list[tuple[int, Point]]  # the same for points
