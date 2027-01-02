@@ -7,6 +7,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.11.0] 2027-01-02
+
+Engines of OpenNest 2.114.
+
 ### Added
 
 * `mesh_unroll`: meshes laid flat in pieces without overlaps, edges fold or are cut. Limits for faces, angle, stretch and sheet, labels for the
