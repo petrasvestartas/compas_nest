@@ -93,6 +93,7 @@ sdist.include = [
     "external/nest/src/cpp/core/**",
     "external/nest/src/cpp/nfp/*.cpp",
     "external/nest/src/cpp/nfp/*.h",
+    "external/nest/src/cpp/nfp/sources.cmake",
     "external/nest/src/cpp/nfp/capi/**",
     "external/nest/src/cpp/nfp/worker/**",
     "external/nest/src/cpp/third_party/clipper2/**",

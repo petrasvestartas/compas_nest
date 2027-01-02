@@ -7,6 +7,18 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+### Added
+
+* `mesh_unroll`: meshes laid flat in pieces without overlaps, edges fold or are cut. Limits for faces, angle, stretch and sheet, labels for the
+  sides to join, boundary first flattening for smooth pieces, and
+  straight strips, curved strips or blocks: `shape="best"` finds what needs the fewest sheets.
+  `shape="stripes"` cuts even stripes through the mesh, along tubes, round them, diagonally or along guides. `flaps` adds flaps to glue or rivet.
+
+### Changed
+
+* The build takes the lists of its sources from OpenNest.
+* `opennest_constructive`: much faster with outlines of many points, so more parts find a place in the same time.
+
 ## [0.10.0] 2026-12-28
 
 Engines of OpenNest 2.113.

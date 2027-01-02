@@ -22,13 +22,13 @@
 #include <vector>
 
 #include "capi/nfp_nest_capi.h"
-#include "check_cuts.h"
-#include "cut_lines.h"
-#include "kerf.h"
+#include "cutting/check_cuts.h"
+#include "cutting/cut_lines.h"
+#include "cutting/kerf.h"
 #include "on_core_capi.h"
-#include "part_labels.h"
-#include "ring_math.h"
-#include "sheet_layout.h"
+#include "cutting/part_labels.h"
+#include "geometry/ring_math.h"
+#include "job/sheet_layout.h"
 
 using namespace nb::literals;
 using rings::ptr;

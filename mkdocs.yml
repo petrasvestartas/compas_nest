@@ -88,6 +88,7 @@ nav:
       - Result: api/compas_nest.result.md
       - Offset: api/compas_nest.offset.md
       - Unroll: api/compas_nest.unroll.md
+      - Unroll a mesh: api/compas_nest.mesh_unroll.md
       - Pack: api/compas_nest.pack.md
       - Cutting lines: api/compas_nest.cutting.md
       - Check before cutting: api/compas_nest.checking.md
